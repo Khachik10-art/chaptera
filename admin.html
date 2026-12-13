@@ -143,6 +143,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
       <div class="adm-acts">
         <button class="btn line" type="button" data-act="test-std">＋ Тест: Стандарт</button>
         <button class="btn line" type="button" data-act="test-prem">＋ Тест: Премиум</button>
+        <button class="btn line" type="button" data-act="refresh">Обновить</button>
         <button class="btn line" type="button" data-act="export">Экспорт JSON</button>
         <a class="btn line" href="./" target="_blank" rel="noopener">Сайт ↗</a>
         <button class="btn line" type="button" data-act="logout">Выйти</button>
@@ -175,7 +176,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
    и вставьте полученную строку вместо значения ниже. */
 const ADMIN_PASSWORD_SHA256 = '744a2d34dc333ad27d50ea5f7aabb4b31d9d842952597797a880791ae239687d';
 
-const {ORDERS_KEY, QM, QZ, STATUSES, TIER_RU, loadOrders, storeOrders, updateOrder, buildOrder, addOrder} = window.Chaptera;
+const {ORDERS_KEY, QM, QZ, STATUSES, TIER_RU, loadOrders, storeOrders, updateOrder, buildOrder, addOrder, serverCall, hasBackend} = window.Chaptera;
+// remote: заявки читаются из Google Таблицы (ORDER_ENDPOINT в chaptera-core.js); иначе — из localStorage этого браузера
+const remote = hasBackend;
+let orders = [], admKey = '', loading = false, loadErr = '';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toastEl = $('#toast'); let toastT = 0;
@@ -191,7 +195,6 @@ const LANG_NAME = {ru:'Русский', en:'English', hy:'Հայերեն'};
 const ST = Object.fromEntries(STATUSES);
 const adm = {tier:'all', q:'', st:'all', sel:null, mob:false, ru:false, sure:null};
 let admAuthed = false, sureT = 0;
-try{ admAuthed = sessionStorage.getItem('chaptera:adm') === ADMIN_PASSWORD_SHA256; }catch(_){}
 $('#admSt').innerHTML = '<option value="all">Любой статус</option>' + STATUSES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 const fmtDate = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('ru-RU', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}); };
 const fullName = o => `${o.contact.first} ${o.contact.last}`.trim() || 'Без имени';
@@ -199,18 +202,60 @@ const tierLabel = o => `${TIER_RU[o.tier] || o.tier} — ${o.price}`;
 const plural = n => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'заявка' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'заявки' : 'заявок'; };
 
 /* ================= ВХОД ================= */
-function admShow(){
+function admShow(err){
   admLogin.hidden = admAuthed; admApp.hidden = !admAuthed;
-  if(admAuthed) admRender();
-  else { $('#admErr').textContent = ''; $('#admPass').value = ''; setTimeout(()=>$('#admPass').focus(), 60); }
+  if(admAuthed) refresh();
+  else { $('#admErr').textContent = err || ''; $('#admPass').value = ''; setTimeout(()=>$('#admPass').focus(), 60); }
 }
-admLogin.addEventListener('submit', async e=>{
-  e.preventDefault();
+// пароль проверяется по отпечатку здесь, а скрипт таблицы проверяет его ещё раз у себя — без пароля заявки не выдаются
+async function login(pw, silent){
   if(!(window.crypto && crypto.subtle)){ $('#admErr').textContent = 'Откройте админ-панель по адресу https://'; return; }
-  const h = await chapteraHash($('#admPass').value);
-  if(h === ADMIN_PASSWORD_SHA256){ admAuthed = true; try{ sessionStorage.setItem('chaptera:adm', h); }catch(_){} admShow(); }
-  else { $('#admErr').textContent = 'Неверный пароль'; $('#admPass').select(); }
-});
+  if(await chapteraHash(pw) !== ADMIN_PASSWORD_SHA256){ if(!silent){ $('#admErr').textContent = 'Неверный пароль'; $('#admPass').select(); } return; }
+  admKey = pw; admAuthed = true;
+  try{ sessionStorage.setItem('chaptera:admkey', pw); }catch(_){}
+  admShow();
+}
+function logout(err){
+  admAuthed = false; admKey = ''; orders = [];
+  try{ sessionStorage.removeItem('chaptera:admkey'); }catch(_){}
+  admShow(err);
+}
+admLogin.addEventListener('submit', e=>{ e.preventDefault(); login($('#admPass').value); });
+
+/* ================= ДАННЫЕ ================= */
+async function refresh(quiet){
+  if(!remote){ orders = loadOrders(); admRender(); return; }
+  loading = true; if(!quiet) admRender();
+  try{ orders = (await serverCall({action:'list', key:admKey})).orders || []; loadErr = ''; }
+  catch(err){
+    loading = false;
+    if(err.message === 'forbidden'){ logout('Пароль не совпадает с паролем в скрипте Google Таблицы.'); return; }
+    loadErr = 'Не удалось загрузить заявки из таблицы: ' + err.message;
+  }
+  loading = false; admRender();
+}
+function setStatus(id, st){
+  const o = orders.find(x=>x.id === id); if(!o) return;
+  o.status = st; admRender();
+  if(!remote){ updateOrder(id, x=>{ x.status = st; }); return; }
+  serverCall({action:'status', key:admKey, id, status:st}).catch(()=>{ toast('Не удалось сохранить статус'); refresh(true); });
+}
+async function removeOrder(id){
+  if(remote){
+    try{ await serverCall({action:'delete', key:admKey, id}); }catch(_){ toast('Не удалось удалить заявку'); return false; }
+  } else storeOrders(loadOrders().filter(x=>x.id !== id));
+  orders = orders.filter(x=>x.id !== id);
+  return true;
+}
+async function addTest(tier){
+  const t = makeTest(tier);
+  if(remote){
+    toast('Добавляю тестовую заявку…');
+    try{ await serverCall({action:'create', order:t}); }catch(err){ toast('Не удалось добавить: ' + err.message); return null; }
+    await refresh(true);
+  } else { addOrder(t); orders = loadOrders(); }
+  return t;
+}
 
 /* ================= СПИСОК И КАРТОЧКА ================= */
 function admFiltered(all){
@@ -222,11 +267,12 @@ function admFiltered(all){
   ).sort((a,b)=> String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 function admRender(){
-  const all = loadOrders(), list = admFiltered(all);
-  $('#admCount').textContent = `${all.length} ${plural(all.length)}`;
+  const all = orders, list = admFiltered(all);
+  $('#admCount').textContent = loading && !all.length ? 'загрузка…' : `${all.length} ${plural(all.length)}`;
   const note = $('#admNote');
-  note.hidden = window.Chaptera.hasBackend;
-  note.innerHTML = 'Здесь видны заявки, оформленные <b>в этом браузере</b>. Чтобы сюда приходили заявки клиентов с их телефонов, нужно подключить сервер приёма заявок (ORDER_ENDPOINT в chaptera-core.js).';
+  note.innerHTML = !remote ? 'Здесь видны заявки, оформленные <b>в этом браузере</b>. Чтобы сюда приходили заявки клиентов с их телефонов, подключите Google Таблицу (ORDER_ENDPOINT в chaptera-core.js).'
+    : loadErr ? esc(loadErr) : loading ? 'Загружаю заявки из Google Таблицы…' : '';
+  note.hidden = !note.innerHTML;
   const cnt = {all: all.length, std: all.filter(o=>o.tier === 'std').length, prem: all.filter(o=>o.tier === 'prem').length};
   admEl.querySelectorAll('#admTier button').forEach(b=>{ b.classList.toggle('on', b.dataset.tier === adm.tier); b.querySelector('i').textContent = cnt[b.dataset.tier]; });
   if(adm.sel && !all.some(o=>o.id === adm.sel)) adm.sel = null;
@@ -309,7 +355,7 @@ const TEST_TXT = {
       o5:'Ֆրանսերեն', o10:'Մոգական ռեալիզմ', about:'Սիրում եմ կարդալ հանգստյան օրերին՝ սուրճի հետ։', card:'Շնորհավոր ծնունդդ, թող այս գիրքը քեզ ոգեշնչի։'}
 };
 function makeTest(tier){
-  const p = TEST_PEOPLE[loadOrders().filter(o=>o.source === 'test').length % TEST_PEOPLE.length], T = TEST_TXT[p.lang];
+  const p = TEST_PEOPLE[orders.filter(o=>o.source === 'test').length % TEST_PEOPLE.length], T = TEST_TXT[p.lang];
   const pick = (n, max) => { const s = new Set(); while(s.size < n) s.add(Math.random()*max | 0); return [...s]; };
   const ans = QM.map((m,k)=>{
     const a = {sel:[], text:'', other:''}, n = (QZ.ru.q[k].o || []).length;
@@ -328,36 +374,47 @@ admEl.addEventListener('click', e=>{
   const tb = e.target.closest('#admTier button');
   if(tb){ adm.tier = tb.dataset.tier; adm.sel = null; admRender(); return; }
   const sb = e.target.closest('[data-st]');
-  if(sb && adm.sel){ updateOrder(adm.sel, o=>{ o.status = sb.dataset.st; }); admRender(); return; }
-  const a = e.target.closest('[data-act]'); if(!a) return;
-  const o = loadOrders().find(x=>x.id === adm.sel);
+  if(sb && adm.sel){ setStatus(adm.sel, sb.dataset.st); return; }
+  const a = e.target.closest('[data-act]'); if(!a || a.disabled) return;
+  const o = orders.find(x=>x.id === adm.sel);
   switch(a.dataset.act){
-    case 'test-std': case 'test-prem': {
-      const t = addOrder(makeTest(a.dataset.act === 'test-prem' ? 'prem' : 'std'));
-      adm.tier = 'all'; adm.st = 'all'; adm.q = ''; $('#admQ').value = ''; $('#admSt').value = 'all'; adm.sel = t.id;
-      admRender(); toast('Тестовая заявка добавлена'); break; }
-    case 'export': {
-      const all = loadOrders(); if(!all.length){ toast('Заявок пока нет'); break; }
-      downloadJSON(all, `chaptera-orders-${new Date().toISOString().slice(0,10)}.json`); break; }
+    case 'test-std': case 'test-prem':
+      a.disabled = true;
+      addTest(a.dataset.act === 'test-prem' ? 'prem' : 'std').then(t=>{
+        a.disabled = false; if(!t) return;
+        adm.tier = 'all'; adm.st = 'all'; adm.q = ''; $('#admQ').value = ''; $('#admSt').value = 'all'; adm.sel = t.id;
+        admRender(); toast('Тестовая заявка добавлена');
+      });
+      break;
+    case 'refresh': refresh().then(()=>{ if(!loadErr) toast('Заявки обновлены'); }); break;
+    case 'export':
+      if(!orders.length){ toast('Заявок пока нет'); break; }
+      downloadJSON(orders, `chaptera-orders-${new Date().toISOString().slice(0,10)}.json`); break;
     case 'export-one': if(o) downloadJSON(o, `${o.id}.json`); break;
     case 'copy': if(o) copyText(orderText(o)); break;
     case 'del':
       if(!o) break;
-      if(adm.sure === o.id){ storeOrders(loadOrders().filter(x=>x.id !== o.id)); adm.sure = null; adm.sel = null; adm.mob = false; admRender(); toast('Заявка удалена'); }
+      if(adm.sure === o.id){
+        a.disabled = true;
+        removeOrder(o.id).then(ok=>{ a.disabled = false; if(!ok) return; adm.sure = null; adm.sel = null; adm.mob = false; admRender(); toast('Заявка удалена'); });
+      }
       else { adm.sure = o.id; admRenderDetail(o); clearTimeout(sureT); sureT = setTimeout(()=>{ if(adm.sure){ adm.sure = null; admRender(); } }, 3500); }
       break;
     case 'back': adm.mob = false; admRender(); break;
     case 'ans-orig': case 'ans-ru': adm.ru = a.dataset.act === 'ans-ru'; admRenderDetail(o); break;
-    case 'logout':
-      admAuthed = false; try{ sessionStorage.removeItem('chaptera:adm'); }catch(_){}
-      admShow(); break;
+    case 'logout': logout(); break;
   }
 });
 $('#admQ').addEventListener('input', e=>{ adm.q = e.target.value; adm.sel = null; admRender(); });
 $('#admSt').addEventListener('change', e=>{ adm.st = e.target.value; adm.sel = null; admRender(); });
-// заявка, оформленная на сайте в другой вкладке этого браузера, сразу появляется здесь
-addEventListener('storage', e=>{ if(e.key === ORDERS_KEY && admAuthed) admRender(); });
-admShow();
+// новые заявки подтягиваются сами: из таблицы — раз в минуту и при возврате на вкладку, локальные — сразу
+if(remote){
+  setInterval(()=>{ if(admAuthed && !document.hidden && !loading) refresh(true); }, 60000);
+  document.addEventListener('visibilitychange', ()=>{ if(admAuthed && !document.hidden && !loading) refresh(true); });
+} else addEventListener('storage', e=>{ if(e.key === ORDERS_KEY && admAuthed) refresh(); });
+// вход сохраняется до закрытия вкладки
+let saved = ''; try{ saved = sessionStorage.getItem('chaptera:admkey') || ''; }catch(_){}
+if(saved) login(saved, true).then(()=>{ if(!admAuthed) admShow(); }); else admShow();
 })();
 </script>
 </body>

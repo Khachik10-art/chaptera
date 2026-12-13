@@ -6,9 +6,10 @@
 /* ================= НАСТРОЙКИ ================= */
 // Ключ, под которым заявки лежат в localStorage браузера.
 const ORDERS_KEY = 'chaptera:orders';
-// Адрес приёма заявок (свой API, Supabase Edge Function, Google Apps Script, прокси к Telegram-боту).
-// Пока пусто — заявки сохраняются только в браузере клиента. См. saveOrderToBackend() ниже.
-const ORDER_ENDPOINT = '';
+// Адрес приёма заявок: ссылка веб-приложения Google Apps Script (…/exec) из вашей Google Таблицы
+// (код скрипта — google-apps-script/Code.gs). Если оставить пусто — заявки сохраняются только в браузере клиента.
+// Таблица: https://docs.google.com/spreadsheets/d/1fiJzXdHnfFs7EnPT6R48UGYPM3Ekf8-K2wd3KZQBQ4Q/edit
+const ORDER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwPnDLeslfhN0WSu9owabQPuDdURq8oGUCXqplrsHbdqLqBxHy3qVGo6k1cuTNpi02P/exec';
 
 /* ================= ОПРОС: 14 вопросов (HY / EN / RU) ================= */
 // t: text | one | multi; req — обязательный; other — последний вариант «Другое» с полем; split — где начинаются жанры
@@ -132,16 +133,24 @@ function buildOrder(src){
     raw: src.ans.map(a=>({sel:[...a.sel], text:a.text, other:a.other}))
   };
 }
+// запрос к серверу заявок. text/plain — «простой» запрос без CORS-предзапроса, его принимает Google Apps Script
+async function serverCall(body){
+  if(!ORDER_ENDPOINT) throw new Error('Сервер заявок не подключён');
+  const r = await fetch(ORDER_ENDPOINT, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)});
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json();
+  if(!j || !j.ok) throw new Error(j && j.error || 'Ошибка сервера');
+  return j;
+}
 /* ТОЧКА РАСШИРЕНИЯ: отправка заявки наружу. Вызывается сразу после сохранения в localStorage.
-   • Свой API, Supabase Edge Function, Google Apps Script: впишите адрес в ORDER_ENDPOINT вверху —
-     заявка уйдёт POST-запросом с JSON (для Apps Script поставьте 'Content-Type':'text/plain', чтобы не было CORS-предзапроса).
+   Сейчас — Google Таблица через Apps Script (адрес в ORDER_ENDPOINT). Чтобы перейти на другой сервис, замените тело функции:
+   • свой API или Supabase Edge Function: fetch(URL, {method:'POST', body:JSON.stringify(orderData)});
    • Supabase напрямую: return supabase.from('orders').insert(orderData);
    • Telegram-бот: токен бота нельзя хранить в коде сайта (его увидит любой) — отправляйте через свой сервер или функцию,
      которая уже вызывает api.telegram.org/bot<TOKEN>/sendMessage. */
 async function saveOrderToBackend(orderData){
   if(!ORDER_ENDPOINT) return {skipped:true};
-  const r = await fetch(ORDER_ENDPOINT, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(orderData)});
-  if(!r.ok) throw new Error('HTTP ' + r.status);
+  await serverCall({action:'create', order:orderData});
   return {ok:true};
 }
 function addOrder(order){
@@ -153,5 +162,5 @@ function addOrder(order){
 }
 
 window.Chaptera = Object.freeze({ORDERS_KEY, hasBackend: !!ORDER_ENDPOINT, QM, QZ, PRICE, STATUSES, TIER_RU, ADDON_RU,
-  answerFor, loadOrders, storeOrders, updateOrder, buildOrder, addOrder, saveOrderToBackend});
+  answerFor, loadOrders, storeOrders, updateOrder, buildOrder, addOrder, saveOrderToBackend, serverCall});
 })();
