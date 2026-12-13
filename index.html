@@ -35,21 +35,25 @@
 }
 *{box-sizing:border-box}
 /* страница прокручивается: первый экран — витрина с книгами (fixed), ниже — секция ящиков */
-html{overflow-x:hidden;overflow-y:auto;background-attachment:fixed;color:var(--parch);
-  background:
-    radial-gradient(ellipse 60% 55% at 50% 46%,rgba(70,92,52,.38) 0%,transparent 70%),
-    radial-gradient(ellipse 50% 40% at 12% 100%,rgba(91,98,54,.30),transparent 70%),
-    radial-gradient(ellipse 50% 40% at 88% 0%,rgba(61,82,51,.40),transparent 70%),
-    repeating-linear-gradient(92deg,rgba(220,235,190,.016) 0 2px,transparent 2px 9px,rgba(0,0,0,.05) 9px 11px,transparent 11px 23px),
-    linear-gradient(180deg,#14231C 0%,#0C1712 55%,#050A07 100%);background-attachment:fixed}
-body{margin:0}
+/* фон — на отдельном неподвижном слое (body::after), а не background-attachment:fixed:
+   так он не перерисовывается при прокрутке, особенно на iOS Safari и Android Chrome */
+html{overflow-x:hidden;overflow-y:auto;color:var(--parch);background:#0C1712;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;overflow-x:clip}
 html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(201,162,75,.45) transparent}
 html.intro-on{overflow:hidden}
 body{font-family:var(--text);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
 /* зерно старой бумаги / пыль на стекле */
 body::before{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:var(--paper-grain);background-size:240px 240px}
 /* виньетка, как свет свечи в лавке */
-body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 78% 70% at 50% 50%,transparent 48%,rgba(4,2,2,.7))}
+body::after{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:0;pointer-events:none;transform:translateZ(0);
+  background:
+    radial-gradient(ellipse 78% 70% at 50% 50%,transparent 48%,rgba(4,2,2,.7)),
+    radial-gradient(ellipse 60% 55% at 50% 46%,rgba(70,92,52,.38) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 40% at 12% 100%,rgba(91,98,54,.30),transparent 70%),
+    radial-gradient(ellipse 50% 40% at 88% 0%,rgba(61,82,51,.40),transparent 70%),
+    repeating-linear-gradient(92deg,rgba(220,235,190,.016) 0 2px,transparent 2px 9px,rgba(0,0,0,.05) 9px 11px,transparent 11px 23px),
+    linear-gradient(180deg,#14231C 0%,#0C1712 55%,#050A07 100%)}
+input,textarea{-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 mark{background:rgba(201,162,75,.32);color:var(--gold-b);padding:0 1px;border-radius:1px}
 
@@ -65,13 +69,13 @@ mark{background:rgba(201,162,75,.32);color:var(--gold-b);padding:0 1px;border-ra
 body.dragging,body.dragging .book{cursor:grabbing}
 /* цветная аура позади каждой книги: два мягких цветовых пятна, размытых в объёмное свечение */
 .aura{position:absolute;left:50%;top:50%;width:var(--bw);height:var(--bh);margin:calc(var(--bh)/-2) 0 0 calc(var(--bw)/-2);pointer-events:none;border-radius:30%;
-  --az:calc(var(--d)/-2 - 3px);transform:translateZ(var(--az)) scale(1.16);
+  --az:calc(var(--d)/-2 - 3px);--as:1.16;transform:translateZ(var(--az)) scale(var(--as));
   background:radial-gradient(ellipse 62% 56% at 36% 38%,var(--a1),transparent 72%),radial-gradient(ellipse 62% 56% at 66% 68%,var(--a2),transparent 74%);
   filter:blur(calc(var(--bw)*.14)) saturate(130%);opacity:.5;transition:opacity .5s ease}
 .book:hover .aura,body.focus .book .aura{opacity:.95;animation:auraPulse 2.4s ease-in-out infinite}
 @keyframes auraPulse{
-  0%,100%{transform:translateZ(var(--az)) scale(1.2);opacity:.8}
-  50%{transform:translateZ(var(--az)) scale(1.36);opacity:1}}
+  0%,100%{transform:translateZ(var(--az)) scale(calc(var(--as)*1.035));opacity:.8}
+  50%{transform:translateZ(var(--az)) scale(calc(var(--as)*1.17));opacity:1}}
 @media (prefers-reduced-motion:reduce){.book:hover .aura,body.focus .book .aura{animation:none}}
 .b3d{position:absolute;inset:0;transform-style:preserve-3d}
 .face{position:absolute;left:50%;top:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -150,9 +154,10 @@ body.focus .gloss{opacity:.55}
 #hero{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none;padding-top:6vh}
 /* центральный блок без рамки и «коробки»: только название */
 .hero-in{position:relative;text-align:center;transform-origin:50% 30%;transition:transform 1.1s var(--spring),opacity .6s var(--out);max-width:92vw}
-body.grid .hero-in{transform:translateY(-21vh) scale(.56)}
+/* сетка: блок поднимается ровно под шапку (сдвиг и масштаб считает скрипт под размер экрана) */
+body.grid .hero-in{transform:translateY(var(--gshift,-21vh)) scale(var(--gsc,.56))}
 body.focus .hero-in{opacity:0;transform:translateY(-2vh) scale(.97)}
-body.grid.focus .hero-in{transform:translateY(-22vh) scale(.54)}
+body.grid.focus .hero-in{transform:translateY(var(--gshift,-22vh)) scale(calc(var(--gsc,.56)*.97))}
 /* название Chaptera — единственный элемент центра: крупный Fraktur в золоте с мягким сиянием */
 .anno{position:relative;margin:0;padding:.1em .2em .18em;font:400 clamp(72px,10.5vw,176px)/1 var(--frak);letter-spacing:.02em;opacity:0;transform:translateY(14px);
   transition:opacity 1.4s var(--out) .1s,transform 1.6s var(--out) .1s;text-shadow:none;
@@ -275,8 +280,6 @@ body.focus .fbtn{opacity:1;pointer-events:auto;transform:none}
   #toast{bottom:76px;font-size:14px}
   .fnav{bottom:18px}
   #closeF{top:auto;bottom:18px;left:14px}
-  body.grid .hero-in{transform:translateY(-27vh) scale(.5)}
-  body.focus #toast{bottom:calc(44vh + 96px)}
 }
 .pill .ic{display:none;font-size:16px;color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.hero-in{animation:none}}
@@ -397,6 +400,149 @@ html.qz-open{overflow:hidden}
   .qz-card{padding-top:20px}
 }
 @media (prefers-reduced-motion:reduce){.qz-body.in{animation:none}.qz-card{transition:none}}
+
+/* =====================================================================
+   АДАПТИВ: телефон (360–759) · планшет (760–1099) · ПК (1100+)
+   ===================================================================== */
+/* общий центр: название масштабируется и по ширине, и по высоте окна; ширина блока — свободная зона внутри орбиты */
+.anno{font-size:clamp(50px,min(10.5vw,19vh),176px)}
+.hero-in{max-width:min(92vw,var(--hero-max,92vw));transform-origin:50% 0}
+.chips{max-width:100%}
+.chip{max-width:100%;white-space:nowrap}
+#toast{max-width:calc(100vw - 32px)}
+/* закрыть книгу на ПК — внизу слева, а не поверх переключателя языков */
+#closeF{top:auto;bottom:22px;left:28px}
+/* описание открытой книги на ПК не заходит под поиск в шапке */
+#panel{top:calc(50% + var(--tb,0px)/2 - 24px);max-height:calc(100vh - var(--tb,120px) - 70px)}
+
+/* ---------- планшет ---------- */
+@media (min-width:760px) and (max-width:1099px){
+  .topbar{padding:16px 20px}
+  .search{width:clamp(240px,38vw,350px)}
+  .logo{font-size:36px;margin-bottom:10px}
+  .pill{padding:0 6px 0 14px;font-size:15px}
+  .hints{display:none}
+  .seg{right:20px}
+  .bx-grid{gap:16px}
+  .bx-card{padding:22px 20px 20px}
+}
+/* ---------- широкие экраны ---------- */
+@media (min-width:1280px){
+  .bx-grid{max-width:940px;gap:28px}
+  .bx-card{padding:30px 30px 24px}
+}
+/* ---------- низкие экраны (телефон боком, маленькие ноутбуки) ---------- */
+@media (max-height:540px) and (min-width:760px){
+  .topbar{padding:10px 20px}
+  .logo{display:none}
+  .hints{display:none}
+  .seg{bottom:10px}
+  #hero{padding-top:2vh}
+  .actions{gap:12px}
+  .cta{height:44px}
+}
+
+/* ---------- телефон ---------- */
+@media (max-width:759px){
+  /* шапка в две строки: [языки · Chaptera · полка], ниже — поиск во всю ширину; ничего не наезжает */
+  .topbar{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:10px;
+    padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left))}
+  .brand{display:contents}
+  .lang-wrap{position:static;grid-column:1;grid-row:1;margin:0}
+  .lang{height:38px;padding:3px;border-radius:13px}
+  .lang button{height:30px;min-width:36px;padding:0 8px;font-size:12px}
+  .lang button+button::before{top:8px;bottom:8px}
+  .logo{grid-column:2;grid-row:1;justify-self:center;margin:0;font-size:26px;white-space:nowrap;overflow:hidden;max-width:100%}
+  .shelf-wrap{position:relative;top:auto;right:auto;grid-column:3;grid-row:1}
+  .pill{height:40px;padding:0 5px 0 12px}
+  .search-wrap{grid-column:1/-1;grid-row:2}
+  .search{width:100%;height:44px}
+  .kbd{display:none}
+  #results{max-height:min(56vh,420px)}
+  /* центр: на телефоне блок живёт в свободной зоне между шапкой и каруселью */
+  .anno{font-size:clamp(50px,16vw,92px)}
+  .actions{gap:16px}
+  .cta{height:50px;font-size:17px}
+  .chips{gap:8px}
+  .chip{height:38px;padding:0 14px}
+  .seg{bottom:max(14px,env(safe-area-inset-bottom))}
+  .seg button{height:32px;min-width:84px}
+  #toast{white-space:normal;text-align:center}
+  /* тарифы: одна колонка, крупные кнопки под палец */
+  .boxes{min-height:auto;padding:104px 14px max(40px,env(safe-area-inset-bottom))}
+  .bx-head{margin-bottom:24px}
+  .bx-grid{gap:16px}
+  .bx-card{padding:22px 18px 18px;border-radius:16px}
+  .bx-foot{flex-direction:column;align-items:stretch;gap:12px;padding-top:16px}
+  .bx-price{text-align:center}
+  .bx-go{width:100%;height:52px;justify-content:center;font-size:17px}
+}
+@media (max-width:374px){
+  .logo{font-size:21px}
+  .lang button{min-width:32px;padding:0 6px}
+  .chip{padding:0 11px;font-size:14px}
+}
+body.car #hero{top:var(--hero-t,0);bottom:var(--hero-b,0);padding-top:0}
+
+/* ---------- открытая книга на телефоне и планшете (вертикально): книга сверху, описание карточкой снизу ---------- */
+body.stack #panel{left:50%;right:auto;top:var(--pt,auto);bottom:auto;transform:translateX(-50%);
+  width:min(640px,calc(100vw - 20px));max-height:var(--ph,44vh);padding:18px 20px 16px;-webkit-overflow-scrolling:touch}
+body.stack #pTitle{font-size:clamp(26px,6.4vw,44px)}
+body.stack #pAnn{display:block;font-size:16px;line-height:1.5;text-align:left}
+body.stack #pAnn::first-letter{font-size:3.4em}
+body.stack .pfl{display:none}
+/* кнопки книги всегда на виду: прилипают к низу карточки, текст прокручивается над ними */
+body.stack .pacts{position:sticky;bottom:-16px;z-index:2;margin:0 -20px -16px;padding:12px 20px 16px;
+  background:linear-gradient(180deg,rgba(14,28,21,0),rgba(14,28,21,.96) 30%)}
+body.stack .pacts~.rule{display:none}
+body.stack .pacts .btn{flex:1 1 auto;justify-content:center;min-height:46px;height:auto;padding:10px 18px;text-align:center;line-height:1.2}
+body.stack #closeF{top:auto;left:max(14px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:48px;height:48px}
+body.stack .fnav{bottom:max(16px,env(safe-area-inset-bottom))}
+body.stack .fnav .fbtn{width:48px;height:48px}
+body.stack.focus #toast{bottom:84px}
+body.car.focus .search-wrap{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.search-wrap{transition:opacity .3s}
+@media (max-width:759px){
+  body.stack .meta b{font-size:18px} body.stack .by{font-size:16px}
+  body.stack .meta>div{padding:0 8px;overflow-wrap:normal}
+  body.stack .meta span{display:block;font-size:9.5px;letter-spacing:.06em;margin-top:2px}
+  body.stack .pk{font-size:11px;letter-spacing:.1em}
+}
+
+/* ---------- опрос на телефоне и планшете ---------- */
+.qz-top{flex-wrap:wrap;row-gap:4px}
+.qz-x{width:44px;height:44px;top:10px;right:10px}
+.qz-q{overflow-wrap:break-word}
+.qz-opt{min-height:48px;overflow-wrap:anywhere}
+.qz-nav .btn{height:auto;min-height:48px;padding:10px 22px;line-height:1.2;text-align:center;justify-content:center}
+@media (max-width:600px){
+  .qz{padding:0;place-items:stretch}
+  .qz-card{width:100%;height:100%;max-height:none;border-radius:0;border-width:0;
+    padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .qz-top{font-size:11.5px;letter-spacing:.08em}
+  .qz-q{font-size:21px}
+  .qz-bar{margin:10px 0 14px}
+  .qz-nav{gap:10px}
+  .qz-nav .btn{flex:1 1 0;min-width:0;padding:10px 12px}
+  .qz-opt:hover{transform:none}
+}
+@media (max-width:359px){ .qz-opts.two{grid-template-columns:1fr} }
+
+/* ---------- производительность на сенсорных устройствах ----------
+   размытие тени и ауры фильтром заменено готовыми мягкими градиентами (без filter:blur на 12 движущихся 3D-слоях),
+   стекло размывается слабее, наложение «зерна» в режиме overlay отключено — всё это даёт ровные 60 FPS */
+@media (hover:none), (max-width:759px){
+  :root{--blur:blur(10px) saturate(130%)}
+  body::before{display:none}
+  .shadow{filter:none;background:radial-gradient(ellipse closest-side,rgba(0,0,0,.62),rgba(0,0,0,.3) 55%,transparent)}
+  .aura{filter:none;--as:1.45;opacity:.55;
+    background:radial-gradient(ellipse closest-side at 42% 44%,var(--a1),transparent),radial-gradient(ellipse closest-side at 58% 58%,var(--a2),transparent)}
+  .lang{backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%)}
+  .bx-card{backdrop-filter:blur(8px) saturate(130%);-webkit-backdrop-filter:blur(8px) saturate(130%)}
+  .qz{backdrop-filter:none;-webkit-backdrop-filter:none;background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(24,52,41,.92),rgba(4,8,6,.97))}
+  .qz-card{backdrop-filter:blur(10px) saturate(130%);-webkit-backdrop-filter:blur(10px) saturate(130%)}
+  #intro-stage .i-frost{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+}
 </style>
 </head>
 <body>
@@ -414,7 +560,7 @@ body:not(.ready) .hero-in{opacity:0;transform:translateY(18px) scale(.94)}
 #intro-stage.veiloff .i-flash{opacity:0;transition:opacity .8s ease}
 #intro-stage{position:fixed;inset:0;z-index:9999;perspective:2000px;overflow:hidden;pointer-events:auto;will-change:opacity;
   --iw:min(27vw,33vh,300px);--ih:calc(var(--iw)*1.327);--id:calc(var(--iw)*.11)}
-@media (max-width:759px){#intro-stage{--iw:min(62vw,240px)}
+@media (max-width:759px){#intro-stage{--iw:min(62vw,40vh,240px)}
   #intro-stage.p2 .i-move{transform:translateX(calc(var(--iw)/2)) scale(.76)}}
 .i-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#13221C 0%,#0A120F 65%,#050907 100%);transition:opacity .45s ease}
 .i-bg::after{content:"";position:absolute;inset:0;background-image:var(--paper-grain);background-size:240px 240px;opacity:.32;mix-blend-mode:overlay}
@@ -1136,10 +1282,13 @@ function coverSVG(i){
 let COVERS = BOOKS.map((_,i)=>coverSVG(i));
 
 /* ================= LAYOUT ================= */
-let W, H, BW, BH, D, mobile;
+let W, H, BW, BH, D, mobile, car, stack;
+// TB — нижний край шапки; ORB — орбита ПК/планшета; CAR — карусель телефона; HB — рамка центрального блока; LAY — прочая геометрия
+let TB = 110; const ORB = {cy:0, a:0, b:0}, CAR = {cy:0, rx:100}, LAY = {gt:0, gb:0, ft:0, fb:0, fy:0};
+let HB = null;
 let PATH = [], PLEN = [], TOTAL = 1;
 function buildPath(){
-  const cx = W/2, cy = H*.53, a = W*(mobile?.5:.42), b = H*(mobile?.42:.43), N = 720;
+  const cx = W/2, cy = ORB.cy, a = ORB.a, b = ORB.b, N = 720;
   PATH = []; PLEN = [0];
   for(let i=0;i<=N;i++){
     const th = i/N*Math.PI*2 + Math.PI/2, c = Math.cos(th), s = Math.sin(th);
@@ -1155,15 +1304,62 @@ function pathAt(u){
   const f = (L-PLEN[lo])/((PLEN[hi]-PLEN[lo])||1);
   return {x: PATH[lo][0]+(PATH[hi][0]-PATH[lo][0])*f, y: PATH[lo][1]+(PATH[hi][1]-PATH[lo][1])*f};
 }
-function measure(){
-  W = root.clientWidth; H = innerHeight; mobile = W < 760;
-  BW = mobile ? Math.min(W*.30, 140) : clamp(W*.128, 130, 230);
-  BH = BW*1.327; D = BW*.085;
-  root.style.setProperty('--bw', BW+'px'); root.style.setProperty('--bh', BH+'px'); root.style.setProperty('--d', D+'px');
+const topbarEl = $('.topbar'), heroEl = $('#hero'), heroIn = $('.hero-in'), langWrap = $('.lang-wrap');
+const px_ = v => Math.round(v) + 'px';
+// раскладка под экран: где проходит орбита, где стоит центральный блок, куда встаёт открытая книга
+function layoutHero(){
+  TB = topbarEl ? topbarEl.offsetHeight : 110;
+  root.style.setProperty('--tb', px_(TB));
+  const yT = TB + 6, yB = H - (mobile ? 72 : 62);
+  // орбита (ПК, планшет, телефон боком): книги целиком в окне, не заходят под шапку и нижнюю панель
+  ORB.cy = (yT + yB)/2;
+  ORB.a = Math.max(BW*.8, W/2 - .62*BW - 12);
+  ORB.b = Math.max(BH*.25, (yB - yT)/2 - .56*BH);
+  // карусель телефона: лента книг внизу, центральный блок — в свободной зоне над ней
+  CAR.cy = yB - BH*.5 - 4; CAR.rx = W*.37;
+  const st = root.style;
+  if(car){
+    st.setProperty('--hero-t', px_(TB)); st.setProperty('--hero-b', px_(H - (CAR.cy - BH*.5 - 8)));
+    st.setProperty('--hero-max', px_(W - 24));
+  } else {
+    st.setProperty('--hero-max', px_(Math.max(280, 2*(ORB.a - .62*BW) - 16)));
+  }
+  // настоящий (без анимаций) прямоугольник центрального блока
+  if(heroEl && heroIn){
+    const r = heroEl.getBoundingClientRect(), pt = parseFloat(getComputedStyle(heroEl).paddingTop) || 0;
+    const h = heroIn.offsetHeight, w = heroIn.offsetWidth, top = r.top + pt + (r.height - pt - h)/2;
+    HB = {cx: W/2, cy: top + h/2, w, h};
+    const gsc = mobile ? .8 : .62;
+    st.setProperty('--gsc', gsc); st.setProperty('--gshift', px_(TB + 4 - top));
+    LAY.gt = TB + 4 + h*gsc + 14; LAY.gb = yB;
+  }
+  // открытая книга на телефоне/планшете: книга сверху, описание — карточкой под ней
+  LAY.ft = (car && langWrap ? langWrap.offsetTop + langWrap.offsetHeight : TB) + 22;
+  LAY.fb = H - 76;
+  if(stack){
+    const bh = BH*focusS()*1.08;   // +8%: книга приподнята к зрителю (translateZ) и выглядит чуть крупнее
+    LAY.fy = LAY.ft + bh/2;
+    const pt = LAY.ft + bh + 12;
+    st.setProperty('--pt', px_(pt)); st.setProperty('--ph', px_(Math.max(160, LAY.fb - pt - 4)));
+  }
   buildPath();
 }
+function measure(){
+  W = root.clientWidth; H = innerHeight;
+  mobile = W < 760;
+  car = mobile && H >= 520;                 // телефон вертикально: карусель
+  stack = mobile || (W < 1100 && H > W);    // телефон и планшет вертикально: книга над описанием
+  body.classList.toggle('car', car); body.classList.toggle('stack', stack);
+  BW = car ? Math.min(W*.35, H*.28/1.327, 150) : clamp(Math.min(W*.128, H*.2), 64, 230);
+  BH = BW*1.327; D = BW*.085;
+  root.style.setProperty('--bw', BW+'px'); root.style.setProperty('--bh', BH+'px'); root.style.setProperty('--d', D+'px');
+  layoutHero();
+}
+function focusS(){
+  if(stack) return Math.min(mobile ? 1.9 : 2.6, (LAY.fb - LAY.ft)*(mobile ? .38 : .44)/BH, .47*W/BW);
+  return Math.min(1.6, .56*H/BH, (.57*W - 44)/(1.93*BW));
+}
 measure();
-function focusS(){ return mobile ? Math.min(1.6, .36*H/BH, .44*W/BW) : Math.min(1.6, .56*H/BH); }
 
 /* ================= BUILD BOOKS ================= */
 const stage = $('#stage');
@@ -1198,24 +1394,28 @@ let mode = 'orbit', focus = -1, phase = 0, phaseV = 0;
 let px = W/2, py = H/2, mx = .5, my = .5, pIn = false;
 let hoverB = null, drag = null, spin = null, query = '', cat = null;
 const shelf = new Set();
-let openTimer = 0, leafTimer = 0;
+let openTimer = 0, leafTimer = 0, scrolledAt = 0;
 let T0 = performance.now(); let last = T0;
 const tip = $('#tip'); let tipX = 0, tipY = 0;
 
 /* ================= TARGETS ================= */
 function targets(t){
   const act = books.filter(b=>b.active), n = act.length;
-  const cols = mobile?3:6, rows = Math.max(1, Math.ceil(n/cols));
-  let gs = Math.min(.78, .24*H/BH);
-  gs = Math.min(gs, (.58*H)/(rows*BH*1.16), (.94*W)/(cols*BW*1.32));
+  // сетка: число колонок подбирается так, чтобы книги вышли крупнее и уместились под центральным блоком
+  let cols = 6, rows = 2, gs = 0;
+  for(let c = 3; c <= 6; c++){
+    const r = Math.max(1, Math.ceil(n/c)), g = Math.min((LAY.gb - LAY.gt)/(r*BH*1.16), (.94*W)/(c*BW*1.32));
+    if(g > gs + .001){ gs = g; cols = c; rows = r; }
+  }
+  gs = Math.min(gs, mobile ? 1 : .85);
   const fs = focusS();
   for(const b of books){
     const T = b.t, i = b.i, depth = .6 + b.seed*.8;
     if(!body.classList.contains('ready') || t < .25 + i*.07){ T.x=W/2; T.y=H*.47; T.z=0; T.s=.15; T.o=0; T.rx=0; T.ry=0; T.rz=b.tilt; T.open=0; continue; }
     if(focus >= 0){
       if(i === focus){
-        T.x = mobile ? W/2 + BW*fs*.42 : Math.max(BW*fs*1.5 + 30, .53*W - BW*fs/2 - 24);
-        T.y = mobile ? .34*H : .5*H;
+        T.x = stack ? W/2 + BW*fs*.42 : Math.max(BW*fs*1.5 + 30, .53*W - BW*fs/2 - 24);
+        T.y = stack ? LAY.fy : .5*H;
         T.z = 120; T.s = fs; T.o = 1; T.rz = 0;
         T.ry = -12 + (mx-.5)*10; T.rx = (my-.5)*-8; T.open = b.openT;
       } else {
@@ -1226,19 +1426,36 @@ function targets(t){
     }
     if(!b.active){ T.x = b.fallX; T.y = H + 1.2*BH; T.z = 0; T.s = .85; T.o = 0; T.rz = b.tilt + 150; T.rx = 20; T.ry = 0; T.open = 0; continue; }
     const k = act.indexOf(b);
-    let x, y, s, rz, rx, ry, z = 0, open = 0;
-    if(mode === 'orbit'){
+    let x, y, s, rz, rx, ry, z = 0, open = 0, o = 1;
+    if(mode === 'orbit' && car){
+      // телефон: объёмная карусель — передняя книга крупная, боковые меньше и уходят вглубь
+      const th = phase + k/n*Math.PI*2, c = Math.cos(th), sn = Math.sin(th), fr = (c + 1)/2;
+      x = W/2 + sn*CAR.rx; y = CAR.cy - (1 - fr)*BH*.18 + Math.sin(t*.7 + i*1.7)*2;
+      s = .48 + .52*fr*fr; z = fr*80 - 40; o = .3 + .7*fr;
+      rz = b.tilt*.35*(1 - fr*.6); rx = 0; ry = -sn*32;
+    } else if(mode === 'orbit'){
       const q = pathAt(phase/(Math.PI*2) + k/n); x = q.x; y = q.y; s = 1;
-      const dxc = Math.abs(x - W/2);
-      if(dxc < .2*W && y < H*.53){ const f = 1 - dxc/(.2*W), e = f*f*(3-2*f); y -= e*(.17*H + .35*BH); s *= 1 - .25*e; }
       x += (mx-.5)*-38*depth; y += (my-.5)*-26*depth;
       y += Math.sin(t*.7 + i*1.7)*5;
       rz = b.tilt + Math.sin(t*.45 + i*2.3)*2.4;
       rx = (my-.5)*-16; ry = (mx-.5)*22;
+      // книга, проходящая за названием, кнопкой и категориями, тускнеет и уменьшается — текст всегда читается
+      if(HB){
+        // 1) книга обтекает центральный блок: выталкивается из его рамки по кратчайшей оси (в пределах экрана)
+        const hw = HB.w/2 + .52*BW*s + 8, hh = HB.h/2 + .52*BH*s + 8, dx = x - HB.cx, dy = y - HB.cy;
+        const ovx = hw - Math.abs(dx), ovy = hh - Math.abs(dy);
+        if(ovx > 0 && ovy > 0){
+          if(ovy < ovx) y = clamp(y + (dy < 0 ? -ovy : ovy), TB + 6 + .5*BH*s, H - 62 - .5*BH*s);
+          else x = clamp(x + (dx < 0 ? -ovx : ovx), 10 + .5*BW*s, W - 10 - .5*BW*s);
+        }
+        // 2) если места не хватило (низкий экран) — книга тускнеет и уменьшается, текст остаётся читаемым
+        const rx_ = hw - Math.abs(x - HB.cx), ry_ = hh - Math.abs(y - HB.cy);
+        if(rx_ > 0 && ry_ > 0){ const f = Math.min(1, Math.min(rx_/(.5*BW), ry_/(.5*BH))), e = f*f*(3-2*f); o = 1 - .78*e; s *= 1 - .2*e; }
+      }
     } else {
       const row = Math.floor(k/cols), cc = k%cols, inRow = Math.min(cols, n - row*cols);
       x = W/2 + (cc - (inRow-1)/2)*BW*1.32*gs + (mx-.5)*-14*depth;
-      y = .66*H + (row - (rows-1)/2)*BH*1.16*gs + (my-.5)*-10*depth + Math.sin(t*.7 + i*1.7)*2;
+      y = (LAY.gt + LAY.gb)/2 + (row - (rows-1)/2)*BH*1.16*gs + (my-.5)*-10*depth + Math.sin(t*.7 + i*1.7)*2;
       s = gs; rz = b.tilt*.12; rx = (my-.5)*-10; ry = (mx-.5)*14;
     }
     if(pIn && !drag && !b.hover){
@@ -1246,7 +1463,7 @@ function targets(t){
       if(d < R && d > .5){ const f = 1 - d/R, push = .35*BW*s*f*f*(3-2*f); x += dx/d*push; y += dy/d*push; }
     }
     if(b.hover){ z = 70; s *= 1.07; rz *= .45; open = .06; }
-    T.x=x; T.y=y; T.z=z; T.s=s; T.o=1; T.rz=rz; T.rx=rx; T.ry=ry; T.open=open;
+    T.x=x; T.y=y; T.z=z; T.s=s; T.o=o; T.rz=rz; T.rx=rx; T.ry=ry; T.open=open;
     if(drag && drag.b === b){
       T.x = drag.x; T.y = drag.y; b.p.x = drag.x; b.p.y = drag.y; b.v.x = 0; b.v.y = 0;
       T.z = 110; T.s = (mode==='grid'?gs:1)*1.1; T.rz = b.tilt + drag.vx*2.2; T.ry = drag.vx*3; T.rx = -drag.vy*3; T.open = 0;
@@ -1256,10 +1473,12 @@ function targets(t){
 
 /* ================= LOOP ================= */
 function frame(now){
+  // экономия батареи: пока открыт опрос или витрина уже потускнела под секцией тарифов, 3D-сцена не пересчитывается
+  if(root.classList.contains('qz-open') || (body.classList.contains('scrolled') && now - scrolledAt > 900)){ last = now; requestAnimationFrame(frame); return; }
   const dt = Math.min(.033, (now-last)/1000); last = now;
   const t = (now - T0)/1000;
   mx += (px/W - mx)*.08; my += (py/H - my)*.08;
-  if(mode==='orbit' && focus<0 && !spin) phase += .035*dt;
+  if(mode==='orbit' && focus<0 && !spin) phase += (car ? .05 : .035)*dt;
   phase += phaseV; phaseV *= Math.pow(.93, dt*60);
   if(drag && now - drag.lt > 60){ drag.vx *= .8; drag.vy *= .8; }
 
@@ -1314,7 +1533,8 @@ function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('on'); cle
 
 /* ================= POINTER ================= */
 addEventListener('pointermove', e=>{
-  px = e.clientX; py = e.clientY; pIn = true;
+  // параллакс, подсказка и «расталкивание» — только для мыши; на сенсорных экранах палец не оставляет «наведения»
+  if(e.pointerType === 'mouse'){ px = e.clientX; py = e.clientY; pIn = true; }
   if(drag){
     const dtms = Math.max(1, e.timeStamp - drag.lt);
     const ivx = (e.clientX - drag.lx)/dtms*16.67, ivy = (e.clientY - drag.ly)/dtms*16.67;
@@ -1325,8 +1545,13 @@ addEventListener('pointermove', e=>{
   } else if(spin){
     const dx = e.clientX - spin.lx; spin.lx = e.clientX;
     spin.moved = Math.max(spin.moved, Math.abs(e.clientX - spin.sx) + Math.abs(e.clientY - spin.sy));
-    const dir = e.clientY > H*.53 ? -1 : 1;
-    phaseV = clamp(phaseV + dx*.00032*dir, -.09, .09);
+    if(car && !spin.focusClick){
+      // карусель телефона идёт за пальцем 1:1, а после отпускания докатывается по инерции
+      if(mode === 'orbit'){ const d = dx/CAR.rx*.9; phase += d; spin.v = d; spin.lt = e.timeStamp; }
+    } else {
+      const dir = e.clientY > H*.53 ? -1 : 1;
+      phaseV = clamp(phaseV + dx*.00032*dir, -.09, .09);
+    }
   }
 });
 document.addEventListener('pointerleave', ()=>{ pIn = false; });
@@ -1341,15 +1566,18 @@ stage.addEventListener('pointerdown', e=>{
     spin = {sx:e.clientX, sy:e.clientY, lx:e.clientX, moved:0, focusClick:true, onBook: b && b.i===focus};
     return;
   }
-  if(b && b.active){
+  if(b && b.active && car){
+    // на телефоне книгу не бросают: свайп крутит карусель, касание открывает книгу
+    spin = {sx:e.clientX, sy:e.clientY, lx:e.clientX, lt:e.timeStamp, moved:0, v:0, tapB:b};
+  } else if(b && b.active){
     drag = {b, sx:e.clientX, sy:e.clientY, lx:e.clientX, ly:e.clientY, lt:e.timeStamp, ox:b.p.x - e.clientX, oy:b.p.y - e.clientY, x:b.p.x, y:b.p.y, vx:0, vy:0, moved:0};
     body.classList.add('dragging');
     try{ stage.setPointerCapture(e.pointerId); }catch(_){}
   } else if(mode === 'orbit'){
-    spin = {sx:e.clientX, sy:e.clientY, lx:e.clientX, moved:0};
+    spin = {sx:e.clientX, sy:e.clientY, lx:e.clientX, lt:e.timeStamp, moved:0, v:0};
   }
 });
-function endPointer(){
+function endPointer(e){
   if(drag){
     const b = drag.b;
     body.classList.remove('dragging');
@@ -1359,6 +1587,8 @@ function endPointer(){
     drag = null;
   } else if(spin){
     if(spin.focusClick && spin.moved < 6){ if(spin.onBook) leaf(); else closeFocus(); }
+    else if(spin.tapB && spin.moved < 10) openFocus(spin.tapB.i);
+    else if(car && spin.v && e && e.timeStamp - spin.lt < 90) phaseV = clamp(spin.v*.6, -.12, .12);
     spin = null;
   }
 }
@@ -1610,7 +1840,7 @@ function setLang(l, first){
   if(first) return; // при загрузке обложки и страницы уже собраны на нужном языке
   refreshCovers();
   books.forEach(o=>{ o.el.querySelector('.page1').innerHTML = page1HTML(BOOKS[o.i]); });
-  renderChips(); renderShelf();
+  renderChips(); renderShelf(); layoutHero();
   if(query.trim()){ applyFilter(); renderResults(); }
   if(focus >= 0) fillPanel(focus, true);
   if(qz && qzEl.classList.contains('open')) renderStep(false);
@@ -1629,7 +1859,7 @@ addEventListener('scroll', ()=>{
   const s = scrollY > H*.22;
   if(s === body.classList.contains('scrolled')) return;
   body.classList.toggle('scrolled', s);
-  if(s){ closeMenus(); closeFocus(); }
+  if(s){ scrolledAt = performance.now(); closeMenus(); closeFocus(); }
 }, {passive:true});
 if('IntersectionObserver' in window) new IntersectionObserver((es, ob)=>{ if(es.some(e=>e.isIntersecting)){ boxesEl.classList.add('in'); ob.disconnect(); } }, {threshold:.12}).observe(boxesEl);
 else boxesEl.classList.add('in');
@@ -1848,12 +2078,16 @@ qzBody.addEventListener('input', e=>{
 });
 
 /* ================= INIT ================= */
-addEventListener('resize', ()=>{ measure(); placeThumb(); });
+// поворот телефона, смена размера окна, появление/скрытие панели браузера — раскладка пересчитывается (с паузой, без дёрганья)
+let rsT = 0;
+function onResize(){ measure(); placeThumb(); if(focus >= 0) books[focus].k = focusS(); }
+addEventListener('resize', ()=>{ cancelAnimationFrame(rsT); rsT = requestAnimationFrame(onResize); });
+addEventListener('orientationchange', ()=>setTimeout(onResize, 250));
 // сайт «выплывает» после интро: книги вылетают, баннер и шапка проявляются
-function startUI(){ T0 = performance.now(); body.classList.add('ready'); placeThumb(); }
+function startUI(){ T0 = performance.now(); layoutHero(); body.classList.add('ready'); placeThumb(); }
 if(window.__chapteraIntroDone || !document.getElementById('intro-stage')) requestAnimationFrame(startUI);
 else addEventListener('chaptera:intro-done', ()=>requestAnimationFrame(startUI), {once:true});
-if(document.fonts && document.fonts.ready) document.fonts.ready.then(placeThumb);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ placeThumb(); layoutHero(); });
 requestAnimationFrame(frame);
 })();
 </script>
