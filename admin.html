@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Chaptera — админ-панель</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+Armenian:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#070C09; --emerald:#1F4A3A;
+  --gold:#C9A24B; --gold-b:#ECD08A; --gold-line:rgba(201,162,75,.38); --gold-faint:rgba(201,162,75,.16);
+  --parch:#EFE4CC; --mute:#A5967F; --glass-hi:rgba(18,36,27,.64);
+  --spring:cubic-bezier(.34,1.56,.64,1); --out:cubic-bezier(.16,1,.3,1);
+  --frak:'UnifrakturMaguntia','Noto Serif Armenian','Cormorant Garamond',serif;
+  --serif:'Cormorant Garamond','EB Garamond','Noto Serif Armenian',Georgia,serif;
+  --text:'EB Garamond','Cormorant Garamond','Noto Serif Armenian',Georgia,serif;
+}
+*{box-sizing:border-box}
+html{color:var(--parch);background:#070C09;-webkit-text-size-adjust:100%;text-size-adjust:100%;scrollbar-width:thin;scrollbar-color:rgba(201,162,75,.45) transparent}
+body{margin:0;font-family:var(--text);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.btn{height:44px;padding:0 20px;border-radius:999px;font-size:16px;display:inline-flex;align-items:center;gap:8px;transition:transform .4s var(--spring),background .35s,color .35s,border-color .35s,box-shadow .3s}
+.btn:hover{transform:translateY(-2px)}
+.btn.dark{background:linear-gradient(135deg,#E9CD82,#C9A24B 45%,#9C772C);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 3px #C9A24B,inset 0 0 0 4px rgba(12,8,7,.4),0 10px 24px rgba(0,0,0,.45)}
+.btn.line{border:1px solid var(--gold);color:var(--gold-b);background:rgba(12,8,7,.3);text-decoration:none}
+.btn.line:hover{box-shadow:0 0 22px rgba(201,162,75,.3);border-color:var(--gold-b)}
+.qz-in{width:100%;padding:12px 14px;border-radius:11px;background:rgba(6,11,8,.5);border:1px solid var(--gold-line);color:var(--parch);font:16px/1.45 var(--text);outline:none;transition:border-color .25s,box-shadow .25s}
+.qz-in::placeholder{color:var(--mute);font-style:italic}
+.qz-in:focus{border-color:rgba(236,208,138,.8);box-shadow:0 0 0 3px rgba(201,162,75,.15)}
+#toast{position:fixed;left:50%;bottom:30px;z-index:140;max-width:calc(100vw - 32px);background:var(--glass-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--gold-b);padding:11px 22px 12px;border:1px solid var(--gold-line);border-radius:4px;font-size:16px;font-style:italic;box-shadow:0 18px 40px rgba(0,0,0,.55);transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:transform .55s var(--spring),opacity .3s}
+#toast.on{transform:translate(-50%,0);opacity:1}
+
+.adm{position:fixed;inset:0;display:flex;flex-direction:column;color:var(--parch);
+  background:radial-gradient(ellipse 80% 70% at 70% 0%,rgba(31,74,58,.55),transparent 70%),linear-gradient(180deg,#0B1611,#070C09)}
+.adm [hidden]{display:none!important}
+.adm-glass{background:linear-gradient(180deg,rgba(24,44,34,.72),rgba(10,20,15,.82));border:1px solid var(--gold-line);border-radius:14px;
+  box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,236,180,.12)}
+/* вход */
+.adm-login{margin:auto;width:min(380px,calc(100% - 28px));padding:30px 28px 26px;text-align:center}
+.adm-logo{font:400 44px/1 var(--frak);color:var(--gold-b);text-shadow:0 0 22px rgba(236,208,138,.25)}
+.adm-login h1{margin:8px 0 4px;font:600 22px/1.2 var(--serif);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.adm-login p{margin:0 0 18px;font-size:14.5px;font-style:italic;color:var(--mute)}
+.adm-login .qz-in{text-align:center;letter-spacing:.08em}
+.adm-login .btn{width:100%;justify-content:center;margin-top:12px}
+.adm-err{min-height:20px;margin-top:10px;font-size:14px;color:#E59A7F}
+/* рабочее место */
+.adm-app{flex:1;min-height:0;display:flex;flex-direction:column;padding:16px clamp(12px,2.4vw,28px) 14px}
+.adm-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.adm-top h1{margin:0;font:400 34px/1 var(--frak);color:var(--gold-b)}
+.adm-top small{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.adm-acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.adm .btn{height:38px;padding:0 15px;font-size:14.5px}
+.adm .btn.sm{height:34px;padding:0 13px;font-size:14px}
+.btn.danger{border:1px solid rgba(212,106,78,.6);color:#F0A88F;background:rgba(40,10,6,.3)}
+.btn.danger:hover{border-color:#E59A7F;box-shadow:0 0 18px rgba(212,106,78,.25)}
+.btn.danger.sure{background:#A8432B;color:#FFF1E8;border-color:#E59A7F}
+.adm-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 12px}
+.adm-seg{display:inline-flex;padding:3px;border-radius:12px;background:rgba(6,11,8,.5);border:1px solid var(--gold-line)}
+.adm-seg button{height:32px;padding:0 12px;border-radius:9px;font-size:14px;color:var(--parch);white-space:nowrap;transition:background .25s,color .25s}
+.adm-seg button.on{background:linear-gradient(180deg,#EBD08A,#B88E3A);color:var(--ink);font-weight:600}
+.adm-seg i{font-style:normal;opacity:.65;margin-left:4px;font-size:12.5px}
+.adm-search{flex:1 1 220px;min-width:0;height:40px;padding:0 14px}
+.adm-sel{height:40px;padding:0 34px 0 12px;border-radius:11px;background:rgba(6,11,8,.5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23C9A24B'/%3E%3C/svg%3E") no-repeat right 12px center;
+  border:1px solid var(--gold-line);color:var(--parch);font:15px var(--text);appearance:none;-webkit-appearance:none;outline:none}
+.adm-sel option{background:#10201A;color:var(--parch)}
+.adm-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:14px}
+.adm-list{overflow-y:auto;overscroll-behavior:contain;display:grid;align-content:start;gap:8px;padding:2px 4px 12px 2px}
+.adm-item{display:grid;gap:6px;width:100%;padding:12px 14px;border-radius:12px;text-align:left;color:var(--parch);
+  background:rgba(14,28,21,.6);border:1px solid var(--gold-faint);transition:border-color .2s,background .2s,transform .3s var(--spring)}
+.adm-item:hover{border-color:var(--gold-line);transform:translateX(2px)}
+.adm-item.on{border-color:var(--gold-b);background:rgba(31,74,58,.55);box-shadow:0 0 18px rgba(201,162,75,.15)}
+.adm-item .r1,.adm-item .r2{display:flex;align-items:center;gap:8px;min-width:0}
+.adm-item .nm{flex:1;min-width:0;font:600 18px/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-item .r2{font-size:13px;color:var(--mute);flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font:600 11.5px/1 var(--text);letter-spacing:.06em;white-space:nowrap;border:1px solid var(--gold-line);color:var(--gold-b)}
+.tag.prem{background:linear-gradient(180deg,rgba(235,208,138,.25),rgba(184,142,58,.2));border-color:rgba(236,208,138,.6)}
+.tag.test{border-style:dashed;color:var(--mute);border-color:rgba(165,150,127,.5)}
+.st{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:12px;white-space:nowrap;background:rgba(6,11,8,.45);border:1px solid currentColor}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-new{color:#ECD08A}.st-pick{color:#8EC5D6}.st-box{color:#E3A766}.st-sent{color:#8FD19E}
+.adm-empty{padding:30px 14px;text-align:center;font-style:italic;color:var(--mute);line-height:1.5}
+.adm-detail{overflow-y:auto;overscroll-behavior:contain;padding:20px clamp(16px,2.4vw,28px) 24px}
+.adm-back{display:none}
+.adm-dh{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.adm-dh h2{margin:0;font:600 clamp(26px,2.6vw,32px)/1.15 var(--serif);color:var(--parch)}
+.adm-meta{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13.5px;color:var(--mute)}
+.adm-dacts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.adm-stat{margin:16px 0 4px;display:flex;flex-wrap:wrap;gap:6px}
+.adm-stat button{height:34px;padding:0 12px;border-radius:10px;font-size:14px;background:rgba(6,11,8,.4);border:1px solid var(--gold-faint);transition:border-color .2s,background .2s}
+.adm-stat button:hover{border-color:var(--gold-line)}
+.adm-stat button.on{border-color:currentColor;background:rgba(31,74,58,.6)}
+.adm-sec{margin-top:18px;padding-top:14px;border-top:1px solid var(--gold-faint)}
+.adm-sec h3{margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:600 12.5px/1 var(--text);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.adm-sec h3 .adm-seg{margin-left:auto;text-transform:none;letter-spacing:0}
+.adm-sec h3 .adm-seg button{height:26px;font-size:12.5px;font-weight:400}
+.adm-kv{display:grid;grid-template-columns:minmax(110px,170px) 1fr;gap:8px 14px;margin:0;font-size:16px}
+.adm-kv dt{color:var(--mute);font-size:14px;padding-top:2px}
+.adm-kv dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.adm-kv a{color:var(--gold-b);text-decoration:none;border-bottom:1px solid var(--gold-line)}
+.adm-card{margin:0;padding:14px 16px;border-radius:10px;background:rgba(243,234,214,.06);border:1px dashed var(--gold-line);font:italic 17px/1.5 var(--serif);white-space:pre-wrap;word-break:break-word}
+.adm-ans{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.adm-ans li{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;padding:10px 12px;border-radius:10px;background:rgba(6,11,8,.32);border:1px solid rgba(201,162,75,.1)}
+.adm-ans .n{grid-row:span 2;font:600 20px/1.1 var(--serif);color:var(--gold)}
+.adm-ans .q{font-size:14px;color:var(--mute)}
+.adm-ans .a{font-size:16px;white-space:pre-wrap;word-break:break-word}
+.adm-ans .a.none{color:rgba(165,150,127,.6);font-style:italic}
+.adm-note{margin:0 0 10px;padding:9px 14px;border-radius:10px;font-size:13.5px;line-height:1.45;color:var(--mute);background:rgba(6,11,8,.35);border:1px solid var(--gold-faint)}
+.adm-note b{color:var(--gold-b);font-weight:500}
+@media (max-width:859px){
+  .adm-app{padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+  .adm-top h1{font-size:28px}
+  .adm-acts{margin-left:0;width:100%}
+  .adm-acts .btn{flex:1 1 auto;justify-content:center;height:40px}
+  .adm-tools .adm-seg{width:100%}.adm-tools .adm-seg button{flex:1;padding:0 6px}
+  .adm-sel{flex:1}
+  .adm-main{grid-template-columns:1fr}
+  .adm.detail .adm-list,.adm.detail .adm-tools,.adm.detail .adm-acts,.adm.detail .adm-note{display:none}
+  .adm:not(.detail) .adm-detail{display:none}
+  .adm-back{display:inline-flex;margin-bottom:12px}
+  .adm-dacts{margin-left:0;width:100%}
+  .adm-kv{grid-template-columns:1fr;gap:2px}
+  .adm-kv dd{margin-bottom:8px}
+  .adm .btn,.adm-seg button,.adm-stat button{min-height:40px}
+}
+</style>
+</head>
+<body>
+<div class="adm" id="adm">
+  <form class="adm-login adm-glass" id="admLogin" autocomplete="off">
+    <div class="adm-logo">Chaptera</div>
+    <h1>Админ-панель</h1>
+    <p>Введите пароль, чтобы увидеть заявки</p>
+    <input class="qz-in" id="admPass" type="password" placeholder="Пароль" aria-label="Пароль" autocomplete="current-password" autofocus>
+    <button class="btn dark" type="submit">Войти</button>
+    <div class="adm-err" id="admErr" role="alert"></div>
+  </form>
+  <div class="adm-app" id="admApp" hidden>
+    <div class="adm-top">
+      <h1>Заявки</h1><small id="admCount"></small>
+      <div class="adm-acts">
+        <button class="btn line" type="button" data-act="test-std">＋ Тест: Стандарт</button>
+        <button class="btn line" type="button" data-act="test-prem">＋ Тест: Премиум</button>
+        <button class="btn line" type="button" data-act="export">Экспорт JSON</button>
+        <a class="btn line" href="./" target="_blank" rel="noopener">Сайт ↗</a>
+        <button class="btn line" type="button" data-act="logout">Выйти</button>
+      </div>
+    </div>
+    <div class="adm-tools">
+      <div class="adm-seg" id="admTier" role="group" aria-label="Тариф">
+        <button type="button" data-tier="all" class="on">Все<i></i></button><button type="button" data-tier="std">Стандарт<i></i></button><button type="button" data-tier="prem">Премиум<i></i></button>
+      </div>
+      <input class="qz-in adm-search" id="admQ" type="search" placeholder="Поиск: имя, фамилия, email, телефон" aria-label="Поиск по заявкам">
+      <select class="adm-sel" id="admSt" aria-label="Статус"></select>
+    </div>
+    <p class="adm-note" id="admNote" hidden></p>
+    <div class="adm-main">
+      <div class="adm-list" id="admList"></div>
+      <div class="adm-detail adm-glass" id="admDetail"></div>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="chaptera-core.js"></script>
+<script>
+(() => {
+'use strict';
+/* ================= ПАРОЛЬ АДМИН-ПАНЕЛИ =================
+   Здесь хранится не сам пароль, а его отпечаток SHA-256 — в коде страницы пароля не видно.
+   Сменить пароль: в консоли браузера на этой странице выполните
+     await chapteraHash('НовыйПароль')
+   и вставьте полученную строку вместо значения ниже. */
+const ADMIN_PASSWORD_SHA256 = '744a2d34dc333ad27d50ea5f7aabb4b31d9d842952597797a880791ae239687d';
+
+const {ORDERS_KEY, QM, QZ, STATUSES, TIER_RU, loadOrders, storeOrders, updateOrder, buildOrder, addOrder} = window.Chaptera;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toastEl = $('#toast'); let toastT = 0;
+function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>toastEl.classList.remove('on'), 2400); }
+async function chapteraHash(s){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+window.chapteraHash = chapteraHash;
+
+const admEl = $('#adm'), admApp = $('#admApp'), admLogin = $('#admLogin'), admList = $('#admList'), admDetail = $('#admDetail');
+const LANG_NAME = {ru:'Русский', en:'English', hy:'Հայերեն'};
+const ST = Object.fromEntries(STATUSES);
+const adm = {tier:'all', q:'', st:'all', sel:null, mob:false, ru:false, sure:null};
+let admAuthed = false, sureT = 0;
+try{ admAuthed = sessionStorage.getItem('chaptera:adm') === ADMIN_PASSWORD_SHA256; }catch(_){}
+$('#admSt').innerHTML = '<option value="all">Любой статус</option>' + STATUSES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+const fmtDate = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('ru-RU', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}); };
+const fullName = o => `${o.contact.first} ${o.contact.last}`.trim() || 'Без имени';
+const tierLabel = o => `${TIER_RU[o.tier] || o.tier} — ${o.price}`;
+const plural = n => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'заявка' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'заявки' : 'заявок'; };
+
+/* ================= ВХОД ================= */
+function admShow(){
+  admLogin.hidden = admAuthed; admApp.hidden = !admAuthed;
+  if(admAuthed) admRender();
+  else { $('#admErr').textContent = ''; $('#admPass').value = ''; setTimeout(()=>$('#admPass').focus(), 60); }
+}
+admLogin.addEventListener('submit', async e=>{
+  e.preventDefault();
+  if(!(window.crypto && crypto.subtle)){ $('#admErr').textContent = 'Откройте админ-панель по адресу https://'; return; }
+  const h = await chapteraHash($('#admPass').value);
+  if(h === ADMIN_PASSWORD_SHA256){ admAuthed = true; try{ sessionStorage.setItem('chaptera:adm', h); }catch(_){} admShow(); }
+  else { $('#admErr').textContent = 'Неверный пароль'; $('#admPass').select(); }
+});
+
+/* ================= СПИСОК И КАРТОЧКА ================= */
+function admFiltered(all){
+  const q = adm.q.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  return all.filter(o =>
+    (adm.tier === 'all' || o.tier === adm.tier) && (adm.st === 'all' || o.status === adm.st) &&
+    (!q || [o.contact.first, o.contact.last, fullName(o), o.contact.email, o.contact.phone, o.id].some(v => String(v || '').toLowerCase().includes(q)) ||
+      (qd.length >= 3 && String(o.contact.phone || '').replace(/\D/g, '').includes(qd)))
+  ).sort((a,b)=> String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+function admRender(){
+  const all = loadOrders(), list = admFiltered(all);
+  $('#admCount').textContent = `${all.length} ${plural(all.length)}`;
+  const note = $('#admNote');
+  note.hidden = window.Chaptera.hasBackend;
+  note.innerHTML = 'Здесь видны заявки, оформленные <b>в этом браузере</b>. Чтобы сюда приходили заявки клиентов с их телефонов, нужно подключить сервер приёма заявок (ORDER_ENDPOINT в chaptera-core.js).';
+  const cnt = {all: all.length, std: all.filter(o=>o.tier === 'std').length, prem: all.filter(o=>o.tier === 'prem').length};
+  admEl.querySelectorAll('#admTier button').forEach(b=>{ b.classList.toggle('on', b.dataset.tier === adm.tier); b.querySelector('i').textContent = cnt[b.dataset.tier]; });
+  if(adm.sel && !all.some(o=>o.id === adm.sel)) adm.sel = null;
+  if(!adm.sel && list.length) adm.sel = list[0].id;
+  admList.innerHTML = list.length ? list.map(o=>`<button type="button" class="adm-item${o.id === adm.sel ? ' on' : ''}" data-id="${esc(o.id)}">
+      <span class="r1"><span class="nm">${esc(fullName(o))}</span><span class="tag${o.tier === 'prem' ? ' prem' : ''}">${esc(tierLabel(o))}</span></span>
+      <span class="r2"><span>${esc(fmtDate(o.createdAt))}</span><span class="tag">${esc(String(o.lang).toUpperCase())}</span>${o.source === 'test' ? '<span class="tag test">тест</span>' : ''}<span class="st st-${esc(o.status)}">${esc(ST[o.status] || o.status)}</span></span>
+    </button>`).join('')
+    : `<div class="adm-empty">${all.length ? 'Ничего не найдено: измените фильтр или поиск.' : 'Заявок пока нет. Они появятся здесь, когда клиент пройдёт опрос, — или добавьте тестовую.'}</div>`;
+  admRenderDetail(all.find(o=>o.id === adm.sel));
+}
+function admRenderDetail(o){
+  admEl.classList.toggle('detail', !!o && adm.mob);
+  if(!o){ admDetail.innerHTML = '<div class="adm-empty">Выберите заявку в списке</div>'; return; }
+  const c = o.contact, ru = adm.ru && !!o.answersRu, ans = ru ? o.answersRu : o.answers, sure = adm.sure === o.id;
+  const kv = rows => `<dl class="adm-kv">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  const or = v => v ? esc(v) : '<span style="color:var(--mute)">—</span>';
+  const sync = o.sync === 'sent' ? ' · отправлена на сервер' : o.sync === 'error' ? ' · ошибка отправки на сервер' : '';
+  admDetail.innerHTML = `
+    <button class="btn line sm adm-back" type="button" data-act="back">← К списку</button>
+    <div class="adm-dh">
+      <div><h2>${esc(fullName(o))}</h2>
+        <div class="adm-meta"><span>${esc(o.id)}</span><span>· ${esc(fmtDate(o.createdAt))}${sync}</span>
+          <span class="tag">${esc(String(o.lang).toUpperCase())} · ${esc(LANG_NAME[o.lang] || o.lang)}</span>${o.source === 'test' ? '<span class="tag test">тестовая</span>' : ''}</div></div>
+      <div class="adm-dacts">
+        <button class="btn line sm" type="button" data-act="copy">Копировать сводку</button>
+        <button class="btn line sm" type="button" data-act="export-one">JSON</button>
+        <button class="btn danger sm${sure ? ' sure' : ''}" type="button" data-act="del">${sure ? 'Точно удалить?' : 'Удалить заявку'}</button>
+      </div>
+    </div>
+    <div class="adm-stat" role="radiogroup" aria-label="Статус заявки">${STATUSES.map(([v,l])=>`<button type="button" role="radio" aria-checked="${o.status === v}" class="st-${v}${o.status === v ? ' on' : ''}" data-st="${v}">${l}</button>`).join('')}</div>
+    <section class="adm-sec"><h3>Выбранный тариф</h3>${kv([['Тариф', `<span class="tag${o.tier === 'prem' ? ' prem' : ''}">${esc(tierLabel(o))}</span>`], ['Язык опроса', esc(LANG_NAME[o.lang] || o.lang)]])}</section>
+    ${o.premium ? `<section class="adm-sec"><h3>Премиум-бокс</h3>${kv([['Дополнение', esc(o.premium.addonName || o.premium.addon)], ['Текст открытки', `<p class="adm-card">${or(o.premium.card)}</p>`]])}</section>` : ''}
+    <section class="adm-sec"><h3>Контактные данные</h3>${kv([
+      ['Имя', or(c.first)], ['Фамилия', or(c.last)],
+      ['Email', c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : or('')],
+      ['Телефон', c.phone ? `<a href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">${esc(c.phone)}</a>` : or('')],
+      ['Почтовый индекс', or(c.zip)], ['О себе', or(c.about)]])}</section>
+    <section class="adm-sec"><h3>Ответы на опрос · ${ans.length}${o.answersRu ? `<span class="adm-seg"><button type="button" data-act="ans-orig" class="${ru ? '' : 'on'}">Как ответил · ${esc(String(o.lang).toUpperCase())}</button><button type="button" data-act="ans-ru" class="${ru ? 'on' : ''}">Перевод · RU</button></span>` : ''}</h3>
+      <ol class="adm-ans">${ans.map(x=>`<li><span class="n">${x.n}</span><span class="q">${esc(x.q)}</span><span class="a${x.a === '—' ? ' none' : ''}">${x.a === '—' ? 'нет ответа' : esc(x.a)}</span></li>`).join('')}</ol>
+    </section>`;
+}
+
+/* ================= ИНСТРУМЕНТЫ ================= */
+function orderText(o){
+  const c = o.contact, ans = (adm.ru && o.answersRu) || o.answers;
+  const L = [`Chaptera — заявка ${o.id}`, `Дата: ${fmtDate(o.createdAt)}`, `Язык опроса: ${LANG_NAME[o.lang] || o.lang} (${String(o.lang).toUpperCase()})`, `Статус: ${ST[o.status] || o.status}`, '', `Тариф: ${tierLabel(o)}`];
+  if(o.premium) L.push(`Дополнение: ${o.premium.addonName}`, `Текст открытки: ${o.premium.card || '—'}`);
+  L.push('', 'Контакты:', `Имя: ${c.first}`, `Фамилия: ${c.last}`, `Email: ${c.email}`, `Телефон: ${c.phone}`, `Почтовый индекс: ${c.zip || '—'}`, `О себе: ${c.about || '—'}`, '', 'Ответы на опрос:');
+  ans.forEach(x=>L.push(`${x.n}. ${x.q}`, `— ${x.a}`));
+  return L.join('\n');
+}
+function copyText(t){
+  const ok = ()=>toast('Сводка скопирована'), fail = ()=>{
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+    let done = false; try{ done = document.execCommand('copy'); }catch(_){} ta.remove();
+    toast(done ? 'Сводка скопирована' : 'Не удалось скопировать');
+  };
+  try{ navigator.clipboard.writeText(t).then(ok, fail); }catch(_){ fail(); }
+}
+function downloadJSON(data, name){
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
+// тестовые заявки: случайные ответы на все 14 вопросов, иногда с полем «Другое»; клиенты идут по кругу на трёх языках
+const TEST_PEOPLE = [
+  {first:'Անի', last:'Սարգսյան', email:'ani.sargsyan@example.com', phone:'+374 91 234 567', zip:'0010', lang:'hy'},
+  {first:'Давид', last:'Петросян', email:'david.petrosyan@example.com', phone:'+374 77 445 120', zip:'0025', lang:'ru'},
+  {first:'Мария', last:'Ковалёва', email:'maria.k@example.com', phone:'+374 93 018 552', zip:'0009', lang:'ru'},
+  {first:'Lilit', last:'Hakobyan', email:'lilit.h@example.com', phone:'+374 55 870 311', zip:'0014', lang:'en'},
+  {first:'Արամ', last:'Գրիգորյան', email:'aram.g@example.com', phone:'+374 98 552 004', zip:'0033', lang:'hy'}
+];
+const TEST_TXT = {
+  ru:{0:'Когда герой меняется так же сильно, как и я сам, пока читаю.', 3:'Не люблю жестокость ради жестокости и сухие бизнес-книги.', 4:'«Маленький принц» — перечитываю каждый год и каждый раз нахожу новое.',
+      o5:'Французский, если есть хороший перевод', o10:'Магический реализм', about:'Читаю по вечерам, люблю бумажные книги.', card:'С днём рождения! Пусть эта книга станет твоей любимой.'},
+  en:{0:'When the characters feel real and the ending stays with me for days.', 3:'No horror, please, and nothing too technical.', 4:'"The Old Man and the Sea" — short, simple and unforgettable.',
+      o5:'French, if possible', o10:'Magical realism', about:'I read on the metro, mostly in English.', card:'For my dearest friend — open it on a quiet evening.'},
+  hy:{0:'Երբ գիրքը ստիպում է ինձ նորովի նայել իմ կյանքին։', 3:'Չեմ սիրում սարսափ և շատ դաժան տեսարաններ։', 4:'«Փոքրիկ իշխանը»՝ որովհետև այն մասին է, թե ինչն է իրականում կարևոր։',
+      o5:'Ֆրանսերեն', o10:'Մոգական ռեալիզմ', about:'Սիրում եմ կարդալ հանգստյան օրերին՝ սուրճի հետ։', card:'Շնորհավոր ծնունդդ, թող այս գիրքը քեզ ոգեշնչի։'}
+};
+function makeTest(tier){
+  const p = TEST_PEOPLE[loadOrders().filter(o=>o.source === 'test').length % TEST_PEOPLE.length], T = TEST_TXT[p.lang];
+  const pick = (n, max) => { const s = new Set(); while(s.size < n) s.add(Math.random()*max | 0); return [...s]; };
+  const ans = QM.map((m,k)=>{
+    const a = {sel:[], text:'', other:''}, n = (QZ.ru.q[k].o || []).length;
+    if(m.t === 'text') a.text = T[k] || '';
+    else a.sel = pick(m.t === 'one' ? 1 : 2 + (Math.random()*2 | 0), n);
+    if(m.other && Math.random() < .5){ if(m.t === 'one') a.sel = [n-1]; else if(!a.sel.includes(n-1)) a.sel.push(n-1); }
+    if(m.other && a.sel.includes(n-1)) a.other = T['o' + k] || '';
+    return a;
+  });
+  return buildOrder({tier, lang:p.lang, source:'test', addon: Math.random() < .5 ? 'glass' : 'candle', card:T.card, ans, ct:{...p, about:T.about}});
+}
+
+admEl.addEventListener('click', e=>{
+  const it = e.target.closest('.adm-item');
+  if(it){ adm.sel = it.dataset.id; adm.mob = true; adm.sure = null; admRender(); admDetail.scrollTop = 0; return; }
+  const tb = e.target.closest('#admTier button');
+  if(tb){ adm.tier = tb.dataset.tier; adm.sel = null; admRender(); return; }
+  const sb = e.target.closest('[data-st]');
+  if(sb && adm.sel){ updateOrder(adm.sel, o=>{ o.status = sb.dataset.st; }); admRender(); return; }
+  const a = e.target.closest('[data-act]'); if(!a) return;
+  const o = loadOrders().find(x=>x.id === adm.sel);
+  switch(a.dataset.act){
+    case 'test-std': case 'test-prem': {
+      const t = addOrder(makeTest(a.dataset.act === 'test-prem' ? 'prem' : 'std'));
+      adm.tier = 'all'; adm.st = 'all'; adm.q = ''; $('#admQ').value = ''; $('#admSt').value = 'all'; adm.sel = t.id;
+      admRender(); toast('Тестовая заявка добавлена'); break; }
+    case 'export': {
+      const all = loadOrders(); if(!all.length){ toast('Заявок пока нет'); break; }
+      downloadJSON(all, `chaptera-orders-${new Date().toISOString().slice(0,10)}.json`); break; }
+    case 'export-one': if(o) downloadJSON(o, `${o.id}.json`); break;
+    case 'copy': if(o) copyText(orderText(o)); break;
+    case 'del':
+      if(!o) break;
+      if(adm.sure === o.id){ storeOrders(loadOrders().filter(x=>x.id !== o.id)); adm.sure = null; adm.sel = null; adm.mob = false; admRender(); toast('Заявка удалена'); }
+      else { adm.sure = o.id; admRenderDetail(o); clearTimeout(sureT); sureT = setTimeout(()=>{ if(adm.sure){ adm.sure = null; admRender(); } }, 3500); }
+      break;
+    case 'back': adm.mob = false; admRender(); break;
+    case 'ans-orig': case 'ans-ru': adm.ru = a.dataset.act === 'ans-ru'; admRenderDetail(o); break;
+    case 'logout':
+      admAuthed = false; try{ sessionStorage.removeItem('chaptera:adm'); }catch(_){}
+      admShow(); break;
+  }
+});
+$('#admQ').addEventListener('input', e=>{ adm.q = e.target.value; adm.sel = null; admRender(); });
+$('#admSt').addEventListener('change', e=>{ adm.st = e.target.value; adm.sel = null; admRender(); });
+// заявка, оформленная на сайте в другой вкладке этого браузера, сразу появляется здесь
+addEventListener('storage', e=>{ if(e.key === ORDERS_KEY && admAuthed) admRender(); });
+admShow();
+})();
+</script>
+</body>
+</html>
