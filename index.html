@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chaptera — книжная лавка редких изданий</title>
+<meta name="claude:search" content="Chaptera, an interactive bookshop page: 3D books orbit the screen and can be thrown, opened and leafed through, with search, a shelf and category filters. Dark swamp-green baroque style with gold and frosted glass. Scrolling down shows Standard and Premium mystery book box offers. Interface in Armenian, English and Russian.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cormorant+Unicase:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Noto+Serif+Armenian:wght@400;600;700&family=Noto+Sans+Armenian:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   CHAPTERA — антикварная лавка XVII–XVIII вв.: болотная зелень,
+   мох и олива, матовое стекло и золото. Структура и логика страницы не тронуты.
+   ===================================================================== */
+:root{
+  /* основа: тёмное дерево, чернила, бордо, изумруд */
+  --ink:#070C09; --wood:#13211B; --wood-2:#1B2E26; --claret:#3F4A26; --claret-d:#0E1A14; --emerald:#1F4A3A; --moss:#3D5233; --olive:#5B6236;
+  /* золото */
+  --gold:#C9A24B; --gold-b:#ECD08A; --gold-d:#8C6A2A; --gold-line:rgba(201,162,75,.38); --gold-faint:rgba(201,162,75,.16);
+  /* текст на тёмном */
+  --parch:#EFE4CC; --mute:#A5967F;
+  /* матовое стекло */
+  --glass:rgba(14,28,21,.56); --glass-hi:rgba(18,36,27,.64);
+  --blur:blur(18px) saturate(140%);
+  /* бумага внутри книги */
+  --page:#F3EAD6; --page-ink:#1A1310;
+  --rubric:#2F5A3A; --brass:#9E7B3E; --oak:#2B1B12; --line:rgba(26,21,18,0.16);
+  --spring:cubic-bezier(.34,1.56,.64,1); --out:cubic-bezier(.16,1,.3,1);
+  --bw:180px; --bh:239px; --d:15px;
+  --frak:'UnifrakturMaguntia','Cormorant Unicase','Noto Serif Armenian','Cormorant Garamond',serif;
+  --serif:'Cormorant Garamond','EB Garamond','Noto Serif Armenian',Georgia,serif;
+  --text:'EB Garamond','Cormorant Garamond','Noto Serif Armenian',Georgia,serif;
+}
+*{box-sizing:border-box}
+/* страница прокручивается: первый экран — витрина с книгами (fixed), ниже — секция ящиков */
+html{overflow-x:hidden;overflow-y:auto;background-attachment:fixed;color:var(--parch);
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 46%,rgba(70,92,52,.38) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 40% at 12% 100%,rgba(91,98,54,.30),transparent 70%),
+    radial-gradient(ellipse 50% 40% at 88% 0%,rgba(61,82,51,.40),transparent 70%),
+    repeating-linear-gradient(92deg,rgba(220,235,190,.016) 0 2px,transparent 2px 9px,rgba(0,0,0,.05) 9px 11px,transparent 11px 23px),
+    linear-gradient(180deg,#14231C 0%,#0C1712 55%,#050A07 100%);background-attachment:fixed}
+body{margin:0}
+html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(201,162,75,.45) transparent}
+html.intro-on{overflow:hidden}
+body{font-family:var(--text);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+/* зерно старой бумаги / пыль на стекле */
+body::before{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:var(--paper-grain);background-size:240px 240px}
+/* виньетка, как свет свечи в лавке */
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 78% 70% at 50% 50%,transparent 48%,rgba(4,2,2,.7))}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+mark{background:rgba(201,162,75,.32);color:var(--gold-b);padding:0 1px;border-radius:1px}
+
+/* ---------- общая «стеклянная» поверхность с золотой рамкой ---------- */
+.dbl,.glass{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid var(--gold-line);outline:1px solid var(--gold-faint);outline-offset:-5px;
+  box-shadow:0 22px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(236,208,138,.18),inset 0 0 0 1px rgba(0,0,0,.25)}
+
+/* ---------- stage & books ---------- */
+#stage{position:fixed;inset:0;perspective:1900px;touch-action:pan-y;z-index:10;overflow:hidden}
+.shadow{position:absolute;left:0;top:0;width:var(--bw);height:var(--bh);background:rgba(0,0,0,.7);filter:blur(18px);border-radius:8px;will-change:transform,opacity;pointer-events:none;z-index:1}
+.book{position:absolute;left:0;top:0;width:var(--bw);height:var(--bh);transform-style:preserve-3d;will-change:transform;cursor:grab;--open:0;--gx:.5}
+body.dragging,body.dragging .book{cursor:grabbing}
+/* цветная аура позади каждой книги: два мягких цветовых пятна, размытых в объёмное свечение */
+.aura{position:absolute;left:50%;top:50%;width:var(--bw);height:var(--bh);margin:calc(var(--bh)/-2) 0 0 calc(var(--bw)/-2);pointer-events:none;border-radius:30%;
+  --az:calc(var(--d)/-2 - 3px);transform:translateZ(var(--az)) scale(1.16);
+  background:radial-gradient(ellipse 62% 56% at 36% 38%,var(--a1),transparent 72%),radial-gradient(ellipse 62% 56% at 66% 68%,var(--a2),transparent 74%);
+  filter:blur(calc(var(--bw)*.14)) saturate(130%);opacity:.5;transition:opacity .5s ease}
+.book:hover .aura,body.focus .book .aura{opacity:.95;animation:auraPulse 2.4s ease-in-out infinite}
+@keyframes auraPulse{
+  0%,100%{transform:translateZ(var(--az)) scale(1.2);opacity:.8}
+  50%{transform:translateZ(var(--az)) scale(1.36);opacity:1}}
+@media (prefers-reduced-motion:reduce){.book:hover .aura,body.focus .book .aura{animation:none}}
+.b3d{position:absolute;inset:0;transform-style:preserve-3d}
+.face{position:absolute;left:50%;top:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{width:var(--bw);height:var(--bh);margin:calc(var(--bh)/-2) 0 0 calc(var(--bw)/-2);transform-origin:left center;transform:translateZ(calc(var(--d)/2)) rotateY(calc(var(--open)*-158deg));transform-style:preserve-3d;backface-visibility:visible;-webkit-backface-visibility:visible;border-radius:2px 5px 5px 2px}
+.cv,.inside{position:absolute;inset:0;border-radius:inherit;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cv svg,.th svg,.mf svg,.flyer svg{display:block;width:100%;height:100%}
+.cv::before{content:"";position:absolute;top:0;bottom:0;left:3.2%;width:1.6%;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(236,208,138,.2) 55%,rgba(0,0,0,.3));z-index:2}
+.cv::after{content:"";position:absolute;inset:0;background-image:var(--morocco);background-size:180px 180px;mix-blend-mode:overlay;opacity:.16;box-shadow:inset 0 0 calc(var(--bw)*.14) rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(201,162,75,.5),inset 0 0 0 3px rgba(0,0,0,.3);z-index:1;pointer-events:none}
+/* открытая книга: меньше «зерна» кожи поверх обложки и чёткая отрисовка текста */
+body.focus .cv::after{opacity:.06}
+body.focus .gloss{opacity:.55}
+.page1,#panel{text-rendering:geometricPrecision}
+.gloss{position:absolute;top:0;bottom:0;left:-100%;width:300%;z-index:3;pointer-events:none;mix-blend-mode:soft-light;background:linear-gradient(115deg,transparent 36%,rgba(255,236,180,.42) 47%,rgba(255,236,180,.08) 53%,transparent 62%);transform:translateX(calc((var(--gx) - .5) * -46%))}
+.inside{transform:rotateY(180deg);box-shadow:inset 0 0 0 calc(var(--bw)*.035) rgba(0,0,0,.1)}
+.inside::after{content:"";position:absolute;inset:6% 7%;border:1px solid rgba(158,123,62,.6);outline:1px solid rgba(158,123,62,.3);outline-offset:-4px}
+.page1{width:calc(var(--bw) - 4px);height:calc(var(--bh) - 5px);margin:calc(var(--bh)/-2 + 2.5px) 0 0 calc(var(--bw)/-2);transform:translateZ(calc(var(--d)/2 - 1.5px));background:var(--page);border-radius:1px 3px 3px 1px;
+  box-shadow:inset calc(var(--bw)*.09) 0 calc(var(--bw)*.08) calc(var(--bw)*-.05) rgba(43,27,18,.36),inset 0 0 0 1px rgba(43,27,18,.08);
+  padding:calc(var(--bw)*.1) calc(var(--bw)*.09) calc(var(--bw)*.08) calc(var(--bw)*.13);font-size:calc(var(--bw)*.05);line-height:1.3;color:var(--page-ink);overflow:hidden}
+.page1 .pr{font-size:.72em;letter-spacing:.14em;text-transform:uppercase;color:var(--rubric);text-align:center;padding-bottom:.5em;border-bottom:3px double rgba(26,21,18,.5);margin-bottom:.7em}
+.page1 h4{font:700 1.55em/1 var(--frak);margin:0 0 .25em;text-align:center;letter-spacing:0}
+.page1 .fl{text-align:center;color:var(--brass);font-size:.9em;margin:.2em 0 .5em}
+.page1 .ann{margin:0;text-align:justify;hyphens:auto}
+.page1 .ann::first-letter{float:left;font:400 3.9em/.8 var(--frak);color:var(--rubric);padding:.06em .08em 0 0}
+.page1 .col{position:absolute;left:calc(var(--bw)*.13);right:calc(var(--bw)*.09);bottom:calc(var(--bw)*.07);text-align:center;font-size:.85em;border-top:1px solid var(--line);padding-top:.45em}
+.page1 .col i{display:block}
+.page1 .col span{font-family:var(--frak);font-size:1em;color:#5C4D42}
+.back{width:var(--bw);height:var(--bh);margin:calc(var(--bh)/-2) 0 0 calc(var(--bw)/-2);transform:rotateY(180deg) translateZ(calc(var(--d)/2));border-radius:5px 2px 2px 5px;box-shadow:inset 0 0 calc(var(--bw)*.12) rgba(0,0,0,.5)}
+.back::after{content:"";position:absolute;inset:7%;border:1px solid rgba(201,162,75,.55);box-shadow:inset 0 0 0 3px rgba(0,0,0,.2),inset 0 0 0 4px rgba(201,162,75,.15)}
+.spine{width:var(--d);height:var(--bh);margin:calc(var(--bh)/-2) 0 0 calc(var(--d)/-2);transform:rotateY(-90deg) translateZ(calc(var(--bw)/2));border-radius:2px}
+.spine::after{content:"";position:absolute;left:14%;right:14%;top:33%;height:9%;background:var(--claret);border:1px solid var(--gold-b);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+/* золотой обрез страниц */
+.fore-edge{width:var(--d);height:calc(var(--bh) - 6px);margin:calc(var(--bh)/-2 + 3px) 0 0 calc(var(--d)/-2);transform:rotateY(90deg) translateZ(calc(var(--bw)/2 - 3px));background:repeating-linear-gradient(90deg,#EBDCA9 0 1px,#B8964A 1px 2px)}
+.top,.bottom{width:calc(var(--bw) - 5px);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--bw)/-2 + 1px)}
+.top{transform:rotateX(90deg) translateZ(calc(var(--bh)/2 - 2.5px));background:repeating-linear-gradient(0deg,#EAD9A6 0 1px,#B39046 1px 2px)}
+.bottom{transform:rotateX(-90deg) translateZ(calc(var(--bh)/2 - 2.5px));background:repeating-linear-gradient(0deg,#D8C48C 0 1px,#9E7E3A 1px 2px)}
+
+/* ---------- top bar ---------- */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:18px 28px;pointer-events:none}
+.topbar>*{pointer-events:auto}
+.tl-count{justify-self:start;margin-top:12px;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:8px;transition:opacity .4s}
+.tl-count .flr{color:var(--gold);font-size:16px;letter-spacing:0}
+.brand{display:flex;flex-direction:column;align-items:center}
+.logo{font:400 40px/1 var(--frak);letter-spacing:.03em;text-align:center;margin-bottom:12px;color:var(--gold-b);text-shadow:0 0 18px rgba(236,208,138,.4),0 2px 10px rgba(0,0,0,.6)}
+.logo em{font-style:normal;color:var(--gold-b);text-shadow:0 0 18px rgba(236,208,138,.4),0 2px 10px rgba(0,0,0,.6)}
+.logo-rule{width:52px;height:1px;background:var(--gold);margin:8px auto 6px;position:relative}
+.logo-rule::before,.logo-rule::after{content:"";position:absolute;top:-2px;width:5px;height:5px;background:var(--gold);transform:rotate(45deg)}
+.logo-rule::before{left:-8px}.logo-rule::after{right:-8px}
+.micro{font-size:9.5px;letter-spacing:.28em;color:var(--mute);margin-bottom:11px}
+.search-wrap{position:relative}
+.search{width:350px;height:42px;border-radius:999px;display:flex;align-items:center;gap:10px;padding:0 8px 0 17px;transition:box-shadow .3s,border-color .3s}
+.search:focus-within{border-color:rgba(236,208,138,.75);box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 0 3px rgba(201,162,75,.14),0 0 26px rgba(201,162,75,.22),inset 0 1px 0 rgba(236,208,138,.2)}
+.search svg{flex:none;color:var(--gold)}
+.search input{flex:1;min-width:0;border:0;background:none;outline:none;font:400 16px var(--text);color:var(--parch)}
+.search input::placeholder{color:var(--mute);font-style:italic}
+.kbd{flex:none;width:24px;height:24px;border:1px solid var(--gold-line);border-radius:6px;display:grid;place-items:center;font-size:13px;color:var(--gold);background:rgba(10,6,5,.45)}
+.dd{position:absolute;top:calc(100% + 10px);background:var(--glass-hi);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--gold-line);outline:1px solid var(--gold-faint);outline-offset:-5px;padding:8px;border-radius:6px;box-shadow:0 22px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(236,208,138,.16);opacity:0;transform:translateY(-8px) scale(.98);pointer-events:none;transition:opacity .25s var(--out),transform .45s var(--spring);z-index:60;max-height:min(60vh,420px);overflow:auto}
+.dd.open{opacity:1;transform:none;pointer-events:auto}
+#results{left:0;right:0}
+.res{display:flex;align-items:center;gap:12px;padding:7px 9px;border-radius:3px;cursor:pointer;transition:background .15s}
+.res.sel,.res:hover{background:rgba(201,162,75,.11)}
+.res.sel{box-shadow:inset 2px 0 0 var(--gold-b)}
+.th{flex:none;width:30px;height:40px;border-radius:1px 3px 3px 1px;overflow:hidden;box-shadow:1px 3px 8px rgba(0,0,0,.6)}
+.res b{display:block;font:600 17px/1.1 var(--serif);color:var(--parch)}
+.res small{display:block;font-size:13px;color:var(--mute);font-style:italic;margin-top:2px}
+.dd-empty{padding:14px 10px;font-style:italic;color:var(--mute);text-align:center}
+.dd-head{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);padding:6px 9px 8px;border-bottom:3px double var(--gold-line);margin-bottom:6px}
+.shelf-wrap{justify-self:end;position:relative}
+.pill{height:40px;border-radius:999px;padding:0 6px 0 18px;display:flex;align-items:center;gap:10px;font-size:16px;color:var(--parch);transition:transform .4s var(--spring),border-color .3s,box-shadow .3s}
+.pill:hover{transform:translateY(-1px);border-color:rgba(236,208,138,.7);box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 22px rgba(201,162,75,.25),inset 0 1px 0 rgba(236,208,138,.2)}
+.pill .cnt{min-width:28px;height:28px;padding:0 7px;border-radius:999px;background:linear-gradient(180deg,#F0D891,#B48A35);color:var(--ink);display:grid;place-items:center;font:400 16px var(--frak);box-shadow:inset 0 0 0 1px rgba(90,60,14,.5),0 0 14px rgba(236,208,138,.3)}
+.cnt.bump{animation:bump .8s var(--spring)}
+@keyframes bump{0%{transform:scale(1)}25%{transform:scale(1.6)}50%{transform:scale(.82)}72%{transform:scale(1.14)}100%{transform:scale(1)}}
+#shelfMenu{right:0;width:300px}
+
+/* ---------- hero: центральный акцент в барочной раме ---------- */
+#hero{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none;padding-top:6vh}
+/* центральный блок без рамки и «коробки»: только название */
+.hero-in{position:relative;text-align:center;transform-origin:50% 30%;transition:transform 1.1s var(--spring),opacity .6s var(--out);max-width:92vw}
+body.grid .hero-in{transform:translateY(-21vh) scale(.56)}
+body.focus .hero-in{opacity:0;transform:translateY(-2vh) scale(.97)}
+body.grid.focus .hero-in{transform:translateY(-22vh) scale(.54)}
+/* название Chaptera — единственный элемент центра: крупный Fraktur в золоте с мягким сиянием */
+.anno{position:relative;margin:0;padding:.1em .2em .18em;font:400 clamp(72px,10.5vw,176px)/1 var(--frak);letter-spacing:.02em;opacity:0;transform:translateY(14px);
+  transition:opacity 1.4s var(--out) .1s,transform 1.6s var(--out) .1s;text-shadow:none;
+  background:linear-gradient(180deg,#FFF1C4 0%,#ECD08A 38%,#C9A24B 68%,#8E6A26 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 26px rgba(236,208,138,.32)) drop-shadow(0 6px 18px rgba(0,0,0,.55))}
+body.ready .anno{opacity:1;transform:none}
+.kicker{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;opacity:0;transition:opacity 1s .1s}
+.kicker span{color:var(--gold-b);letter-spacing:0;margin:0 .6em}
+h1{font:700 clamp(40px,5.2vw,86px)/1.06 var(--frak);letter-spacing:0;margin:0;color:var(--parch);text-shadow:0 3px 22px rgba(0,0,0,.55)}
+.ln{display:block;overflow:hidden;padding:.06em .12em .1em;margin:-.06em 0 -.1em}
+.ln>span{display:block;transform:translateY(112%);transition:transform 1.25s var(--out)}
+.ln:nth-child(2)>span{transition-delay:.12s}
+h1 .rub{font-style:normal;background:linear-gradient(180deg,#FBEBB8 0%,#E6C775 42%,#A97E2E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(236,208,138,.3));padding-right:.06em}
+body.ready .ln>span,body.ready .kicker,body.ready .anno,body.ready .anno-sub{transform:none;opacity:1}
+.mini{display:inline-block;width:.62em;height:.84em;vertical-align:-.1em;margin:0 .14em;transform:rotate(-9deg);perspective:500px;pointer-events:auto;cursor:pointer;transition:transform .55s var(--spring);filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.mini:hover{transform:rotate(-9deg) scale(1.12)}
+.mini-in{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.1s var(--spring)}
+.mf{position:absolute;inset:0;border-radius:1px 3px 3px 1px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(.04em);box-shadow:inset 0 0 0 1px rgba(236,208,138,.3)}
+.mf.b{transform:rotateY(180deg) translateZ(.04em)}
+.medge{position:absolute;top:2%;bottom:2%;right:-.04em;width:.08em;transform:rotateY(90deg);background:repeating-linear-gradient(90deg,#EBDCA9 0 1px,#B8964A 1px 2px)}
+.mspine{position:absolute;top:0;bottom:0;left:-.04em;width:.08em;transform:rotateY(-90deg);background:var(--wood)}
+.sub{font-size:clamp(16px,1.35vw,21px);color:#CDBFA6;font-style:italic;margin:22px auto 28px;max-width:30em;opacity:0;transform:translateY(12px);transition:opacity .9s .45s,transform 1s .45s var(--out)}
+.actions{display:flex;flex-direction:column;align-items:center;gap:18px;opacity:0;transform:translateY(14px);transition:opacity .9s .6s,transform 1s .6s var(--out)}
+body.ready .sub,body.ready .actions{opacity:1;transform:none}
+.actions>*{pointer-events:auto}
+.cta{height:48px;padding:0 10px 0 28px;border-radius:999px;background:linear-gradient(135deg,#E9CD82,#C9A24B 45%,#9C772C);color:var(--ink);display:inline-flex;align-items:center;gap:14px;font:600 17px var(--text);letter-spacing:.03em;
+  box-shadow:inset 0 0 0 3px #C9A24B,inset 0 0 0 4px rgba(12,8,7,.45),0 12px 32px rgba(0,0,0,.55),0 0 30px rgba(201,162,75,.22);transition:transform .45s var(--spring),box-shadow .3s}
+.cta:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 3px #D9B865,inset 0 0 0 4px rgba(12,8,7,.45),0 16px 38px rgba(0,0,0,.6),0 0 46px rgba(236,208,138,.42)}
+.cta .arr{width:32px;height:32px;border-radius:50%;background:var(--claret-d);color:var(--gold-b);display:grid;place-items:center;font-size:17px;box-shadow:inset 0 0 0 1px rgba(236,208,138,.4);transition:transform .45s var(--spring)}
+.cta:hover .arr{transform:rotate(-45deg)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.chip{height:34px;padding:0 14px;border-radius:999px;background:rgba(18,10,8,.5);border:1px solid var(--gold-line);box-shadow:inset 0 1px 0 rgba(236,208,138,.14);font-size:15px;color:var(--parch);display:inline-flex;align-items:center;gap:7px;transition:background .25s,color .25s,border-color .25s,box-shadow .3s,transform .4s var(--spring)}
+.chip:hover{transform:translateY(-2px);border-color:rgba(236,208,138,.75);box-shadow:0 0 18px rgba(201,162,75,.28),inset 0 1px 0 rgba(236,208,138,.2)}
+.chip sup{font:400 13px var(--frak);color:var(--gold)}
+.chip.on{background:linear-gradient(180deg,#E9CD82,#B48A35);color:var(--ink);border-color:var(--gold-b)}
+.chip.on sup{color:var(--claret-d)}
+
+/* ---------- corners ---------- */
+.hints{position:fixed;left:28px;bottom:24px;z-index:40;font-size:13px;color:var(--mute);letter-spacing:.06em;display:flex;align-items:center;gap:10px;transition:opacity .5s}
+.hints i{color:var(--gold);font-style:normal}
+.seg{position:fixed;right:28px;bottom:20px;z-index:40;height:40px;padding:4px;border-radius:999px;display:flex;transition:opacity .5s,transform .5s var(--out)}
+.seg button{position:relative;z-index:1;height:30px;padding:0 16px;border-radius:999px;font-size:14.5px;letter-spacing:.04em;color:var(--parch);transition:color .3s}
+.seg button.on{color:var(--ink)}
+.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;border-radius:999px;background:linear-gradient(180deg,#E9CD82,#B48A35);box-shadow:0 0 16px rgba(236,208,138,.32);transition:transform .55s var(--spring),width .55s var(--spring)}
+body.focus .hints,body.focus .seg,body.focus .tl-count{opacity:0;pointer-events:none}
+body.focus #toast{bottom:86px}
+
+/* ---------- tooltip & toast ---------- */
+#tip{position:fixed;left:0;top:0;z-index:70;pointer-events:none;background:var(--glass-hi);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);color:var(--parch);padding:8px 13px 9px;border:1px solid var(--gold-line);outline:1px solid var(--gold-faint);outline-offset:-4px;border-radius:4px;opacity:0;transition:opacity .2s;max-width:240px;box-shadow:0 16px 36px rgba(0,0,0,.55),0 0 20px rgba(201,162,75,.14)}
+#tip.on{opacity:1}
+#tip b{display:block;font:600 17px/1.1 var(--serif);color:var(--gold-b)}
+#tip small{display:block;font-size:13px;font-style:italic;color:var(--mute);margin-top:2px}
+#toast{position:fixed;left:50%;bottom:30px;z-index:90;background:var(--glass-hi);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);color:var(--gold-b);padding:11px 22px 12px;border:1px solid var(--gold-line);outline:1px solid var(--gold-faint);outline-offset:-4px;border-radius:4px;font-size:16px;font-style:italic;box-shadow:0 18px 40px rgba(0,0,0,.55);transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:transform .55s var(--spring),opacity .3s;white-space:nowrap}
+#toast.on{transform:translate(-50%,0);opacity:1}
+#toast::before{content:"✦ ";color:var(--gold-b);font-style:normal}
+
+/* ---------- focus panel ---------- */
+#panel{position:fixed;left:57%;top:50%;transform:translateY(-50%);width:min(36vw,520px);max-height:calc(100vh - 150px);overflow:auto;z-index:30;padding:30px 34px 28px;border-radius:6px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s,visibility 0s .45s}
+body.focus #panel{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .45s}
+#panel>*{opacity:0;transform:translateY(18px);transition:opacity .45s var(--out),transform .7s var(--out)}
+#panel.show>*{opacity:1;transform:none;transition-delay:calc(.22s + var(--k)*.07s)}
+.rule{height:4px;border-top:2px solid var(--gold);border-bottom:1px solid var(--gold-line)}
+.rule.thin{height:3px;border-top:1px solid var(--gold-line);border-bottom:1px solid var(--gold)}
+.pk{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-b);margin:14px 0 8px}
+#pTitle{font:700 clamp(32px,3.6vw,56px)/1.02 var(--frak);letter-spacing:0;margin:0 0 10px;color:var(--parch);text-shadow:0 2px 16px rgba(0,0,0,.5)}
+.by{font-size:19px;font-style:italic;color:var(--mute);margin-bottom:16px}
+.meta{display:grid;grid-template-columns:1fr 1.5fr 1fr;border-top:1px solid var(--gold-line);border-bottom:1px solid var(--gold-line);padding:10px 0;margin-bottom:16px}
+.meta>div{min-width:0;padding:0 10px;border-left:1px solid var(--gold-faint);overflow-wrap:anywhere}
+.meta>div:first-child{border-left:0;padding-left:0}
+.meta b{display:block;font:600 22px/1.1 var(--serif);color:var(--parch)}
+#pPages,#pRate{font-family:var(--frak);font-weight:400;color:var(--gold-b)}
+.meta span{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+#pAnn{font-size:17px;line-height:1.5;margin:0 0 6px;text-align:justify;hyphens:auto;color:#DDD0B6}
+/* длинные армянские слова без переносов дают «дыры» при выключке по ширине */
+html:lang(hy) #pAnn,html:lang(hy) .page1 .ann{text-align:left}
+#pAnn::first-letter{float:left;font:400 4.3em/.79 var(--frak);color:var(--gold-b);padding:.07em .1em 0 0;text-shadow:0 0 18px rgba(236,208,138,.3)}
+.pfl{text-align:center;color:var(--gold);letter-spacing:.3em;margin:6px 0 14px}
+.pacts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{height:44px;padding:0 20px;border-radius:999px;font-size:16px;display:inline-flex;align-items:center;gap:8px;transition:transform .4s var(--spring),background .35s,color .35s,border-color .35s,box-shadow .3s}
+.btn:hover{transform:translateY(-2px)}
+.btn.dark{background:linear-gradient(135deg,#E9CD82,#C9A24B 45%,#9C772C);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 3px #C9A24B,inset 0 0 0 4px rgba(12,8,7,.4),0 10px 24px rgba(0,0,0,.45)}
+.btn.dark:hover{box-shadow:inset 0 0 0 3px #D9B865,inset 0 0 0 4px rgba(12,8,7,.4),0 12px 28px rgba(0,0,0,.5),0 0 30px rgba(236,208,138,.38)}
+.btn.line{border:1px solid var(--gold);color:var(--gold-b);background:rgba(12,8,7,.3)}
+.btn.line:hover{box-shadow:0 0 22px rgba(201,162,75,.3);border-color:var(--gold-b)}
+.btn.line.on{background:var(--emerald);border-color:var(--gold-b);color:var(--gold-b);box-shadow:0 0 18px rgba(14,42,34,.7)}
+.fbtn{position:fixed;z-index:45;width:46px;height:46px;border-radius:50%;background:var(--glass-hi);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--gold-line);color:var(--gold-b);display:grid;place-items:center;font-size:20px;box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(236,208,138,.16);opacity:0;pointer-events:none;transform:scale(.6);transition:opacity .35s,transform .5s var(--spring),border-color .3s,box-shadow .3s}
+body.focus .fbtn{opacity:1;pointer-events:auto;transform:none}
+.fbtn:hover{transform:scale(1.08)!important;border-color:var(--gold-b);box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 22px rgba(201,162,75,.35)}
+#closeF{top:22px;left:24px}
+.fnav{position:fixed;left:50%;bottom:22px;z-index:45;display:flex;pointer-events:none;gap:12px;transform:translateX(-50%)}
+.fnav .fbtn{position:static}
+.flyer{position:fixed;left:0;top:0;width:60px;height:80px;z-index:80;pointer-events:none;border-radius:1px 3px 3px 1px;overflow:hidden;box-shadow:2px 6px 18px rgba(0,0,0,.6),0 0 20px rgba(236,208,138,.3)}
+
+/* ---------- responsive ---------- */
+@media (max-width:759px){
+  .tl-count,.hints{display:none}
+  .topbar{grid-template-columns:1fr;padding:14px 14px}
+  .brand{justify-self:center}
+  .logo{font-size:28px}
+  .search{width:calc(100vw - 28px)}
+  .shelf-wrap{position:fixed;top:14px;right:14px}
+  .pill{padding:0 5px 0 12px;font-size:14px;height:36px}
+  .pill .lbl{display:none}
+  .pill .ic{display:inline}
+  #shelfMenu{width:min(300px,calc(100vw - 28px))}
+  .anno{font-size:clamp(54px,17vw,96px)}
+  h1{font-size:9.4vw}
+  .kicker{font-size:10px;letter-spacing:.18em}
+  .sub{font-size:15px;margin:14px auto 18px;max-width:22em}
+  .seg{right:50%;transform:translateX(50%)}
+  body.focus .seg{transform:translateX(50%)}
+  #panel{left:12px;right:12px;top:auto;bottom:80px;transform:none;width:auto;padding:16px 18px 16px;max-height:44vh}
+  #pTitle{font-size:clamp(24px,7vw,34px)}
+  .by{font-size:16px;margin-bottom:10px}
+  .pk{margin:10px 0 6px}
+  #pAnn,.pfl{display:none}
+  .meta{margin-bottom:12px;padding:7px 0}
+  .meta b{font-size:18px}
+  .btn{height:40px;padding:0 16px;font-size:15px}
+  #toast{bottom:76px;font-size:14px}
+  .fnav{bottom:18px}
+  #closeF{top:auto;bottom:18px;left:14px}
+  body.grid .hero-in{transform:translateY(-27vh) scale(.5)}
+  body.focus #toast{bottom:calc(44vh + 96px)}
+}
+.pill .ic{display:none;font-size:16px;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.hero-in{animation:none}}
+/* ---------- переключатель языков: компактный iOS-сегмент из матового стекла ---------- */
+.lang-wrap{justify-self:start;margin-top:4px}
+.lang{display:inline-flex;align-items:center;height:32px;padding:3px;border-radius:12px;
+  background:rgba(16,30,23,.42);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+  border:1px solid rgba(236,208,138,.30);box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.10)}
+.lang button{position:relative;height:26px;min-width:36px;padding:0 9px;border-radius:9px;font:600 11.5px/1 var(--text);letter-spacing:.1em;color:var(--parch);opacity:.78;transition:background .3s,color .3s,opacity .3s,box-shadow .3s}
+.lang button+button::before{content:"";position:absolute;left:-.5px;top:7px;bottom:7px;width:1px;background:rgba(236,208,138,.28);transition:opacity .3s}
+.lang button.on::before,.lang button.on+button::before{opacity:0}
+.lang button:hover{opacity:1}
+.lang button.on{opacity:1;color:var(--ink);background:linear-gradient(180deg,#F0D891,#C49A42);box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 12px rgba(236,208,138,.25)}
+
+/* ---------- прокрутка: секция версий под первым экраном ---------- */
+.hero-space{height:100vh;height:100svh}
+#stage{transition:opacity .6s ease}
+body.scrolled #stage{opacity:.18}
+body.scrolled .hero-in{opacity:0;transform:translateY(-4vh) scale(.97)}
+body.scrolled .seg,body.scrolled .hints,body.scrolled .hero-in,body.scrolled .hero-in *{pointer-events:none}
+body.scrolled .seg,body.scrolled .hints{opacity:0}
+body.scrolled .topbar{background:linear-gradient(180deg,rgba(6,11,8,.92) 55%,rgba(6,11,8,0))}
+#panel{overscroll-behavior:contain}
+.boxes{position:relative;z-index:36;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px clamp(16px,4vw,40px) 56px;
+  background:linear-gradient(180deg,rgba(6,11,8,0) 0,rgba(6,11,8,.82) 160px,rgba(6,11,8,.94) 100%)}
+.bx-head{max-width:620px;margin:0 auto 34px;text-align:center}
+.bx-title{margin:0 0 10px;font:400 clamp(30px,3.6vw,50px)/1.1 var(--frak);
+  background:linear-gradient(180deg,#FBEBB8,#E6C775 45%,#A97E2E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bx-lead{margin:0;font-size:clamp(15px,1.2vw,18px);line-height:1.55;font-style:italic;color:#CFC3A9}
+.bx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:860px;margin:0 auto}
+.bx-card{display:flex;flex-direction:column;padding:26px 26px 22px;border-radius:14px;
+  background:rgba(16,30,23,.5);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+  border:1px solid var(--gold-line);box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(236,208,138,.14);
+  opacity:0;transform:translateY(24px);transition:opacity .8s var(--out),transform .9s var(--out),border-color .35s,box-shadow .35s}
+.bx-card.premium{transition-delay:.12s;border-color:rgba(236,208,138,.7);
+  background:linear-gradient(180deg,rgba(70,58,22,.32),rgba(16,30,23,.55));
+  box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 40px rgba(201,162,75,.16),inset 0 1px 0 rgba(255,236,180,.22)}
+.boxes.in .bx-card{opacity:1;transform:none}
+.bx-card:hover{border-color:rgba(236,208,138,.8);box-shadow:0 22px 50px rgba(0,0,0,.5),0 0 34px rgba(201,162,75,.24),inset 0 1px 0 rgba(236,208,138,.2)}
+.bx-name{margin:0 0 14px;font:400 clamp(24px,2.3vw,32px)/1.1 var(--frak);color:var(--gold-b)}
+.bx-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px}
+.bx-list li{position:relative;padding-left:20px;font-size:15.5px;line-height:1.42;color:#E0D4BB}
+.bx-list li::before{content:"✦";position:absolute;left:0;top:.08em;font-size:.8em;color:var(--gold)}
+.bx-toggle{display:flex;padding:3px;margin:0 0 10px;border-radius:10px;background:rgba(6,11,8,.45);border:1px solid var(--gold-line)}
+.bx-toggle button{flex:1;height:32px;border-radius:8px;font-size:14.5px;color:var(--parch);transition:background .3s,color .3s,box-shadow .3s}
+.bx-toggle button.on{color:var(--ink);background:linear-gradient(180deg,#E9CD82,#B48A35);box-shadow:0 0 12px rgba(236,208,138,.25)}
+.bx-card textarea{width:100%;resize:none;padding:10px 12px;border-radius:10px;background:rgba(6,11,8,.45);border:1px solid var(--gold-line);
+  color:var(--parch);font:italic 15px/1.4 var(--text);outline:none;user-select:text;-webkit-user-select:text;transition:border-color .3s,box-shadow .3s}
+.bx-card textarea::placeholder{color:var(--mute)}
+.bx-card textarea:focus{border-color:rgba(236,208,138,.75);box-shadow:0 0 0 3px rgba(201,162,75,.13)}
+.bx-foot{margin-top:auto;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bx-price{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.bx-go{height:40px;padding:0 20px;font-size:15px}
+@media (max-width:759px){
+  .lang-wrap{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));margin:0;z-index:51}
+  .lang{height:30px}.lang button{height:24px;min-width:32px;padding:0 7px;font-size:11px}
+  .bx-grid{grid-template-columns:1fr}
+  .boxes{padding-top:110px}
+}
+@media (prefers-reduced-motion:reduce){.bx-card{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<!-- ============ INTRO: открытие фолианта (один раз за сессию) ============ -->
+<style>
+/* пока идёт интро, интерфейс сайта скрыт и затем «выплывает» из золотого сияния */
+.topbar,.seg,.hints{transition:opacity 1s ease .15s,transform 1s cubic-bezier(.16,1,.3,1) .15s}
+html.intro-on .topbar{opacity:0;transform:translateY(-14px)}
+html.intro-on .seg,html.intro-on .hints{opacity:0}
+body:not(.ready) .hero-in{opacity:0;transform:translateY(18px) scale(.94)}
+/* вспышка тёплого золота на последней странице */
+.i-flash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .9s ease;
+  background:radial-gradient(circle at 50% 52%,rgba(255,244,210,.97) 0%,rgba(236,208,138,.7) 22%,rgba(201,162,75,.28) 48%,rgba(10,18,15,0) 75%)}
+#intro-stage.p4 .i-flash{opacity:1}
+#intro-stage.veiloff .i-flash{opacity:0;transition:opacity .8s ease}
+#intro-stage{position:fixed;inset:0;z-index:9999;perspective:2000px;overflow:hidden;pointer-events:auto;will-change:opacity;
+  --iw:min(27vw,33vh,300px);--ih:calc(var(--iw)*1.327);--id:calc(var(--iw)*.11)}
+@media (max-width:759px){#intro-stage{--iw:min(62vw,240px)}
+  #intro-stage.p2 .i-move{transform:translateX(calc(var(--iw)/2)) scale(.76)}}
+.i-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#13221C 0%,#0A120F 65%,#050907 100%);transition:opacity .45s ease}
+.i-bg::after{content:"";position:absolute;inset:0;background-image:var(--paper-grain);background-size:240px 240px;opacity:.32;mix-blend-mode:overlay}
+.i-haze{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;
+  background:radial-gradient(circle,rgba(44,78,62,.6) 0%,rgba(19,34,28,.28) 28%,transparent 52%);filter:blur(30px);opacity:0;transform:scale(.6);transition:opacity 1s ease,transform 2.6s cubic-bezier(.16,1,.3,1)}
+.i-glow{position:absolute;left:50%;top:50%;width:calc(var(--iw)*3.2);height:calc(var(--iw)*3.2);margin:calc(var(--iw)*-1.6) 0 0 calc(var(--iw)*-1.6);border-radius:50%;
+  background:radial-gradient(circle,rgba(230,199,117,.34) 0%,rgba(201,162,75,.12) 34%,transparent 62%);opacity:0;transform:scale(.55);transition:opacity .9s ease,transform 1.3s cubic-bezier(.16,1,.3,1)}
+#intro-stage.p1 .i-haze{opacity:1;transform:scale(1)}
+#intro-stage.p1 .i-glow{opacity:.85;transform:scale(1)}
+#intro-stage.p2 .i-glow{opacity:1;transform:scale(1.4)}
+.i-fade{position:absolute;inset:0;opacity:0;transform:scale(.86);will-change:transform,opacity;transition:opacity .7s ease,transform .9s cubic-bezier(.16,1,.3,1)}
+#intro-stage.p1 .i-fade{opacity:1;transform:none}
+.i-scene{position:absolute;inset:0;perspective:2000px;transform-style:preserve-3d}
+/* медленные «киношные» кривые: книга мягко выезжает в центр и выравнивается */
+.i-move{position:absolute;left:50%;top:52%;width:0;height:0;transform-style:preserve-3d;will-change:transform;transition:transform 1.6s cubic-bezier(.33,0,.15,1) .2s}
+#intro-stage.p2 .i-move{transform:translateX(calc(var(--iw)/2))}
+#intro-stage.p4 .i-move{transform:translateX(0) scale(3.2) translateZ(420px);transition:transform 1.35s cubic-bezier(.6,0,.25,1)}
+#intro-stage.p4 .i-glow{opacity:1;transform:scale(2.8);transition:opacity .9s ease,transform 1.35s cubic-bezier(.6,0,.25,1)}
+.i-book{position:absolute;left:calc(var(--iw)/-2);top:calc(var(--ih)/-2);width:var(--iw);height:var(--ih);transform-style:preserve-3d;will-change:transform;
+  transform:rotateX(14deg) rotateY(-18deg) rotateZ(-4deg);transition:transform 1.9s cubic-bezier(.33,0,.15,1)}
+#intro-stage.p2 .i-book{transform:rotateX(9deg) rotateY(-5deg) rotateZ(0deg)}
+#intro-stage.p4 .i-book{transform:none;transition:transform 1.35s cubic-bezier(.6,0,.25,1)}
+.i-f{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.i-backc{left:0;top:0;width:100%;height:100%;transform:translateZ(calc(var(--id)/-2)) rotateY(180deg);background:#0B1410;border-radius:5px 2px 2px 5px;box-shadow:inset 0 0 0 calc(var(--iw)*.04) #0B1410,inset 0 0 0 calc(var(--iw)*.045) rgba(201,162,75,.45)}
+.i-spine{left:0;top:0;width:var(--id);height:100%;transform-origin:left center;transform:translateZ(calc(var(--id)/-2)) rotateY(-90deg);
+  background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(230,199,117,.12) 50%,rgba(0,0,0,.4)),
+  linear-gradient(180deg,transparent 15%,#C9A24B 15%,#E6C775 16%,#0B1410 17%,transparent 17%,transparent 32%,#C9A24B 32%,#E6C775 33%,#0B1410 34%,transparent 34%,transparent 66%,#C9A24B 66%,#E6C775 67%,#0B1410 68%,transparent 68%,transparent 83%,#C9A24B 83%,#E6C775 84%,#0B1410 85%,transparent 85%),#0B1410}
+.i-edge{left:calc(100% - 3px);top:3px;width:calc(var(--id) - 2px);height:calc(100% - 6px);transform-origin:left center;transform:translateZ(calc(var(--id)/2 - 1px)) rotateY(90deg);background:repeating-linear-gradient(90deg,#EFE3BD 0 1px,#B8964A 1px 2px)}
+.i-top{left:1px;top:3px;width:calc(100% - 5px);height:calc(var(--id) - 2px);transform-origin:center top;transform:translateZ(calc(var(--id)/-2 + 1px)) rotateX(90deg);background:repeating-linear-gradient(0deg,#EAD9A6 0 1px,#B39046 1px 2px)}
+.i-bot{left:1px;top:calc(100% - 3px);width:calc(100% - 5px);height:calc(var(--id) - 2px);transform-origin:center top;transform:translateZ(calc(var(--id)/2 - 1px)) rotateX(-90deg);background:repeating-linear-gradient(0deg,#D8C48C 0 1px,#9E7E3A 1px 2px)}
+.i-pages{left:0;top:3px;width:calc(100% - 3px);height:calc(100% - 6px);transform:translateZ(calc(var(--id)/2 - 1.5px));background:#F3ECE0;border-radius:1px 3px 3px 1px;overflow:hidden;
+  box-shadow:inset calc(var(--iw)*.1) 0 calc(var(--iw)*.09) calc(var(--iw)*-.05) rgba(20,28,24,.4);transition:box-shadow .9s ease .5s}
+#intro-stage.p2 .i-pages{box-shadow:inset calc(var(--iw)*.1) 0 calc(var(--iw)*.09) calc(var(--iw)*-.05) rgba(20,28,24,.4),0 0 calc(var(--iw)*.35) rgba(230,199,117,.55)}
+.i-light{position:absolute;inset:-20%;background:radial-gradient(ellipse at 45% 50%,rgba(255,236,170,.85) 0%,rgba(230,199,117,.35) 32%,transparent 62%);mix-blend-mode:soft-light;opacity:0;transition:opacity 1s ease .45s}
+#intro-stage.p2 .i-light{opacity:1}
+.i-title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 8%;opacity:0;transform:translateY(calc(var(--iw)*.03));transition:opacity 1s ease 1.5s,transform 1.2s cubic-bezier(.16,1,.3,1) 1.5s}
+#intro-stage.p3 .i-title{opacity:1;transform:none}
+.i-logo{font:400 calc(var(--iw)*.2)/1 'UnifrakturMaguntia','Cormorant Unicase','Cormorant Garamond',serif;letter-spacing:.02em;color:#B08A2E;text-shadow:0 1px 0 rgba(255,240,200,.6),0 0 calc(var(--iw)*.06) rgba(230,199,117,.55)}
+.i-rule{font:400 calc(var(--iw)*.05)/1 'Cormorant Garamond',serif;color:#A8842F;margin:calc(var(--iw)*.035) 0 calc(var(--iw)*.03);display:flex;align-items:center;gap:.5em}
+.i-rule::before,.i-rule::after{content:"";width:calc(var(--iw)*.18);height:1px;background:linear-gradient(90deg,transparent,#B08A2E)}
+.i-rule::after{transform:scaleX(-1)}
+.i-micro{font:500 calc(var(--iw)*.03)/1.55 'EB Garamond',serif;letter-spacing:.16em;color:#4E4430;white-space:nowrap}
+/* ЛИСТ: корень вращается у корешка (--to, --du, --dl), приподнимаясь над блоком в середине хода.
+   Лист разрезан на две части: .i-s1 (у корешка) и .i-s2 (свободный край). .i-s2 гнётся отдельно —
+   сначала опережает (бумага выгибается), при посадке отстаёт — так получается живой изгиб страницы. */
+.i-leaf{left:0;top:3px;width:calc(100% - 4px);height:calc(100% - 6px);transform-origin:left center;transform-style:preserve-3d;will-change:transform;
+  transform:translateZ(calc(var(--id)/2 - 1.5px + var(--z))) rotateY(0deg)}
+#intro-stage.p3 .i-leaf{animation:iLeaf var(--du) cubic-bezier(.42,0,.2,1) var(--dl) both}
+@keyframes iLeaf{
+  0%{transform:translateZ(calc(var(--id)/2 - 1.5px + var(--z))) rotateY(0deg)}
+  50%{transform:translateZ(calc(var(--id)/2 + 5px + var(--z))) rotateY(calc(var(--to) * .5))}
+  100%{transform:translateZ(calc(var(--id)/2 - 1.5px + var(--z))) rotateY(var(--to))}}
+.i-s1{position:absolute;left:0;top:0;width:55%;height:100%;transform-style:preserve-3d}
+.i-s2{position:absolute;left:100%;top:0;width:81.82%;height:100%;transform-origin:left center;transform-style:preserve-3d}
+#intro-stage.p3 .i-s2{animation:iCurl var(--du) cubic-bezier(.45,0,.3,1) var(--dl) both}
+@keyframes iCurl{0%{transform:rotateY(0deg)}22%{transform:rotateY(-38deg)}55%{transform:rotateY(-10deg)}82%{transform:rotateY(16deg)}100%{transform:rotateY(0deg)}}
+.i-pf,.i-pb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#F3ECE0;overflow:hidden}
+.i-pb{transform:rotateY(180deg);background:#EEE5D1}
+.i-s1>.i-pf{box-shadow:inset calc(var(--iw)*.06) 0 calc(var(--iw)*.06) calc(var(--iw)*-.04) rgba(20,28,24,.3)}
+.i-s1>.i-pb{background:linear-gradient(270deg,#E3D8C1,#EEE5D1 45%)}
+.i-s2>.i-pf,.i-s2>.i-pb{border-radius:0 3px 3px 0}
+/* одна и та же гравюра в обеих частях листа, сдвинутая так, что стык не виден */
+.i-pc{position:absolute;top:0;left:0;height:100%;width:181.82%}
+.i-s2 .i-pc{width:222.22%;left:-122.22%}
+.i-pc svg{position:absolute;inset:10% 12%;width:76%;height:80%}
+/* блик и тень на изгибе бумаги */
+.i-curl{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(255,250,235,0) 0%,rgba(255,250,235,.4) 28%,rgba(60,45,20,.3) 100%)}
+#intro-stage.p3 .i-curl{animation:iCurlShade var(--du) ease-in-out var(--dl) both}
+@keyframes iCurlShade{0%,100%{opacity:0}25%{opacity:1}55%{opacity:.35}80%{opacity:.7}}
+/* тень, которую падающий лист отбрасывает на страницу под ним (тайминг листа сверху: --cdl, --cdu) */
+.i-cast{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(30,22,10,.5) 0%,rgba(30,22,10,.18) 45%,rgba(30,22,10,0) 100%)}
+#intro-stage.p3 .i-cast{animation:iCast var(--cdu) ease-in-out var(--cdl) both}
+@keyframes iCast{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
+/* крышка переплёта: тяжёлая, раскрывается медленно и с подъёмом */
+.i-cover{left:0;top:0;width:100%;height:100%;transform-origin:left center;transform-style:preserve-3d;will-change:transform;transform:translateZ(calc(var(--id)/2)) rotateY(0deg)}
+#intro-stage.p2 .i-cover{animation:iCover 1.7s cubic-bezier(.5,.05,.2,1) .3s both}
+@keyframes iCover{
+  0%{transform:translateZ(calc(var(--id)/2)) rotateY(0deg)}
+  45%{transform:translateZ(calc(var(--id)/2 + 8px)) rotateY(-84deg)}
+  100%{transform:translateZ(calc(var(--id)/2)) rotateY(-162deg)}}
+.i-co,.i-ci{position:absolute;inset:0;border-radius:2px 5px 5px 2px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.i-co svg{display:block;width:100%;height:100%}
+.i-co::before{content:"";position:absolute;top:0;bottom:0;left:3.2%;width:1.6%;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(230,199,117,.2) 55%,rgba(0,0,0,.3))}
+.i-co::after{content:"";position:absolute;inset:0;background-image:var(--morocco);background-size:180px;mix-blend-mode:overlay;opacity:.14;box-shadow:inset 0 0 calc(var(--iw)*.15) rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(201,162,75,.55)}
+.i-ci{transform:rotateY(180deg);background:var(--marbleL),var(--marbleD),#C9A24B;background-size:cover,cover,auto;box-shadow:inset 0 0 0 calc(var(--iw)*.04) rgba(0,0,0,.12)}
+.i-clasp{position:absolute;right:-7%;width:19%;height:6.5%;transform:translateZ(1.5px);transform-origin:20% 50%;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .35s ease .25s}
+.i-clasp i{position:absolute;inset:0;border-radius:2px 40% 40% 2px;background:linear-gradient(180deg,#F2D98E 0%,#C9A24B 45%,#7E6127 100%);box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 0 0 1px rgba(90,66,22,.6)}
+.i-clasp i::after{content:"";position:absolute;right:16%;top:50%;width:22%;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF1C0,#9C7A2E);box-shadow:0 0 0 1px rgba(60,44,14,.6)}
+.i-clasp b{position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.2);border-radius:50%;background:radial-gradient(circle,rgba(255,240,190,.95),rgba(230,199,117,.4) 30%,transparent 62%);opacity:0;pointer-events:none}
+.i-clasp.c1{top:27%}.i-clasp.c2{top:66.5%}
+#intro-stage.p2 .i-clasp.c1{transform:translateZ(6px) translateX(35%) rotateZ(-34deg);opacity:0}
+#intro-stage.p2 .i-clasp.c2{transform:translateZ(6px) translateX(35%) rotateZ(34deg);opacity:0}
+#intro-stage.p2 .i-clasp b{animation:iflash .5s ease-out}
+@keyframes iflash{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}35%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
+#i-dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.i-frost{position:absolute;inset:0;background:rgba(16,29,24,.55);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);opacity:0;will-change:opacity;transition:opacity .22s ease}
+#intro-stage.frost .i-frost{opacity:1}
+#intro-stage.veiloff .i-frost{opacity:0;transition:opacity .38s ease}
+#intro-stage.out{opacity:0;pointer-events:none;transition:opacity 1.1s ease}
+@media (prefers-reduced-motion:reduce){#intro-stage{display:none}}
+</style>
+<div id="intro-stage" aria-hidden="true">
+  <div class="i-bg"></div>
+  <div class="i-haze"></div>
+  <div class="i-glow"></div>
+  <div class="i-fade"><div class="i-scene"><div class="i-move"><div class="i-book">
+    <div class="i-f i-backc"></div>
+    <div class="i-f i-spine"></div>
+    <div class="i-f i-edge"></div>
+    <div class="i-f i-top"></div>
+    <div class="i-f i-bot"></div>
+    <div class="i-f i-pages"><div class="i-light"></div><i class="i-cast" style="--cdl:1.30s;--cdu:.8s"></i>
+      <div class="i-title"><div class="i-logo">Chaptera</div><div class="i-rule">❦</div><div class="i-micro"><span data-i18n="intro.l1">КНИЖНАЯ ЛАВКА</span><br><span data-i18n="intro.l2">РЕДКИХ ИЗДАНИЙ</span></div></div>
+    </div>
+    <div class="i-f i-leaf" style="--z:0.2px;--to:-154deg;--dl:1.3s;--du:0.8s;--cdl:1.05s;--cdu:0.85s"><div class="i-s1"><div class="i-pf"><div class="i-pc" data-engr="1"></div><i class="i-cast"></i></div><div class="i-pb"></div><div class="i-s2"><div class="i-pf"><div class="i-pc" data-engr="1"></div><i class="i-curl"></i></div><div class="i-pb"></div></div></div></div>
+    <div class="i-f i-leaf" style="--z:0.4px;--to:-155deg;--dl:1.05s;--du:0.85s;--cdl:0.75s;--cdu:0.92s"><div class="i-s1"><div class="i-pf"><div class="i-pc" data-engr="0"></div><i class="i-cast"></i></div><div class="i-pb"></div><div class="i-s2"><div class="i-pf"><div class="i-pc" data-engr="0"></div><i class="i-curl"></i></div><div class="i-pb"></div></div></div></div>
+    <div class="i-f i-leaf" style="--z:0.6px;--to:-156deg;--dl:0.75s;--du:0.92s;--cdl:0.4s;--cdu:1s"><div class="i-s1"><div class="i-pf"><div class="i-pc" data-engr="2"></div><i class="i-cast"></i></div><div class="i-pb"></div><div class="i-s2"><div class="i-pf"><div class="i-pc" data-engr="2"></div><i class="i-curl"></i></div><div class="i-pb"></div></div></div></div>
+    <div class="i-f i-leaf" style="--z:0.8px;--to:-157deg;--dl:0.4s;--du:1s;--cdl:0s;--cdu:1.1s"><div class="i-s1"><div class="i-pf"><div class="i-pc" data-engr="1"></div><i class="i-cast"></i></div><div class="i-pb"></div><div class="i-s2"><div class="i-pf"><div class="i-pc" data-engr="1"></div><i class="i-curl"></i></div><div class="i-pb"></div></div></div></div>
+    <div class="i-f i-leaf" style="--z:1px;--to:-158deg;--dl:0s;--du:1.1s"><div class="i-s1"><div class="i-pf"><div class="i-pc" data-engr="0"></div></div><div class="i-pb"></div><div class="i-s2"><div class="i-pf"><div class="i-pc" data-engr="0"></div><i class="i-curl"></i></div><div class="i-pb"></div></div></div></div>
+    <div class="i-f i-cover">
+      <div class="i-co" id="iCover"></div>
+      <div class="i-ci"></div>
+      <div class="i-clasp c1"><i></i><b></b></div>
+      <div class="i-clasp c2"><i></i><b></b></div>
+    </div>
+  </div></div></div></div>
+  <canvas id="i-dust"></canvas>
+  <div class="i-flash"></div>
+  <div class="i-frost"></div>
+</div>
+<script>
+(() => {
+  const G = '#C9A24B', GB = '#E6C775', INK = '#6B5226';
+  const corner = `<path d="M0 15 C0 5 5 0 15 0 M4 15 C4 8 8 4 15 4 M3.5 3.5 L9 9"/><circle cx="9.5" cy="9.5" r="1.7" fill="${G}"/>`;
+  document.getElementById('iCover').innerHTML = `<svg viewBox="0 0 200 265" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="265" fill="#13211B"/>
+    <rect x="9" y="9" width="182" height="247" fill="none" stroke="${G}" stroke-width="1.6"/>
+    <g fill="none" stroke="${GB}" stroke-opacity=".75" stroke-width=".6"><rect x="14" y="14" width="172" height="237"/>
+      <g transform="translate(19 19)">${corner}</g><g transform="translate(181 19) scale(-1 1)">${corner}</g><g transform="translate(19 246) scale(1 -1)">${corner}</g><g transform="translate(181 246) scale(-1 -1)">${corner}</g></g>
+    <circle cx="100" cy="132" r="58" fill="none" stroke="${G}" stroke-width=".9"/><circle cx="100" cy="132" r="53" fill="none" stroke="${GB}" stroke-opacity=".5" stroke-width=".5"/>
+    <path d="M100 66 l4 6 -4 6 -4 -6z M100 186 l4 6 -4 6 -4 -6z M34 132 l6 4 6 -4 -6 -4z M154 132 l6 4 6 -4 -6 -4z" fill="${G}"/>
+    <text x="100" y="166" text-anchor="middle" font-family="'UnifrakturMaguntia',Georgia,serif" font-size="104" fill="${GB}">C</text>
+    <path d="M62 222 H92 M108 222 H138" stroke="${G}" stroke-width=".7"/><path d="M100 218.5 L103.5 222 L100 225.5 L96.5 222Z" fill="${G}"/>
+    <text x="100" y="40" text-anchor="middle" font-family="'Cormorant Unicase','Cormorant Garamond',Georgia,serif" font-weight="700" font-size="11" letter-spacing="2" fill="${G}">CHAPTERA</text>
+  </svg>`;
+  const ENG = [
+    `<circle cx="50" cy="52" r="30"/><ellipse cx="50" cy="52" rx="30" ry="8"/><g transform="rotate(-24 50 52)"><ellipse cx="50" cy="52" rx="30" ry="8" stroke-width="2"/></g><ellipse cx="50" cy="52" rx="8" ry="30"/><ellipse cx="50" cy="52" rx="20" ry="30" stroke-width=".4"/><circle cx="50" cy="52" r="4" fill="${INK}"/><path d="M50 20 V88 M40 96 L50 86 L60 96 M34 98 H66"/>`,
+    `<rect x="18" y="16" width="7" height="78"/><rect x="75" y="16" width="7" height="78"/><rect x="14" y="14" width="72" height="9"/><rect x="16" y="58" width="68" height="7"/><path d="M50 23 V40 M46 27 H54 M46 31 H54 M46 35 H54 M50 36 L84 30"/><circle cx="86" cy="29.5" r="2.5"/><rect x="36" y="40" width="28" height="5"/><path d="M6 72 H94 V78 H6 Z M14 96 H28 M72 96 H86"/>`,
+    `<circle cx="50" cy="55" r="34"/><circle cx="50" cy="55" r="28" stroke-width=".4"/><path d="M50 15 L56 55 L50 95 L44 55 Z" fill="${INK}" fill-opacity=".25"/><path d="M10 55 L50 49 L90 55 L50 61 Z"/><path d="M22 27 L52 53 L78 83 L48 57 Z M78 27 L48 53 L22 83 L52 57 Z" stroke-width=".5"/><circle cx="50" cy="55" r="3" fill="${INK}"/><path d="M47 10 l3 -6 3 6" />`
+  ];
+  document.querySelectorAll('#intro-stage .i-pc').forEach(el=>{
+    el.innerHTML = `<svg viewBox="0 0 100 110" fill="none" stroke="${INK}" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round">${ENG[+el.dataset.engr]}</svg>`
+      + `<div style="position:absolute;left:12%;right:12%;bottom:6%;height:1px;background:rgba(107,82,38,.35)"></div>`;
+  });
+
+  const stage = document.getElementById('intro-stage');
+  const cv = document.getElementById('i-dust'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  function size(){ dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; }
+  size(); addEventListener('resize', size);
+
+  const root = document.documentElement;
+  let finished = false;
+  const timers = [];
+  const done = () => {
+    if (finished) return; finished = true;
+    root.classList.remove('intro-on');
+    window.__chapteraIntroDone = true; window.dispatchEvent(new Event('chaptera:intro-done'));
+  };
+  // один раз за сессию вкладки: при обновлении страницы интро не повторяется
+  // false — интро играет при каждой загрузке (удобно для проверки);
+  // true — только один раз за сессию вкладки (флаг в sessionStorage)
+  const ONCE_PER_SESSION = false;
+  let seen = false;
+  if (ONCE_PER_SESSION) { try { seen = sessionStorage.getItem('chaptera:intro') === '1'; sessionStorage.setItem('chaptera:intro', '1'); } catch (_) {} }
+  if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) { stage.style.display = 'none'; done(); return; }
+  root.classList.add('intro-on');
+
+  const dust = [];
+  function spawn(){
+    const w = stage.querySelector('.i-pages').getBoundingClientRect();
+    for (let k = 0; k < 22; k++) dust.push({
+      born: 4.15 + Math.random()*.7,
+      x: w.left + w.width*(.1 + Math.random()*.8), y: w.top + w.height*(.25 + Math.random()*.6),
+      vy: -(40 + Math.random()*80), vx: (Math.random()-.5)*24, ph: Math.random()*6.28,
+      r: .8 + Math.random()*1.9, life: 1.3 + Math.random()*.9
+    });
+  }
+  // единая временная шкала: фазы по таймеру (не зависят от частоты кадров), искры — в rAF
+  // p1 появление · p2 застёжки и крышка · p3 перелистывание · p4 золотая вспышка и наезд · out растворение
+  // p1 0–1 с книга проступает из темноты · p2 1 с застёжки и тяжёлая крышка (≈1.7 с)
+  // p3 2.4 с пять листов один за другим (≈2.1 с) · p4 4.5 с золотая вспышка и наезд
+  // frost/out ≈5.3 с мягкое растворение, из сияния проявляется сайт
+  const T = [[0,'p1'],[1.0,'p2'],[2.4,'p3'],[4.5,'p4'],[5.2,'frost'],[5.35,'out'],[5.35,'_done'],[5.7,'veiloff'],[6.6,'_end']];
+  let start = 0, spawned = false, lastT = 0, alive = true;
+  function run(){
+    start = performance.now();
+    for (const [at, c] of T) timers.push(setTimeout(() => {
+      if (c === '_done') done();
+      else if (c === '_end') { alive = false; stage.style.display = 'none'; }
+      else stage.classList.add(c);
+    }, at*1000));
+    requestAnimationFrame(tick);
+  }
+  // клик или клавиша — пропустить интро
+  function skip(){
+    if (finished) return;
+    timers.forEach(clearTimeout);
+    stage.classList.add('out'); done();
+    setTimeout(() => { alive = false; stage.style.display = 'none'; }, 700);
+  }
+  stage.addEventListener('pointerdown', skip);
+  addEventListener('keydown', skip);
+  function tick(now){
+    if (!alive) return;
+    const t = (now - start)/1000, dt = Math.max(0, Math.min(.05, t - lastT)); lastT = t;
+    if (!spawned && t >= 4.1) { spawn(); spawned = true; }
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+    for (const p of dust) {
+      const a = t - p.born; if (a < 0 || a > p.life) continue;
+      p.x += (p.vx + Math.sin(t*2.4 + p.ph)*14)*dt; p.y += p.vy*dt; p.vy *= .995;
+      const k = a/p.life, al = Math.min(1, a/.25) * (1 - k);
+      ctx.globalAlpha = al; ctx.shadowBlur = 10; ctx.shadowColor = 'rgba(230,199,117,.9)';
+      ctx.fillStyle = k < .5 ? '#FFF0BE' : '#E6C775';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r*(1 - k*.4), 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  const go = () => requestAnimationFrame(() => requestAnimationFrame(run));
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, {once:true}); else go();
+})();
+</script>
+<!-- ============ /INTRO ============ -->
+
+<div id="stage"></div>
+
+<header class="topbar">
+  <div class="lang-wrap"><div class="lang" id="lang" role="group" data-i18n-aria="lang.aria"><button type="button" data-l="hy">HY</button><button type="button" data-l="en">EN</button><button type="button" data-l="ru">RU</button></div></div>
+  <div class="brand">
+    <div class="logo">Chaptera</div>
+    <div class="search-wrap">
+      <label class="search dbl">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Искать в архиве Chaptera…" aria-label="Поиск по каталогу" data-i18n-ph="search.ph" data-i18n-aria="search.aria">
+        <span class="kbd">/</span>
+      </label>
+      <div class="dd" id="results"></div>
+    </div>
+  </div>
+  <div class="shelf-wrap">
+    <button class="pill dbl" id="shelfBtn" aria-label="Моя полка" data-i18n-aria="shelf"><span class="lbl" data-i18n="shelf">Моя полка</span><span class="ic">❦</span><span class="cnt" id="shelfCnt">0</span></button>
+    <div class="dd" id="shelfMenu"></div>
+  </div>
+</header>
+
+<section id="hero">
+  <div class="hero-in">
+    <h1 class="anno">Chaptera</h1>
+    <div class="actions">
+      <button class="cta" id="cta"><span id="ctaTxt">Смотреть собрание</span><span class="arr">→</span></button>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+</section>
+
+<div class="hints"><i>✦</i> <span data-i18n="hints">Тяните, чтобы бросить · Нажмите, чтобы открыть · Листайте вниз</span></div>
+<div class="seg dbl" id="seg"><span class="thumb" id="segThumb"></span><button data-m="orbit" class="on" data-i18n="seg.orbit">Орбита</button><button data-m="grid" data-i18n="seg.grid">Сетка</button></div>
+
+<aside id="panel" class="dbl" aria-live="polite">
+  <div class="rule" style="--k:0"></div>
+  <div class="pk" id="pKick" style="--k:1"></div>
+  <h2 id="pTitle" style="--k:2"></h2>
+  <div class="by" style="--k:3"><span data-i18n="p.by">соч.</span> <span id="pAuthor"></span></div>
+  <div class="meta" style="--k:4">
+    <div><b id="pPages"></b><span data-i18n="p.pages">страниц</span></div>
+    <div><b id="pEd"></b><span data-i18n="p.ed">издание</span></div>
+    <div><b id="pRate"></b><span data-i18n="p.rate">хранители</span></div>
+  </div>
+  <p id="pAnn" style="--k:5"></p>
+  <div class="pfl" style="--k:6">— ❦ —</div>
+  <div class="pacts" style="--k:7">
+    <button class="btn dark" id="leafBtn" data-i18n="p.leaf">Листать образец</button>
+    <button class="btn line" id="addBtn">На мою полку</button>
+  </div>
+  <div class="rule thin" style="--k:8;margin-top:18px"></div>
+</aside>
+
+<button class="fbtn" id="closeF" aria-label="Закрыть" data-i18n-aria="a.close">✕</button>
+<div class="fnav"><button class="fbtn" id="prevF" aria-label="Предыдущая" data-i18n-aria="a.prev">←</button><button class="fbtn" id="nextF" aria-label="Следующая" data-i18n-aria="a.next">→</button></div>
+
+<div id="tip"><b></b><small></small></div>
+<div id="toast"></div>
+<!-- ============ ВЕРСИИ CHAPTERA: секция ниже первого экрана ============ -->
+<div class="hero-space" aria-hidden="true"></div>
+<section class="boxes" id="boxes">
+  <header class="bx-head">
+    <h2 class="bx-title" data-i18n="bx.title">Книга, выбранная втайне</h2>
+    <p class="bx-lead" data-i18n="bx.lead">Вы проходите короткий опрос — мы тайно подбираем для вас идеальную книгу.</p>
+  </header>
+  <div class="bx-grid">
+    <article class="bx-card" data-box="standard">
+      <h3 class="bx-name" data-i18n="std.name">Стандарт-версия</h3>
+      <ul class="bx-list">
+        <li data-i18n="std.i1"></li><li data-i18n="std.i2"></li><li data-i18n="std.i3"></li><li data-i18n="std.i4"></li><li data-i18n="std.i5"></li>
+      </ul>
+      <div class="bx-foot">
+        <span class="bx-price" data-i18n="price">Цена уточняется</span>
+        <button class="btn dark bx-go" type="button" data-i18n="choose">Выбрать</button>
+      </div>
+    </article>
+    <article class="bx-card premium" data-box="premium">
+      <h3 class="bx-name" data-i18n="prem.name">Премиум-версия</h3>
+      <ul class="bx-list">
+        <li data-i18n="prem.i1"></li><li data-i18n="prem.i2"></li><li data-i18n="prem.i3"></li>
+      </ul>
+      <div class="bx-toggle" id="addon" role="radiogroup" data-i18n-aria="addon.label">
+        <button type="button" role="radio" aria-checked="true" class="on" data-v="glass" data-i18n="addon.glass">Стакан</button>
+        <button type="button" role="radio" aria-checked="false" data-v="candle" data-i18n="addon.candle">Свеча</button>
+      </div>
+      <textarea id="cardText" maxlength="160" rows="2" data-i18n-ph="card.ph" data-i18n-aria="card.label"></textarea>
+      <div class="bx-foot">
+        <span class="bx-price" data-i18n="price">Цена уточняется</span>
+        <button class="btn dark bx-go" type="button" data-i18n="choose">Выбрать</button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<script>
+(() => {
+'use strict';
+/* ================= DATA ================= */
+const BOOKS = [
+  {t:'Краткая история времени',a:'Стивен Хокинг',c:'Наука и история',p:256,y:1988,r:4.8,col:['#05060B','#05060B','#2B2F55'],ed:'Bantam Books, Лондон',ann:'Большой взрыв, чёрные дыры и природа времени, изложенные без формул: одна из самых продаваемых научно-популярных книг в истории.'},
+  {t:'Атомные привычки',a:'Джеймс Клир',c:'Саморазвитие',p:320,y:2018,r:4.8,col:['#F4F1EA','#E2DDD2','#E8A33D'],ed:'Avery, Нью-Йорк',ann:'Как крошечные ежедневные улучшения складываются в большие перемены: понятная система формирования полезных привычек и отказа от вредных.'},
+  {t:'Богатый папа, бедный папа',a:'Роберт Кийосаки',c:'Деньги и власть',p:336,y:1997,r:4.6,col:['#1B1230','#1B1230','#F26B1D'],ed:'Warner Books',ann:'Два отца и два взгляда на деньги: чему богатые учат своих детей о финансах, активах и пассивах и чего не рассказывают в школе.'},
+  {t:'Думай и богатей',a:'Наполеон Хилл',c:'Саморазвитие',p:238,y:1937,r:4.7,col:['#0E1A2E','#0B1422','#C9A24B'],ed:'The Ralston Society',ann:'Классика литературы об успехе: тринадцать принципов, выведенных из бесед с самыми состоятельными людьми своего времени.'},
+  {t:'Алхимик',a:'Пауло Коэльо',c:'Проза',p:208,y:1988,r:4.7,col:['#E9A24E','#9A4A1E','#F7C66B'],ed:'Rocco, Рио-де-Жанейро',ann:'Притча о юном андалузском пастухе, который отправляется через пустыню к египетским пирамидам на поиски своего сокровища.'},
+  {t:'1984',a:'Джордж Оруэлл',c:'Проза',p:328,y:1949,r:4.9,col:['#0A0A0A','#0A0A0A','#D7261E'],ed:'Secker & Warburg',ann:'Антиутопия о государстве тотального надзора, где Большой Брат следит за каждым, а Министерство правды переписывает прошлое.'},
+  {t:'Sapiens',a:'Юваль Ной Харари',c:'Наука и история',p:443,y:2011,r:4.8,col:['#F5F1E8','#E4DED3','#B8412C'],ed:'Kinneret Zmora-Bitan',ann:'Краткая история человечества: от когнитивной и аграрной революций до денег, империй и науки, изменивших облик планеты.'},
+  {t:'48 законов власти',a:'Роберт Грин',c:'Деньги и власть',p:452,y:1998,r:4.7,col:['#0B0B0B','#0B0B0B','#C8102E'],ed:'Viking Press',ann:'Сорок восемь правил о власти и влиянии, проиллюстрированных историями царей, полководцев, куртизанок и дипломатов прошлого.'},
+  {t:'Как завоёвывать друзей',a:'Дейл Карнеги',c:'Саморазвитие',p:291,y:1936,r:4.8,col:['#F6C915','#D2232A','#F6C915'],ed:'Simon & Schuster',ann:'Знаменитое руководство по общению: как располагать к себе людей, убеждать без споров и становиться лидером без давления.'},
+  {t:'Старик и море',a:'Эрнест Хемингуэй',c:'Проза',p:127,y:1952,r:4.7,col:['#2D6E8E','#1F4F6B','#F3E2B3'],ed:'Scribner, Нью-Йорк',ann:'Повесть о старом кубинском рыбаке и его многодневной схватке с огромной рыбой в открытом море — о мужестве и достоинстве.'},
+  {t:'Маленький принц',a:'Антуан де Сент-Экзюпери',c:'Проза',p:96,y:1943,r:4.9,col:['#D6E7F5','#9DBFE0','#F2D27A'],ed:'Reynal & Hitchcock',ann:'Философская сказка о мальчике с крошечной планеты, его Розе и Лисе — о дружбе, любви и о том, что главное глазами не увидишь.'},
+  {t:'Гордость и предубеждение',a:'Джейн Остин',c:'Проза',p:432,y:1813,r:4.8,col:['#F3EDE0','#2F4A3A','#B9C7B4'],ed:'T. Egerton, Лондон',ann:'Остроумный роман об Элизабет Беннет и мистере Дарси, о первых впечатлениях, сословной гордости и браке по любви.'}
+];
+const TILT0 = [-16,12,-8,15,-13,9,-18,11,-6,17,-12,7];
+// цвета ауры под каждой книгой (основной, второй) — в порядке BOOKS
+const AURA = [
+  ['#7B3CFF','#2B4DFF'], // Краткая история времени — космический фиолетовый неон и ультрамарин
+  ['#F2B54A','#FFF1CF'], // Атомные привычки — тёплый янтарь и сливочный свет
+  ['#FF7A1A','#FFC531'], // Богатый папа — оранжево-янтарное, золотистое
+  ['#D8B25A','#2F5FB0'], // Думай и богатей — золото и ночная синева
+  ['#FF9A3C','#FFD27A'], // Алхимик — закатное солнце пустыни
+  ['#E0201A','#6A0505'], // 1984 — тревожный красный
+  ['#C8642F','#E3B27A'], // Sapiens — терракота и песочная охра
+  ['#B0001E','#3A0010'], // 48 законов власти — кроваво-рубиновое, тёмное мистическое
+  ['#FFD21A','#E03A2A'], // Как завоёвывать друзей — жёлтое с красным
+  ['#2FA6C8','#F0B060'], // Старик и море — морская бирюза и солнце
+  ['#5CB8FF','#FFE27A'], // Маленький принц — лазурь и звёздный жёлтый
+  ['#F3E3B5','#6FCFA0']  // Гордость и предубеждение — кремовое золото и пастельный изумруд
+];
+/* ================= I18N: HY / EN / RU — единый словарь, работает без сети и API ================= */
+const LANGS = ['hy','en','ru'];
+const I18N = {
+  ru:{
+    'doc.title':'Chaptera — книжная лавка редких изданий','lang.aria':'Язык',
+    'search.ph':'Искать в архиве Chaptera…','search.aria':'Поиск по каталогу',
+    'shelf':'Моя полка','seg.orbit':'Орбита','seg.grid':'Сетка','cta':'Смотреть собрание','cta.back':'Вернуться на орбиту',
+    'hints':'Тяните, чтобы бросить · Нажмите, чтобы открыть · Листайте вниз',
+    'intro.l1':'КНИЖНАЯ ЛАВКА','intro.l2':'РЕДКИХ ИЗДАНИЙ',
+    'p.by':'соч.','p.pages':'страниц','p.ed':'издание','p.rate':'хранители',
+    'p.leaf':'Листать образец','p.add':'На мою полку','p.added':'На вашей полке ✓',
+    'a.close':'Закрыть','a.prev':'Предыдущая','a.next':'Следующая',
+    'sh.empty':'Полка пока пуста — откройте фолиант и добавьте его.',
+    'res.head':'Найдено в каталоге','res.empty':'В каталоге не найдено… Попробуйте иное имя или рубрику.',
+    't.throw':['Бросок, достойный Ньютона.','Фолиант всегда возвращается на полку.','Гравитация — лишь гипотеза.'],
+    't.removed':'Фолиант снят с полки','t.added':'«{t}» — на вашей полке',
+    't.quiz':'Опрос скоро появится — следите за Chaptera',
+    'bx.title':'Книга, выбранная втайне',
+    'bx.lead':'Вы проходите короткий опрос — мы тайно подбираем для вас идеальную книгу.',
+    'std.name':'Стандарт-версия',
+    'std.i1':'Опрос о ваших вкусах и настроении',
+    'std.i2':'Тайный подбор книги — интрига до самой распаковки',
+    'std.i3':'Брендированная упаковка Chaptera',
+    'std.i4':'Письмо: почему выбрана именно эта книга',
+    'std.i5':'Закрытое письмо «после прочтения»: скрытые смыслы и 3 следующие книги',
+    'prem.name':'Премиум-версия',
+    'prem.i1':'Всё из Стандарт-версии',
+    'prem.i2':'На выбор: фирменный стакан или ароматическая свеча',
+    'prem.i3':'Персональная открытка с вашим текстом',
+    'addon.label':'Дополнение на выбор','addon.glass':'Стакан','addon.candle':'Свеча',
+    'card.label':'Текст открытки','card.ph':'Текст вашей открытки…',
+    'price':'Цена уточняется','choose':'Выбрать'
+  },
+  en:{
+    'doc.title':'Chaptera — a bookshop of rare editions','lang.aria':'Language',
+    'search.ph':'Search the Chaptera archive…','search.aria':'Search the catalogue',
+    'shelf':'My shelf','seg.orbit':'Orbit','seg.grid':'Grid','cta':'View the collection','cta.back':'Back to the orbit',
+    'hints':'Drag to throw · Click to open · Scroll down',
+    'intro.l1':'A BOOKSHOP OF','intro.l2':'RARE EDITIONS',
+    'p.by':'by','p.pages':'pages','p.ed':'edition','p.rate':'keepers',
+    'p.leaf':'Leaf through','p.add':'Add to my shelf','p.added':'On your shelf ✓',
+    'a.close':'Close','a.prev':'Previous','a.next':'Next',
+    'sh.empty':'Your shelf is empty — open a folio and add it.',
+    'res.head':'Found in the catalogue','res.empty':'Nothing found… Try another name or category.',
+    't.throw':['A throw worthy of Newton.','A folio always returns to its shelf.','Gravity is merely a hypothesis.'],
+    't.removed':'Removed from your shelf','t.added':'“{t}” is on your shelf',
+    't.quiz':'The questionnaire is coming soon',
+    'bx.title':'A book chosen in secret',
+    'bx.lead':'You take a short questionnaire — we secretly choose the perfect book for you.',
+    'std.name':'Standard',
+    'std.i1':'A questionnaire about your tastes and mood',
+    'std.i2':'A secretly chosen book — the mystery lasts until you unbox it',
+    'std.i3':'Signature Chaptera packaging',
+    'std.i4':'A letter explaining why this book was chosen for you',
+    'std.i5':'A sealed “after reading” letter: hidden meanings and 3 books to read next',
+    'prem.name':'Premium',
+    'prem.i1':'Everything in Standard',
+    'prem.i2':'Your choice: a signature glass or a scented candle',
+    'prem.i3':'A personal card with your own message',
+    'addon.label':'Choose your extra','addon.glass':'Glass','addon.candle':'Candle',
+    'card.label':'Card message','card.ph':'Your card message…',
+    'price':'Price to be announced','choose':'Choose'
+  },
+  hy:{
+    'doc.title':'Chaptera — հազվագյուտ հրատարակությունների գրախանութ','lang.aria':'Լեզու',
+    'search.ph':'Որոնել Chaptera-ի արխիվում…','search.aria':'Որոնում կատալոգում',
+    'shelf':'Իմ դարակը','seg.orbit':'Ուղեծիր','seg.grid':'Ցանց','cta':'Դիտել հավաքածուն','cta.back':'Վերադառնալ ուղեծիր',
+    'hints':'Քաշեք՝ նետելու համար · Սեղմեք՝ բացելու համար · Թերթեք ներքև',
+    'intro.l1':'ՀԱԶՎԱԳՅՈՒՏ','intro.l2':'ՀՐԱՏԱՐԱԿՈՒԹՅՈՒՆՆԵՐ',
+    'p.by':'հեղ.','p.pages':'էջ','p.ed':'հրատ.','p.rate':'պահապաններ',
+    'p.leaf':'Թերթել նմուշը','p.add':'Ավելացնել դարակիս','p.added':'Ձեր դարակում է ✓',
+    'a.close':'Փակել','a.prev':'Նախորդը','a.next':'Հաջորդը',
+    'sh.empty':'Դարակը դեռ դատարկ է․ բացեք գիրքը և ավելացրեք այն։',
+    'res.head':'Գտնվել է կատալոգում','res.empty':'Ոչինչ չի գտնվել… Փորձեք այլ անուն կամ բաժին։',
+    't.throw':['Նետում՝ Նյուտոնին արժանի։','Գիրքը միշտ վերադառնում է դարակ։','Ձգողությունը ընդամենը վարկած է։'],
+    't.removed':'Գիրքը հանվեց դարակից','t.added':'«{t}»՝ ձեր դարակում է',
+    't.quiz':'Հարցումը շուտով կհայտնվի',
+    'bx.title':'Գաղտնի ընտրված գիրք',
+    'bx.lead':'Դուք անցնում եք կարճ հարցում, իսկ մենք գաղտնի ընտրում ենք ձեզ համար կատարյալ գիրքը։',
+    'std.name':'Ստանդարտ տարբերակ',
+    'std.i1':'Հարցում ձեր ճաշակի և տրամադրության մասին',
+    'std.i2':'Գրքի գաղտնի ընտրություն՝ ինտրիգը մինչև բացելը',
+    'std.i3':'Chaptera-ի ֆիրմային փաթեթավորում',
+    'std.i4':'Նամակ՝ ինչու է ընտրվել հենց այս գիրքը',
+    'std.i5':'Փակ նամակ «կարդալուց հետո»՝ թաքնված իմաստներ և հաջորդ 3 գրքերը',
+    'prem.name':'Պրեմիում տարբերակ',
+    'prem.i1':'Այն ամենը, ինչ կա Ստանդարտ տարբերակում',
+    'prem.i2':'Ընտրությամբ՝ ֆիրմային բաժակ կամ բուրավետ մոմ',
+    'prem.i3':'Անձնական բացիկ՝ ձեր տեքստով',
+    'addon.label':'Ընտրեք հավելումը','addon.glass':'Բաժակ','addon.candle':'Մոմ',
+    'card.label':'Բացիկի տեքստը','card.ph':'Ձեր բացիկի տեքստը…',
+    'price':'Գինը ճշտվում է','choose':'Ընտրել'
+  }
+};
+const CATS_L = {
+  ru:['Саморазвитие','Деньги и власть','Наука и история','Проза'],
+  en:['Self-growth','Money & Power','Science & History','Fiction'],
+  hy:['Ինքնազարգացում','Փող և իշխանություն','Գիտություն և պատմություն','Գեղարվեստական']
+};
+// книги: EN и HY (название, автор, издание, описание) + строки обложек для всех языков (tl — заголовок, tg — подписи)
+const BOOK_L = [
+  { ru:{cv:{tl:['КРАТКАЯ ИСТОРИЯ','ВРЕМЕНИ'],tg:['от Большого взрыва до чёрных дыр']}},
+    en:{t:'A Brief History of Time',a:'Stephen Hawking',ed:'Bantam Books, London',ann:'The Big Bang, black holes and the nature of time explained without equations — one of the best-selling science books ever written.',cv:{tl:['A BRIEF HISTORY','OF TIME'],tg:['From the Big Bang to Black Holes']}},
+    hy:{t:'Ժամանակի համառոտ պատմություն',a:'Ստիվեն Հոքինգ',ed:'Bantam Books, Լոնդոն',ann:'Մեծ պայթյունը, սև խոռոչները և ժամանակի բնույթը՝ բացատրված առանց բանաձևերի։ Բոլոր ժամանակների ամենավաճառվող գիտահանրամատչելի գրքերից մեկը։',cv:{tl:['ԺԱՄԱՆԱԿԻ ՀԱՄԱՌՈՏ','ՊԱՏՄՈՒԹՅՈՒՆ'],tg:['Մեծ պայթյունից մինչև սև խոռոչներ']}} },
+  { ru:{cv:{tl:['АТОМНЫЕ','ПРИВЫЧКИ'],tg:['Как приобрести хорошие привычки','и избавиться от плохих','Крошечные изменения — огромный результат']}},
+    en:{t:'Atomic Habits',a:'James Clear',ed:'Avery, New York',ann:'How tiny daily improvements compound into remarkable change: a clear system for building good habits and breaking bad ones.',cv:{tl:['ATOMIC','HABITS'],tg:['An easy & proven way to build','good habits & break bad ones','Tiny changes, remarkable results']}},
+    hy:{t:'Ատոմային սովորություններ',a:'Ջեյմս Քլիր',ed:'Avery, Նյու Յորք',ann:'Ինչպես են ամենօրյա փոքր բարելավումները վերածվում մեծ փոփոխությունների․ լավ սովորություններ ձևավորելու և վատերից ազատվելու հստակ համակարգ։',cv:{tl:['ԱՏՈՄԱՅԻՆ','ՍՈՎՈՐՈՒԹՅՈՒՆՆԵՐ'],tg:['Ինչպես ձեռք բերել լավ սովորություններ','և ազատվել վատերից','Փոքր փոփոխություններ՝ մեծ արդյունք']}} },
+  { ru:{cv:{tl:['БОГАТЫЙ','ПАПА','БЕДНЫЙ','ПАПА'],tg:['ЧЕМУ БОГАТЫЕ УЧАТ СВОИХ ДЕТЕЙ О ДЕНЬГАХ —','ЧЕГО НЕ ЗНАЮТ БЕДНЫЕ И СРЕДНИЙ КЛАСС']}},
+    en:{t:'Rich Dad Poor Dad',a:'Robert Kiyosaki',ed:'Warner Books',ann:'Two fathers, two views on money: what the rich teach their children about assets, liabilities and finance that school never does.',cv:{tl:['RICH','DAD','POOR','DAD'],tg:['WHAT THE RICH TEACH THEIR KIDS ABOUT MONEY —','THAT THE POOR AND MIDDLE CLASS DO NOT']}},
+    hy:{t:'Հարուստ հայրիկ, աղքատ հայրիկ',a:'Ռոբերտ Կիոսակի',ed:'Warner Books',ann:'Երկու հայր և փողի երկու հայացք․ ինչ են հարուստները սովորեցնում իրենց երեխաներին ակտիվների, պասիվների և ֆինանսների մասին, ինչը դպրոցում չեն ասում։',cv:{tl:['ՀԱՐՈՒՍՏ','ՀԱՅՐԻԿ','ԱՂՔԱՏ','ՀԱՅՐԻԿ'],tg:['ԻՆՉ ԵՆ ՀԱՐՈՒՍՏՆԵՐԸ ՍՈՎՈՐԵՑՆՈՒՄ ԵՐԵԽԱՆԵՐԻՆ —','ԻՆՉԸ ՉԳԻՏԵՆ ԱՂՔԱՏՆԵՐՆ ՈՒ ՄԻՋԻՆ ԽԱՎԸ']}} },
+  { ru:{cv:{tl:['ДУМАЙ','и','БОГАТЕЙ'],tg:['ИЗДАНИЕ 1937 ГОДА']}},
+    en:{t:'Think and Grow Rich',a:'Napoleon Hill',ed:'The Ralston Society',ann:'A classic of success literature: thirteen principles distilled from conversations with the wealthiest people of their time.',cv:{tl:['THINK','and','GROW RICH'],tg:['FIRST PUBLISHED 1937']}},
+    hy:{t:'Մտածիր և հարստացիր',a:'Նապոլեոն Հիլլ',ed:'The Ralston Society',ann:'Հաջողության գրականության դասական․ տասներեք սկզբունք՝ քաղված իր ժամանակի ամենահարուստ մարդկանց հետ զրույցներից։',cv:{tl:['ՄՏԱԾԻՐ','և','ՀԱՐՍՏԱՑԻՐ'],tg:['1937 ԹՎԱԿԱՆԻ ՀՐԱՏԱՐԱԿՈՒԹՅՈՒՆ']}} },
+  { ru:{cv:{tl:['Алхимик'],tg:['Притча о том, как следовать за мечтой','МИРОВОЙ БЕСТСЕЛЛЕР']}},
+    en:{t:'The Alchemist',a:'Paulo Coelho',ed:'Rocco, Rio de Janeiro',ann:'A fable about a young Andalusian shepherd who crosses the desert to the Egyptian pyramids in search of his treasure.',cv:{tl:['The Alchemist'],tg:['A fable about following your dream','INTERNATIONAL BESTSELLER']}},
+    hy:{t:'Ալքիմիկոսը',a:'Պաուլո Կոելյո',ed:'Rocco, Ռիո դե Ժանեյրո',ann:'Առակ երիտասարդ անդալուզացի հովվի մասին, որն անապատով մեկնում է դեպի եգիպտական բուրգեր՝ իր գանձը որոնելու։',cv:{tl:['Ալքիմիկոսը'],tg:['Առակ՝ երազանքին հետևելու մասին','ՀԱՄԱՇԽԱՐՀԱՅԻՆ ԲԵՍՏՍԵԼԵՐ']}} },
+  { ru:{cv:{tl:['1984'],tg:['БОЛЬШОЙ БРАТ СЛЕДИТ ЗА ТОБОЙ']}},
+    en:{t:'1984',a:'George Orwell',ed:'Secker & Warburg',ann:'A dystopia of total surveillance, where Big Brother watches everyone and the Ministry of Truth rewrites the past.',cv:{tl:['1984'],tg:['BIG BROTHER IS WATCHING YOU']}},
+    hy:{t:'1984',a:'Ջորջ Օրուել',ed:'Secker & Warburg',ann:'Հակաուտոպիա համատարած հսկողության պետության մասին, որտեղ Մեծ Եղբայրը հետևում է բոլորին, իսկ Ճշմարտության նախարարությունը վերաշարադրում է անցյալը։',cv:{tl:['1984'],tg:['ՄԵԾ ԵՂԲԱՅՐԸ ՀԵՏԵՎՈՒՄ Է ՔԵԶ']}} },
+  { ru:{cv:{tl:['SAPIENS'],tg:['Краткая история человечества']}},
+    en:{t:'Sapiens',a:'Yuval Noah Harari',ed:'Kinneret Zmora-Bitan',ann:'A brief history of humankind: from the cognitive and agricultural revolutions to money, empires and science that reshaped the planet.',cv:{tl:['SAPIENS'],tg:['A Brief History of Humankind']}},
+    hy:{t:'Sapiens',a:'Յուվալ Նոյ Հարարի',ed:'Kinneret Zmora-Bitan',ann:'Մարդկության համառոտ պատմություն՝ ճանաչողական և գյուղատնտեսական հեղափոխություններից մինչև փող, կայսրություններ և գիտություն, որոնք փոխեցին մոլորակը։',cv:{tl:['SAPIENS'],tg:['Մարդկության համառոտ պատմություն']}} },
+  { ru:{cv:{tl:['ЗАКОНОВ','ВЛАСТИ'],tg:['THE 48 LAWS OF POWER']}},
+    en:{t:'The 48 Laws of Power',a:'Robert Greene',ed:'Viking Press',ann:'Forty-eight rules of power and influence, illustrated by the stories of kings, generals, courtesans and diplomats of the past.',cv:{tl:['LAWS','OF POWER'],tg:['MCMXCVIII']}},
+    hy:{t:'Իշխանության 48 օրենքները',a:'Ռոբերտ Գրին',ed:'Viking Press',ann:'Իշխանության և ազդեցության քառասունութ կանոն՝ պատկերազարդված անցյալի թագավորների, զորավարների, կուրտիզանուհիների և դիվանագետների պատմություններով։',cv:{tl:['ՕՐԵՆՔՆԵՐԸ','ԻՇԽԱՆՈՒԹՅԱՆ'],tg:['THE 48 LAWS OF POWER']}} },
+  { ru:{cv:{tl:['КАК','ЗАВОЁВЫВАТЬ','ДРУЗЕЙ'],tg:['и оказывать влияние','на людей','КЛАССИКА С 1936 ГОДА']}},
+    en:{t:'How to Win Friends',a:'Dale Carnegie',ed:'Simon & Schuster',ann:'The famous guide to human relations: how to make people like you, persuade without arguing and lead without pressure.',cv:{tl:['HOW TO','WIN','FRIENDS'],tg:['and influence','people','A CLASSIC SINCE 1936']}},
+    hy:{t:'Ինչպես շահել ընկերներ',a:'Դեյլ Քարնեգի',ed:'Simon & Schuster',ann:'Հաղորդակցության հայտնի ուղեցույց․ ինչպես գրավել մարդկանց, համոզել առանց վեճի և առաջնորդել առանց ճնշման։',cv:{tl:['ԻՆՉՊԵՍ','ՇԱՀԵԼ','ԸՆԿԵՐՆԵՐ'],tg:['և ազդել','մարդկանց վրա','ԴԱՍԱԿԱՆ 1936 ԹՎԱԿԱՆԻՑ']}} },
+  { ru:{cv:{tl:['Старик и море'],tg:['ПУЛИТЦЕРОВСКАЯ ПРЕМИЯ · 1953']}},
+    en:{t:'The Old Man and the Sea',a:'Ernest Hemingway',ed:'Scribner, New York',ann:'The story of an old Cuban fisherman and his days-long struggle with a giant fish on the open sea — about courage and dignity.',cv:{tl:['The Old Man and the Sea'],tg:['PULITZER PRIZE · 1953']}},
+    hy:{t:'Ծերունին և ծովը',a:'Էռնեստ Հեմինգուեյ',ed:'Scribner, Նյու Յորք',ann:'Պատմվածք ծեր կուբացի ձկնորսի և բաց ծովում հսկա ձկան հետ նրա բազմօրյա պայքարի մասին՝ արիության և արժանապատվության մասին։',cv:{tl:['Ծերունին և ծովը'],tg:['ՊՈՒԼԻՑԵՐՅԱՆ ՄՐՑԱՆԱԿ · 1953']}} },
+  { ru:{cv:{tl:['Маленький','принц'],tg:[]}},
+    en:{t:'The Little Prince',a:'Antoine de Saint-Exupéry',ed:'Reynal & Hitchcock',ann:'A philosophical tale of a boy from a tiny planet, his Rose and the Fox — about friendship, love and what is invisible to the eye.',cv:{tl:['The Little','Prince'],tg:[]}},
+    hy:{t:'Փոքրիկ իշխանը',a:'Անտուան դը Սենտ-Էքզյուպերի',ed:'Reynal & Hitchcock',ann:'Փիլիսոփայական հեքիաթ փոքրիկ մոլորակից եկած տղայի, նրա Վարդի և Աղվեսի մասին՝ ընկերության, սիրո և այն մասին, որ գլխավորն աչքով չես տեսնի։',cv:{tl:['Փոքրիկ','իշխանը'],tg:[]}} },
+  { ru:{cv:{tl:['Гордость','и','предубеждение'],tg:['РОМАН']}},
+    en:{t:'Pride and Prejudice',a:'Jane Austen',ed:'T. Egerton, London',ann:'A witty novel about Elizabeth Bennet and Mr Darcy, first impressions, pride of class and marrying for love.',cv:{tl:['Pride','and','Prejudice'],tg:['A NOVEL']}},
+    hy:{t:'Հպարտություն և նախապաշարմունք',a:'Ջեյն Օսթին',ed:'T. Egerton, Լոնդոն',ann:'Սրամիտ վեպ Էլիզաբեթ Բենեթի և միստր Դարսիի, առաջին տպավորությունների, դասային հպարտության և սիրով ամուսնության մասին։',cv:{tl:['Հպարտություն','և','նախապաշարմունք'],tg:['ՎԵՊ']}} }
+];
+const BOOK_RU = BOOKS.map(b=>({t:b.t, a:b.a, ed:b.ed, ann:b.ann, ci:CATS_L.ru.indexOf(b.c)}));
+let LANG = 'ru';
+try { const s = localStorage.getItem('chaptera:lang'); if(LANGS.includes(s)) LANG = s; } catch(_){}
+let CATS = CATS_L[LANG];
+const tr = k => (I18N[LANG][k] ?? I18N.ru[k] ?? '');
+// переносит выбранный язык в данные книг; остальной код читает BOOKS как раньше
+function applyBookLang(){
+  BOOKS.forEach((b,i)=>{
+    const r = BOOK_RU[i], x = LANG === 'ru' ? r : BOOK_L[i][LANG];
+    b.t = x.t; b.a = x.a; b.ed = x.ed; b.ann = x.ann; b.c = CATS_L[LANG][r.ci]; b.cv = BOOK_L[i][LANG].cv;
+  });
+  CATS = CATS_L[LANG];
+}
+applyBookLang();
+
+const $ = s => document.querySelector(s);
+const root = document.documentElement, body = document.body;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => Array.from(s).map(ch => ch.normalize('NFD')[0].toLowerCase()).join('');
+function roman(n){const m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let s='';for(const [v,r] of m){while(n>=v){s+=r;n-=v;}}return s;}
+function lum(h){const n=parseInt(h.slice(1),16);return(((n>>16)&255)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;}
+
+/* ================= TEXTURES (data-URI, rasterised once) ================= */
+const svgURI = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+root.style.setProperty('--paper-grain', svgURI(`<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.36  0 0 0 0 0.24  0 0 0 0 0.13  0 0 0 0.22 0' result='a'/><feComponentTransfer><feFuncA type='linear' slope='3.2'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`));
+root.style.setProperty('--morocco', svgURI(`<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed='4' stitchTiles='stitch'/><feColorMatrix values='1.7 0 0 0 -0.35  1.7 0 0 0 -0.35  1.7 0 0 0 -0.35  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(#m)'/></svg>`));
+const marble = (rgb, slope, off, seed) => svgURI(`<svg xmlns='http://www.w3.org/2000/svg' width='260' height='340'><filter id='v'><feTurbulence type='turbulence' baseFrequency='0.007 0.06' numOctaves='4' seed='${seed}'/><feColorMatrix values='0 0 0 0 ${rgb[0]}  0 0 0 0 ${rgb[1]}  0 0 0 0 ${rgb[2]}  ${slope} 0 0 0 ${off}'/></filter><rect width='100%' height='100%' filter='url(#v)'/></svg>`);
+root.style.setProperty('--marbleL', marble([1,.96,.86], 2.6, -.78, 7));
+root.style.setProperty('--marbleD', marble([.24,.15,.09], -2.4, .5, 11));
+
+/* ================= COVERS (custom SVG, one per book; viewBox 200×265; text comes from the current language) ================= */
+const F_SANS = `'Arial Black','Helvetica Neue',Arial,'Noto Sans Armenian',sans-serif`;
+const F_PLAY = `'Playfair Display','Noto Serif Armenian',Georgia,serif`;
+const F_GAR  = `'Cormorant Garamond','EB Garamond','Noto Serif Armenian',Georgia,serif`;
+const up = s => s.toLocaleUpperCase(LANG);
+const mctx = document.createElement('canvas').getContext('2d');
+function textW(str, s, fam, o){ mctx.font = `${o.it?'italic ':''}${o.w||400} ${s}px ${fam}`; return mctx.measureText(str).width + (o.ls||0)*[...str].length; }
+// text helper. tl = target width (the RU design stretches lines to it); any line that would overflow
+// (long EN/HY words) gets a smaller font and is fitted exactly, so it never leaves the cover
+function tx(x, y, s, fill, fam, str, o={}){
+  if(!str) return '';
+  const max = o.tl || 184, r = max / Math.max(1, textW(str, s, fam, o));
+  let fit = 0;
+  if(r < .8){ s = +(s*r/.8).toFixed(2); fit = max; }
+  else if(r < 1 || (o.tl && r < 1.35)) fit = max;
+  const a = [`x="${x}"`,`y="${y}"`,`font-size="${s}"`,`fill="${fill}"`,`font-family="${fam}"`,`text-anchor="${o.anchor||'middle'}"`];
+  if(o.w) a.push(`font-weight="${o.w}"`);
+  if(o.it) a.push(`font-style="italic"`);
+  if(o.ls) a.push(`letter-spacing="${o.ls}"`);
+  if(fit) a.push(`textLength="${fit}" lengthAdjust="spacingAndGlyphs"`);
+  if(o.op) a.push(`opacity="${o.op}"`);
+  return `<text ${a.join(' ')}>${esc(str)}</text>`;
+}
+// deterministic star field
+function stars(n, seed, fill, maxR, y0=0, y1=265){
+  let s = '', r = seed;
+  const rnd = () => (r = (r*9301 + 49297) % 233280) / 233280;
+  for(let k=0;k<n;k++) s += `<circle cx="${(rnd()*200).toFixed(1)}" cy="${(y0 + rnd()*(y1-y0)).toFixed(1)}" r="${(.25 + rnd()*maxR).toFixed(2)}" fill="${fill}" opacity="${(.35 + rnd()*.65).toFixed(2)}"/>`;
+  return s;
+}
+const COVER_ART = [
+  // 0 · Краткая история времени — глубокий космос, спиральная галактика
+  (v,A) => `<defs><radialGradient id="cv0g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6DC"/><stop offset=".14" stop-color="#F2C27A"/><stop offset=".42" stop-color="#7B4FA6" stop-opacity=".75"/><stop offset="1" stop-color="#0A0A20" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cv0n" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3B4FA0" stop-opacity=".55"/><stop offset="1" stop-color="#05060B" stop-opacity="0"/></radialGradient></defs>
+    <rect width="200" height="265" fill="#05060B"/><ellipse cx="60" cy="200" rx="110" ry="70" fill="url(#cv0n)"/>
+    ${stars(90, 7, '#FFFFFF', 1.1, 0, 265)}
+    <g transform="translate(108 168) rotate(-24)">
+      <ellipse rx="86" ry="30" fill="url(#cv0g)"/>
+      <path d="M-70 4 C-40 -30 30 -26 50 -6 M70 -4 C40 30 -30 26 -50 6" stroke="#E9D3A8" stroke-opacity=".45" stroke-width="2.2" fill="none"/>
+      <ellipse rx="22" ry="8" fill="#FFF3D2"/></g>
+    ${tx(100,34,10,'#C9D6F2',F_GAR,up(A),{w:700,ls:2.4})}
+    <path d="M70 43 H130" stroke="#C9D6F2" stroke-opacity=".5" stroke-width=".6"/>
+    ${tx(100,70,21,'#FFFFFF',F_PLAY,v.tl[0],{w:700,tl:168})}
+    ${tx(100,96,25,'#FFFFFF',F_PLAY,v.tl[1],{w:700,ls:3})}
+    ${tx(100,114,8.5,'#9FB4D8',F_GAR,v.tg[0],{it:1})}`,
+
+  // 1 · Атомные привычки — светлый минимализм, растущие точки «1% каждый день»
+  (v,A) => { let d=''; for(let k=0;k<11;k++){ const x=26+k*14.8, rr=1.2*Math.pow(1.3,k); d+=`<circle cx="${x.toFixed(1)}" cy="${(205-rr).toFixed(1)}" r="${rr.toFixed(2)}" fill="${k===10?'#E8A33D':'#1A1A1A'}"/>`; }
+    return `<rect width="200" height="265" fill="#F4F1EA"/><rect x="0" y="0" width="200" height="6" fill="#E8A33D"/>
+    ${tx(100,40,8,'#6B6B6B',F_GAR,v.tg[0],{it:1})}${tx(100,51,8,'#6B6B6B',F_GAR,v.tg[1],{it:1})}
+    ${tx(100,88,27,'#141414',F_SANS,v.tl[0],{w:900,tl:156})}
+    ${tx(100,120,27,'#141414',F_SANS,v.tl[1],{w:900,tl:156})}
+    <path d="M72 134 H128" stroke="#E8A33D" stroke-width="2"/>
+    ${tx(100,150,8.5,'#4A4A4A',F_GAR,v.tg[2],{it:1})}
+    <path d="M22 206 H182" stroke="#1A1A1A" stroke-width=".5" opacity=".35"/>${d}
+    ${tx(100,240,13,'#141414',F_SANS,up(A),{w:900,ls:1.5})}`; },
+
+  // 2 · Богатый папа, бедный папа — тёмный фон, оранжево-жёлтый контраст
+  (v,A) => `<rect width="200" height="265" fill="#1B1230"/><rect x="0" y="0" width="200" height="34" fill="#F26B1D"/>
+    ${tx(100,15,7.2,'#FFFFFF',F_SANS,v.tg[0],{w:900,tl:176})}
+    ${tx(100,26,7.2,'#FFFFFF',F_SANS,v.tg[1],{w:900,tl:164})}
+    ${tx(100,74,30,'#FFC531',F_SANS,v.tl[0],{w:900,tl:164})}
+    ${tx(100,104,30,'#FFC531',F_SANS,v.tl[1],{w:900,ls:4})}
+    <path d="M30 118 H170" stroke="#F26B1D" stroke-width="3"/>
+    ${tx(100,150,30,'#FFFFFF',F_SANS,v.tl[2],{w:900,tl:140})}
+    ${tx(100,180,30,'#FFFFFF',F_SANS,v.tl[3],{w:900,ls:4})}
+    <circle cx="164" cy="204" r="15" fill="#F26B1D"/><circle cx="164" cy="204" r="11" fill="none" stroke="#FFC531" stroke-width="1.4"/>${tx(164,209.5,14,'#1B1230',F_SANS,'$',{w:900})}
+    <rect x="0" y="222" width="200" height="43" fill="#120B22"/>
+    ${tx(100,248,14,'#F26B1D',F_SANS,up(A),{w:900,tl:168})}`,
+
+  // 3 · Думай и богатей — классика: тёмно-синий, золотое тиснение, ключ
+  (v,A) => { const G='#D8B25A'; const cr=`<path d="M0 14 C0 5 5 0 14 0 M4 14 C4 8 8 4 14 4"/><circle cx="8" cy="8" r="1.6" fill="${G}"/>`;
+    return `<rect width="200" height="265" fill="#0E1A2E"/>
+    <g fill="none" stroke="${G}"><rect x="10" y="10" width="180" height="245" stroke-width="1.4"/><rect x="15" y="15" width="170" height="235" stroke-width=".5"/>
+    <g stroke-width=".8"><g transform="translate(20 20)">${cr}</g><g transform="translate(180 20) scale(-1 1)">${cr}</g><g transform="translate(20 245) scale(1 -1)">${cr}</g><g transform="translate(180 245) scale(-1 -1)">${cr}</g></g></g>
+    ${tx(100,60,9,G,F_GAR,v.tg[0],{w:700,ls:2.6})}
+    ${tx(100,104,34,G,F_PLAY,v.tl[0],{w:700,ls:2})}
+    ${tx(100,128,18,G,F_PLAY,v.tl[1],{it:1})}
+    ${tx(100,160,31,G,F_PLAY,v.tl[2],{w:700,tl:150})}
+    <g fill="none" stroke="${G}" stroke-width="1.6" transform="translate(100 192)"><circle cx="-16" cy="0" r="7"/><circle cx="-16" cy="0" r="3"/><path d="M-9 0 H20 M12 0 V6 M17 0 V5"/></g>
+    ${tx(100,230,11,G,F_GAR,up(A),{w:700,ls:2.6})}`; },
+
+  // 4 · Алхимик — закат над пустыней, солнце, пирамида, странник
+  (v,A) => `<defs><linearGradient id="cv4s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE3A6"/><stop offset=".55" stop-color="#F2A24A"/><stop offset="1" stop-color="#D9662A"/></linearGradient></defs>
+    <rect width="200" height="265" fill="url(#cv4s)"/><circle cx="132" cy="150" r="26" fill="#FFF3CF" opacity=".95"/>
+    <path d="M118 186 L146 150 L174 186 Z" fill="#B65A24"/><path d="M146 150 L174 186 H160 Z" fill="#8E4219"/>
+    <path d="M0 192 C40 176 80 178 120 190 C150 198 176 194 200 186 V265 H0 Z" fill="#C9692B"/>
+    <path d="M0 214 C50 200 100 206 140 218 C170 226 188 222 200 218 V265 H0 Z" fill="#9C4B1F"/>
+    <g fill="#3A1A0A"><circle cx="58" cy="173" r="2.6"/><path d="M56 176 h4 l2 12 h-8 z"/><path d="M61 177 L66 192" stroke="#3A1A0A" stroke-width="1"/></g>
+    ${tx(100,40,10,'#5A2A10',F_GAR,up(A),{w:700,ls:2.8})}
+    ${tx(100,82,34,'#3A1A0A',F_PLAY,v.tl[0],{w:700,it:1})}
+    ${tx(100,102,9,'#6B3414',F_GAR,v.tg[0],{it:1})}
+    ${tx(100,246,8,'#F7DDB0',F_GAR,v.tg[1],{w:700,ls:2.4})}`,
+
+  // 5 · 1984 — чёрный фон, огромные красные цифры, всевидящее око
+  (v,A) => `<rect width="200" height="265" fill="#0A0A0A"/>
+    ${tx(100,36,11,'#FFFFFF',F_SANS,up(A),{w:900,ls:2})}
+    <g transform="translate(100 84)"><path d="M-46 0 C-24 -26 24 -26 46 0 C24 26 -24 26 -46 0 Z" fill="#F2F2F2"/><circle r="15" fill="#D7261E"/><circle r="6.5" fill="#0A0A0A"/><circle cx="-4" cy="-4" r="2.4" fill="#FFFFFF"/></g>
+    ${tx(100,186,74,'#D7261E',F_SANS,v.tl[0],{w:900,tl:176})}
+    <rect x="12" y="204" width="176" height="2" fill="#D7261E"/>
+    ${tx(100,228,9,'#BDBDBD',F_SANS,v.tg[0],{w:900,tl:170})}`,
+
+  // 6 · Sapiens — светлый фон, наскальный отпечаток ладони цвета охры
+  (v,A) => { let sp=''; let r=31; const rnd=()=> (r=(r*9301+49297)%233280)/233280; for(let k=0;k<40;k++) sp+=`<circle cx="${(62+rnd()*76).toFixed(1)}" cy="${(30+rnd()*112).toFixed(1)}" r="${(.4+rnd()*1.3).toFixed(2)}" fill="#B8412C" opacity="${(.25+rnd()*.5).toFixed(2)}"/>`;
+    return `<rect width="200" height="265" fill="#F5F1E8"/>
+    <g fill="#B8412C" opacity=".92">
+      <ellipse cx="100" cy="112" rx="25" ry="28"/>
+      <rect x="77" y="48" width="11" height="56" rx="5.5" transform="rotate(-9 82 100)"/>
+      <rect x="89" y="38" width="11" height="64" rx="5.5" transform="rotate(-3 94 100)"/>
+      <rect x="101" y="40" width="11" height="62" rx="5.5" transform="rotate(4 106 100)"/>
+      <rect x="112" y="52" width="10" height="52" rx="5" transform="rotate(11 117 102)"/>
+      <rect x="114" y="98" width="11" height="40" rx="5.5" transform="rotate(52 120 118)"/></g>${sp}
+    ${tx(100,176,34,'#141414',F_SANS,v.tl[0],{w:900,tl:156})}
+    ${tx(100,197,10,'#3A3A3A',F_GAR,v.tg[0],{w:700,it:1})}
+    <path d="M70 210 H130" stroke="#B8412C" stroke-width="1.4"/>
+    ${tx(100,236,11,'#141414',F_SANS,up(A),{w:900,tl:140})}`; },
+
+  // 7 · 48 законов власти — строгий чёрный, красные «48», светлое золото
+  (v,A) => { const G='#D9BC78', R='#C8102E';
+    return `<rect width="200" height="265" fill="#0B0B0B"/>
+    <rect x="12" y="12" width="176" height="241" fill="none" stroke="${G}" stroke-width=".7" opacity=".7"/>
+    ${tx(100,42,11,'#EFE6D2',F_GAR,up(A),{w:700,ls:3.4})}
+    <path d="M60 52 H140" stroke="${R}" stroke-width="1.2"/>
+    ${tx(100,140,96,R,F_PLAY,'48',{w:700})}
+    ${tx(100,172,22,'#EFE6D2',F_PLAY,v.tl[0],{w:700,tl:136})}
+    ${tx(100,198,22,'#EFE6D2',F_PLAY,v.tl[1],{w:700,tl:112})}
+    <g fill="${G}" transform="translate(100 220)"><path d="M-12 6 L-14 -6 L-7 0 L0 -9 L7 0 L14 -6 L12 6 Z"/><rect x="-12" y="7" width="24" height="2.4"/></g>
+    ${tx(100,244,6.2,G,F_GAR,v.tg[0],{w:700,ls:2.6})}`; },
+
+  // 8 · Как завоёвывать друзей — классический жёлтый, красная плашка
+  (v,A) => `<rect width="200" height="265" fill="#F6C915"/>
+    <rect x="0" y="22" width="200" height="34" fill="#D2232A"/>
+    ${tx(100,45,15,'#FFFFFF',F_SANS,up(A),{w:900,ls:1.6})}
+    ${tx(100,98,24,'#141414',F_PLAY,v.tl[0],{w:700,ls:2})}
+    ${tx(100,124,24,'#141414',F_PLAY,v.tl[1],{w:700,tl:168})}
+    ${tx(100,150,24,'#141414',F_PLAY,v.tl[2],{w:700,ls:1})}
+    ${tx(100,174,12,'#D2232A',F_PLAY,v.tg[0],{it:1,w:700})}
+    ${tx(100,189,12,'#D2232A',F_PLAY,v.tg[1],{it:1,w:700})}
+    <rect x="0" y="216" width="200" height="30" fill="#141414"/>
+    ${tx(100,235,8.5,'#F6C915',F_SANS,v.tg[2],{w:900,ls:1.8})}`,
+
+  // 9 · Старик и море — небо, волны, лодка, плавник марлина
+  (v,A) => `<defs><linearGradient id="cv9s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4E6BE"/><stop offset=".45" stop-color="#EBC98A"/><stop offset=".46" stop-color="#3F86A6"/><stop offset="1" stop-color="#173F5A"/></linearGradient></defs>
+    <rect width="200" height="265" fill="url(#cv9s)"/><circle cx="150" cy="112" r="16" fill="#E8833A" opacity=".9"/>
+    <g fill="none" stroke="#BFE0EC" stroke-width="1.1" opacity=".7"><path d="M0 140 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/><path d="M0 168 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/><path d="M0 198 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/><path d="M0 228 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/></g>
+    <path d="M46 150 Q72 160 98 150 L92 158 Q72 164 52 158 Z" fill="#3A2416"/><path d="M74 150 V122" stroke="#3A2416" stroke-width="1.4"/><path d="M74 124 L92 146 H74 Z" fill="#F2E7CF"/>
+    <g fill="#3A2416"><circle cx="62" cy="141" r="2.6"/><path d="M60 144 h4 l1 6 h-6 z"/></g>
+    <path d="M128 182 Q140 160 156 166 Q146 172 144 184 Z" fill="#0F2C40"/>
+    ${tx(100,36,10,'#1F3B52',F_GAR,up(A),{w:700,ls:2.4})}
+    ${tx(100,68,24,'#1F3B52',F_PLAY,v.tl[0],{w:700,it:1,tl:166})}
+    ${tx(100,246,8,'#DCEFF6',F_GAR,v.tg[0],{w:700,ls:1.6})}`,
+
+  // 10 · Маленький принц — нежно-голубое небо, звёзды, маленькая планета
+  (v,A) => { let st=''; [[30,96],[170,90],[48,132],[160,140],[24,200],[176,210],[120,100],[70,108]].forEach(([x,y],k)=>{ const s=k%3?2.2:3.4; st+=`<path transform="translate(${x} ${y})" d="M0 ${-s} L${s*.3} ${-s*.3} L${s} 0 L${s*.3} ${s*.3} L0 ${s} L${-s*.3} ${s*.3} L${-s} 0 L${-s*.3} ${-s*.3} Z" fill="#F2C94C"/>`; });
+    return `<defs><linearGradient id="cv10s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F8FC"/><stop offset="1" stop-color="#A9CBE8"/></linearGradient></defs>
+    <rect width="200" height="265" fill="url(#cv10s)"/>${st}
+    <circle cx="100" cy="206" r="36" fill="#E7C789"/><circle cx="100" cy="206" r="36" fill="none" stroke="#C9A060" stroke-width="1"/>
+    <path d="M78 186 l5 -8 l5 8 Z M114 190 l4 -6 l4 6 Z" fill="#9C6B3A"/>
+    <path d="M126 178 q-1 -8 2 -12" stroke="#3F7A4A" stroke-width="1" fill="none"/><circle cx="128" cy="164" r="3.2" fill="#D9473C"/>
+    <g transform="translate(100 166)"><rect x="-5" y="-6" width="10" height="16" rx="2" fill="#4E8A5C"/><circle cx="0" cy="-11" r="5" fill="#F6D9B5"/><path d="M-5 -14 q5 -6 10 0 q-2 -3 -5 -3 q-3 0 -5 3 z" fill="#F2C94C"/><path d="M3 -5 q14 -4 24 -12 q-8 8 -22 14 z" fill="#F2C94C"/><rect x="-4" y="10" width="3" height="5" fill="#2E5D3B"/><rect x="1" y="10" width="3" height="5" fill="#2E5D3B"/></g>
+    ${tx(100,36,9.5,'#2C4A7A',F_GAR,A,{it:1,w:700})}
+    ${tx(100,68,26,'#2C4A7A',F_GAR,v.tl[0],{it:1,w:700})}
+    ${tx(100,92,26,'#2C4A7A',F_GAR,v.tl[1],{it:1,w:700})}`; },
+
+  // 11 · Гордость и предубеждение — слоновая кость, эпоха Регентства, камея
+  (v,A) => { const G='#B08D4A', E='#2F4A3A'; const fl=`<path d="M0 0 C10 2 16 8 18 18 M0 0 C2 10 8 16 18 18" fill="none" stroke="${E}" stroke-width=".9"/><circle cx="18" cy="18" r="2.4" fill="${G}"/><circle cx="7" cy="5" r="1.4" fill="${G}"/><circle cx="5" cy="7" r="1.4" fill="${G}"/>`;
+    return `<rect width="200" height="265" fill="#F3EDE0"/>
+    <rect x="10" y="10" width="180" height="245" fill="none" stroke="${E}" stroke-width="1.2"/><rect x="14" y="14" width="172" height="237" fill="none" stroke="${G}" stroke-width=".5"/>
+    <g transform="translate(18 18)">${fl}</g><g transform="translate(182 18) scale(-1 1)">${fl}</g><g transform="translate(18 247) scale(1 -1)">${fl}</g><g transform="translate(182 247) scale(-1 -1)">${fl}</g>
+    ${tx(100,52,10,G,F_GAR,v.tg[0],{w:700,ls:3})}
+    ${tx(100,88,28,E,F_PLAY,v.tl[0],{it:1,w:700})}
+    ${tx(100,110,15,G,F_PLAY,v.tl[1],{it:1})}
+    ${tx(100,136,24,E,F_PLAY,v.tl[2],{it:1,w:700,tl:150})}
+    <g transform="translate(100 182)"><ellipse rx="20" ry="25" fill="#DCE4D6" stroke="${G}" stroke-width="1.4"/><ellipse rx="16.5" ry="21.5" fill="none" stroke="${E}" stroke-width=".5"/>
+      <path d="M-3 -16 C6 -17 10 -9 8 -3 C10 0 9 2 6 3 C7 7 5 9 2 9 C3 13 6 15 10 18 L-10 18 C-8 12 -9 6 -10 0 C-12 -9 -9 -15 -3 -16 Z" fill="${E}"/></g>
+    ${tx(100,236,11,E,F_GAR,up(A),{w:700,ls:3})}`; }
+];
+function coverSVG(i){
+  return `<svg viewBox="0 0 200 265" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${COVER_ART[i](BOOKS[i].cv, BOOKS[i].a)}</svg>`;
+}
+let COVERS = BOOKS.map((_,i)=>coverSVG(i));
+
+/* ================= LAYOUT ================= */
+let W, H, BW, BH, D, mobile;
+let PATH = [], PLEN = [], TOTAL = 1;
+function buildPath(){
+  const cx = W/2, cy = H*.53, a = W*(mobile?.5:.42), b = H*(mobile?.42:.43), N = 720;
+  PATH = []; PLEN = [0];
+  for(let i=0;i<=N;i++){
+    const th = i/N*Math.PI*2 + Math.PI/2, c = Math.cos(th), s = Math.sin(th);
+    PATH.push([cx + a*Math.sign(c)*Math.pow(Math.abs(c),.5), cy + b*Math.sign(s)*Math.pow(Math.abs(s),.5)]);
+    if(i) PLEN.push(PLEN[i-1] + Math.hypot(PATH[i][0]-PATH[i-1][0], PATH[i][1]-PATH[i-1][1]));
+  }
+  TOTAL = PLEN[N];
+}
+function pathAt(u){
+  u = ((u%1)+1)%1; const L = u*TOTAL;
+  let lo = 0, hi = PLEN.length-1;
+  while(hi-lo>1){const m=(lo+hi)>>1; if(PLEN[m]<L) lo=m; else hi=m;}
+  const f = (L-PLEN[lo])/((PLEN[hi]-PLEN[lo])||1);
+  return {x: PATH[lo][0]+(PATH[hi][0]-PATH[lo][0])*f, y: PATH[lo][1]+(PATH[hi][1]-PATH[lo][1])*f};
+}
+function measure(){
+  W = root.clientWidth; H = innerHeight; mobile = W < 760;
+  BW = mobile ? Math.min(W*.30, 140) : clamp(W*.128, 130, 230);
+  BH = BW*1.327; D = BW*.085;
+  root.style.setProperty('--bw', BW+'px'); root.style.setProperty('--bh', BH+'px'); root.style.setProperty('--d', D+'px');
+  buildPath();
+}
+measure();
+function focusS(){ return mobile ? Math.min(1.6, .36*H/BH, .44*W/BW) : Math.min(1.6, .56*H/BH); }
+
+/* ================= BUILD BOOKS ================= */
+const stage = $('#stage');
+const K = ['x','y','z','rx','ry','rz','s','o','open'];
+const STIFF = {x:120,y:120,z:140,rx:160,ry:160,rz:120,s:170,o:90,open:110};
+const DAMP  = {x:17, y:17, z:20, rx:18, ry:18, rz:15, s:21, o:19, open:20};
+function spineBg(col){
+  const bands = [14,27,52,65,78,90].map(p=>`linear-gradient(180deg,transparent ${p-1.3}%,rgba(0,0,0,.5) ${p-1.3}%,rgba(255,255,255,.22) ${p}%,rgba(0,0,0,.5) ${p+1.3}%,transparent ${p+1.3}%)`).join(',');
+  return `linear-gradient(90deg,rgba(0,0,0,.4),rgba(255,255,255,.14) 45%,rgba(0,0,0,.35)),${bands},${col}`;
+}
+const page1HTML = b => `<div class="pr">${esc(b.c)} · ${roman(b.y)}</div><h4>${esc(b.t)}</h4><div class="fl">— ❦ —</div><p class="ann">${esc(b.ann)}</p><div class="col"><i>${esc(b.a)}</i><span>${roman(b.y)} · ${b.y}</span></div>`;
+const books = BOOKS.map((b,i)=>{
+  const sh = document.createElement('div'); sh.className = 'shadow'; stage.appendChild(sh);
+  const el = document.createElement('div'); el.className = 'book'; el.dataset.i = i;
+  el.style.setProperty('--a1', AURA[i][0]); el.style.setProperty('--a2', AURA[i][1]);
+  el.innerHTML = `<div class="b3d">
+    <div class="aura"></div>
+    <div class="face back" style="background:${b.col[1]}"></div>
+    <div class="face spine" style="background:${spineBg(b.col[1])}"></div>
+    <div class="face fore-edge"></div><div class="face top"></div><div class="face bottom"></div>
+    <div class="face page1">${page1HTML(b)}</div>
+    <div class="face front"><div class="cv">${COVERS[i]}<div class="gloss"></div></div><div class="inside" style="background:var(--marbleL),var(--marbleD),${b.col[2]};background-size:cover,cover,auto"></div></div>
+  </div>`;
+  stage.appendChild(el);
+  const p = {x:W/2,y:H*.47,z:0,rx:0,ry:0,rz:TILT0[i],s:.15,o:0,open:0};
+  const v = {}, t = {}; K.forEach(k=>{v[k]=0;t[k]=p[k];});
+  return {i, el, sh, p, v, t, tilt:TILT0[i], seed:Math.sin(i*91.7)*.5+.5, active:true, hover:false, fallX:0, flyA:0, openT:0, zi:-1, vis:true, k:1, kw:0};
+});
+
+/* ================= STATE ================= */
+let mode = 'orbit', focus = -1, phase = 0, phaseV = 0;
+let px = W/2, py = H/2, mx = .5, my = .5, pIn = false;
+let hoverB = null, drag = null, spin = null, query = '', cat = null;
+const shelf = new Set();
+let openTimer = 0, leafTimer = 0;
+let T0 = performance.now(); let last = T0;
+const tip = $('#tip'); let tipX = 0, tipY = 0;
+
+/* ================= TARGETS ================= */
+function targets(t){
+  const act = books.filter(b=>b.active), n = act.length;
+  const cols = mobile?3:6, rows = Math.max(1, Math.ceil(n/cols));
+  let gs = Math.min(.78, .24*H/BH);
+  gs = Math.min(gs, (.58*H)/(rows*BH*1.16), (.94*W)/(cols*BW*1.32));
+  const fs = focusS();
+  for(const b of books){
+    const T = b.t, i = b.i, depth = .6 + b.seed*.8;
+    if(!body.classList.contains('ready') || t < .25 + i*.07){ T.x=W/2; T.y=H*.47; T.z=0; T.s=.15; T.o=0; T.rx=0; T.ry=0; T.rz=b.tilt; T.open=0; continue; }
+    if(focus >= 0){
+      if(i === focus){
+        T.x = mobile ? W/2 + BW*fs*.42 : Math.max(BW*fs*1.5 + 30, .53*W - BW*fs/2 - 24);
+        T.y = mobile ? .34*H : .5*H;
+        T.z = 120; T.s = fs; T.o = 1; T.rz = 0;
+        T.ry = -12 + (mx-.5)*10; T.rx = (my-.5)*-8; T.open = b.openT;
+      } else {
+        T.x = W/2 + Math.cos(b.flyA)*(.62*W + BW); T.y = H/2 + Math.sin(b.flyA)*(.62*H + BH);
+        T.z = -60; T.s = .7; T.o = 0; T.rz = b.tilt*2; T.rx = 0; T.ry = 0; T.open = 0;
+      }
+      continue;
+    }
+    if(!b.active){ T.x = b.fallX; T.y = H + 1.2*BH; T.z = 0; T.s = .85; T.o = 0; T.rz = b.tilt + 150; T.rx = 20; T.ry = 0; T.open = 0; continue; }
+    const k = act.indexOf(b);
+    let x, y, s, rz, rx, ry, z = 0, open = 0;
+    if(mode === 'orbit'){
+      const q = pathAt(phase/(Math.PI*2) + k/n); x = q.x; y = q.y; s = 1;
+      const dxc = Math.abs(x - W/2);
+      if(dxc < .2*W && y < H*.53){ const f = 1 - dxc/(.2*W), e = f*f*(3-2*f); y -= e*(.17*H + .35*BH); s *= 1 - .25*e; }
+      x += (mx-.5)*-38*depth; y += (my-.5)*-26*depth;
+      y += Math.sin(t*.7 + i*1.7)*5;
+      rz = b.tilt + Math.sin(t*.45 + i*2.3)*2.4;
+      rx = (my-.5)*-16; ry = (mx-.5)*22;
+    } else {
+      const row = Math.floor(k/cols), cc = k%cols, inRow = Math.min(cols, n - row*cols);
+      x = W/2 + (cc - (inRow-1)/2)*BW*1.32*gs + (mx-.5)*-14*depth;
+      y = .66*H + (row - (rows-1)/2)*BH*1.16*gs + (my-.5)*-10*depth + Math.sin(t*.7 + i*1.7)*2;
+      s = gs; rz = b.tilt*.12; rx = (my-.5)*-10; ry = (mx-.5)*14;
+    }
+    if(pIn && !drag && !b.hover){
+      const dx = x - px, dy = y - py, d = Math.hypot(dx,dy), R = 1.25*BW*s;
+      if(d < R && d > .5){ const f = 1 - d/R, push = .35*BW*s*f*f*(3-2*f); x += dx/d*push; y += dy/d*push; }
+    }
+    if(b.hover){ z = 70; s *= 1.07; rz *= .45; open = .06; }
+    T.x=x; T.y=y; T.z=z; T.s=s; T.o=1; T.rz=rz; T.rx=rx; T.ry=ry; T.open=open;
+    if(drag && drag.b === b){
+      T.x = drag.x; T.y = drag.y; b.p.x = drag.x; b.p.y = drag.y; b.v.x = 0; b.v.y = 0;
+      T.z = 110; T.s = (mode==='grid'?gs:1)*1.1; T.rz = b.tilt + drag.vx*2.2; T.ry = drag.vx*3; T.rx = -drag.vy*3; T.open = 0;
+    }
+  }
+}
+
+/* ================= LOOP ================= */
+function frame(now){
+  const dt = Math.min(.033, (now-last)/1000); last = now;
+  const t = (now - T0)/1000;
+  mx += (px/W - mx)*.08; my += (py/H - my)*.08;
+  if(mode==='orbit' && focus<0 && !spin) phase += .035*dt;
+  phase += phaseV; phaseV *= Math.pow(.93, dt*60);
+  if(drag && now - drag.lt > 60){ drag.vx *= .8; drag.vy *= .8; }
+
+  // hover via hit-test
+  let hb = null;
+  if(pIn && !drag && !spin && focus<0){
+    const el = document.elementFromPoint(px, py);
+    const be = el && el.closest && el.closest('.book');
+    if(be) hb = books[+be.dataset.i];
+    if(hb && (!hb.active || hb.p.o < .5)) hb = null;
+  }
+  if(hb !== hoverB){
+    if(hoverB) hoverB.hover = false;
+    hoverB = hb;
+    if(hb){ hb.hover = true; tip.querySelector('b').textContent = BOOKS[hb.i].t; tip.querySelector('small').textContent = BOOKS[hb.i].a + ' · ' + BOOKS[hb.i].y; }
+    tip.classList.toggle('on', !!hb);
+  }
+  if(hb){ tipX += (px + 18 - tipX)*.25; tipY += (py + 20 - tipY)*.25; tip.style.transform = `translate(${Math.min(tipX, W-250)}px,${Math.min(tipY, H-70)}px)`; }
+  else { tipX = px+18; tipY = py+20; }
+
+  targets(t);
+  const h = dt/4;
+  for(const b of books){
+    const p=b.p, v=b.v, T=b.t;
+    for(let s=0;s<4;s++) for(const k of K){ const a = STIFF[k]*(T[k]-p[k]) - DAMP[k]*v[k]; v[k] += a*h; p[k] += v[k]*h; }
+    const o = clamp(p.o,0,1);
+    const vis = o > .01 && p.y < H + BH*2;
+    if(vis !== b.vis){ b.vis = vis; b.el.style.visibility = vis?'':'hidden'; b.sh.style.visibility = vis?'':'hidden'; }
+    if(!vis) continue;
+    // чёткость: открытая книга верстается в своём настоящем размере (k = масштаб фокуса),
+    // а не растягивается из маленькой картинки — SVG и текст растрируются в полном разрешении
+    const k = b.k, w = BW*k, hh = BH*k;
+    if(b.kw !== w){ b.kw = w; const st = b.el.style;
+      if(k === 1){ st.removeProperty('--bw'); st.removeProperty('--bh'); st.removeProperty('--d'); }
+      else { st.setProperty('--bw', w+'px'); st.setProperty('--bh', hh+'px'); st.setProperty('--d', D*k+'px'); } }
+    b.el.style.transform = `translate3d(${(p.x-w/2).toFixed(2)}px,${(p.y-hh/2).toFixed(2)}px,${p.z.toFixed(2)}px) rotateZ(${p.rz.toFixed(2)}deg) rotateX(${p.rx.toFixed(2)}deg) rotateY(${p.ry.toFixed(2)}deg) scale(${Math.max(.01,p.s/k).toFixed(4)})`;
+    b.el.style.opacity = o > .98 ? '' : o.toFixed(3);
+    b.el.style.setProperty('--open', clamp(p.open,0,1).toFixed(4));
+    b.el.style.setProperty('--gx', clamp(.5 + p.ry/50 + (p.x/W-.5)*.35, -.5, 1.5).toFixed(3));
+    const lift = Math.max(0, p.z), off = 12 + lift*.24;
+    b.sh.style.transform = `translate3d(${(p.x-BW/2+off*.45).toFixed(1)}px,${(p.y-BH/2+off).toFixed(1)}px,0) rotate(${p.rz.toFixed(1)}deg) scale(${(p.s*.92*(1+lift/700)).toFixed(3)},${(p.s*.9*(1+lift/700)).toFixed(3)})`;
+    b.sh.style.opacity = (o*o*Math.max(.12, 1 - lift/230)).toFixed(3);
+  }
+  const order = books.slice().sort((a,b)=>(a.p.z + a.p.y*.001) - (b.p.z + b.p.y*.001));
+  order.forEach((b,k)=>{ if(b.zi !== k){ b.zi = k; b.el.style.zIndex = 10 + k; } });
+  requestAnimationFrame(frame);
+}
+
+/* ================= TOAST ================= */
+const toastEl = $('#toast'); let toastT = 0;
+function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>toastEl.classList.remove('on'), 2400); }
+
+/* ================= POINTER ================= */
+addEventListener('pointermove', e=>{
+  px = e.clientX; py = e.clientY; pIn = true;
+  if(drag){
+    const dtms = Math.max(1, e.timeStamp - drag.lt);
+    const ivx = (e.clientX - drag.lx)/dtms*16.67, ivy = (e.clientY - drag.ly)/dtms*16.67;
+    drag.vx = drag.vx*.55 + ivx*.45; drag.vy = drag.vy*.55 + ivy*.45;
+    drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = e.timeStamp;
+    drag.x = e.clientX + drag.ox; drag.y = e.clientY + drag.oy;
+    drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy));
+  } else if(spin){
+    const dx = e.clientX - spin.lx; spin.lx = e.clientX;
+    spin.moved = Math.max(spin.moved, Math.abs(e.clientX - spin.sx) + Math.abs(e.clientY - spin.sy));
+    const dir = e.clientY > H*.53 ? -1 : 1;
+    phaseV = clamp(phaseV + dx*.00032*dir, -.09, .09);
+  }
+});
+document.addEventListener('pointerleave', ()=>{ pIn = false; });
+addEventListener('blur', ()=>{ pIn = false; });
+
+stage.addEventListener('pointerdown', e=>{
+  if(e.button !== 0) return;
+  closeMenus();
+  const be = e.target.closest('.book');
+  const b = be ? books[+be.dataset.i] : null;
+  if(focus >= 0){
+    spin = {sx:e.clientX, sy:e.clientY, lx:e.clientX, moved:0, focusClick:true, onBook: b && b.i===focus};
+    return;
+  }
+  if(b && b.active){
+    drag = {b, sx:e.clientX, sy:e.clientY, lx:e.clientX, ly:e.clientY, lt:e.timeStamp, ox:b.p.x - e.clientX, oy:b.p.y - e.clientY, x:b.p.x, y:b.p.y, vx:0, vy:0, moved:0};
+    body.classList.add('dragging');
+    try{ stage.setPointerCapture(e.pointerId); }catch(_){}
+  } else if(mode === 'orbit'){
+    spin = {sx:e.clientX, sy:e.clientY, lx:e.clientX, moved:0};
+  }
+});
+function endPointer(){
+  if(drag){
+    const b = drag.b;
+    body.classList.remove('dragging');
+    if(drag.moved < 6){ drag = null; openFocus(b.i); return; }
+    b.v.x = drag.vx*60; b.v.y = drag.vy*60; b.v.rz += drag.vx*14; b.v.z += 200;
+    if(Math.hypot(drag.vx, drag.vy)*60 > 700) { const m = tr('t.throw'); toast(m[Math.floor(Math.random()*m.length)]); }
+    drag = null;
+  } else if(spin){
+    if(spin.focusClick && spin.moved < 6){ if(spin.onBook) leaf(); else closeFocus(); }
+    spin = null;
+  }
+}
+addEventListener('pointerup', endPointer);
+// жест ушёл в прокрутку страницы: просто отпускаем книгу, ничего не открывая
+addEventListener('pointercancel', ()=>{ if(drag){ body.classList.remove('dragging'); drag = null; } spin = null; });
+
+addEventListener('wheel', e=>{
+  if(e.target.closest && e.target.closest('.dd, #panel')) return;
+  if(mode==='orbit' && focus<0) phaseV = clamp(phaseV + e.deltaY*.00009, -.09, .09);
+}, {passive:true});
+
+/* ================= FOCUS ================= */
+const panel = $('#panel'), addBtn = $('#addBtn');
+function fillPanel(i, quiet){
+  const b = BOOKS[i];
+  $('#pKick').textContent = `${b.c} · ${roman(b.y)} · ${b.y}`;
+  $('#pTitle').textContent = b.t;
+  $('#pAuthor').textContent = b.a;
+  $('#pPages').textContent = b.p;
+  $('#pEd').textContent = b.ed;
+  $('#pRate').textContent = b.r.toFixed(1).replace('.', ',') + ' ✦';
+  $('#pAnn').textContent = b.ann;
+  updateAddBtn();
+  if(quiet) return;
+  panel.classList.remove('show'); void panel.offsetWidth; panel.classList.add('show');
+}
+function openFocus(i){
+  closeMenus();
+  if(scrollY > 0) scrollTo(0, 0);
+  if(focus === i) return;
+  if(focus >= 0) books[focus].openT = 0;
+  focus = i;
+  const fb = books[i];
+  for(const b of books){ if(b !== fb){ b.flyA = Math.atan2(b.p.y - H/2, b.p.x - W/2) + (Math.random()-.5)*.3; b.v.rz += (Math.random()-.5)*200; } }
+  fb.openT = 0; fb.v.z += 250;
+  books.forEach(b=>{ b.k = 1; }); fb.k = focusS();
+  clearTimeout(openTimer); clearTimeout(leafTimer);
+  openTimer = setTimeout(()=>{ if(focus===i) fb.openT = .92; }, 650);
+  fillPanel(i);
+  body.classList.add('focus');
+}
+function closeFocus(){
+  if(focus < 0) return;
+  clearTimeout(openTimer); clearTimeout(leafTimer);
+  books.forEach(b=>{ b.openT = 0; b.k = 1; b.v.rz += (Math.random()-.5)*160; b.v.z += 150; });
+  focus = -1;
+  body.classList.remove('focus'); panel.classList.remove('show');
+}
+function navFocus(d){
+  if(focus < 0) return;
+  let list = books.filter(b=>b.active).map(b=>b.i);
+  if(!list.includes(focus)) list = books.map(b=>b.i);
+  const k = list.indexOf(focus);
+  openFocus(list[(k + d + list.length) % list.length]);
+}
+function leaf(){
+  if(focus < 0) return;
+  const b = books[focus], i = focus;
+  clearTimeout(openTimer); clearTimeout(leafTimer);
+  b.openT = .14; b.v.open -= 1.2;
+  leafTimer = setTimeout(()=>{ if(focus===i){ b.openT = .92; b.v.open += .6; } }, 780);
+}
+$('#closeF').addEventListener('click', closeFocus);
+$('#prevF').addEventListener('click', ()=>navFocus(-1));
+$('#nextF').addEventListener('click', ()=>navFocus(1));
+$('#leafBtn').addEventListener('click', leaf);
+
+/* ================= SHELF ================= */
+const shelfCnt = $('#shelfCnt'), shelfMenu = $('#shelfMenu');
+function updateAddBtn(){
+  const on = focus >= 0 && shelf.has(focus);
+  addBtn.classList.toggle('on', on);
+  addBtn.textContent = tr(on ? 'p.added' : 'p.add');
+}
+function flyToShelf(i){
+  const b = books[i], r = shelfCnt.getBoundingClientRect();
+  const sx = b.p.x, sy = b.p.y, tx = r.left + r.width/2, ty = r.top + r.height/2;
+  const mxp = (sx + tx)/2 + 40, myp = Math.min(sy, ty) - H*.12;
+  const fl = document.createElement('div'); fl.className = 'flyer'; fl.innerHTML = COVERS[i];
+  document.body.appendChild(fl);
+  const s0 = (BW*b.p.s)/60*.6;
+  const anim = fl.animate([
+    {transform:`translate(${sx-30}px,${sy-40}px) rotate(0deg) scale(${s0})`, opacity:1},
+    {transform:`translate(${mxp-30}px,${myp-40}px) rotate(200deg) scale(${(s0+.08)/2})`, opacity:1, offset:.55},
+    {transform:`translate(${tx-30}px,${ty-40}px) rotate(400deg) scale(.08)`, opacity:.85}
+  ], {duration:900, easing:'cubic-bezier(.45,0,.35,1)'});
+  anim.onfinish = ()=>{ fl.remove(); shelfCnt.textContent = shelf.size; shelfCnt.classList.remove('bump'); void shelfCnt.offsetWidth; shelfCnt.classList.add('bump'); };
+}
+addBtn.addEventListener('click', ()=>{
+  if(focus < 0) return;
+  const i = focus;
+  if(shelf.has(i)){ shelf.delete(i); shelfCnt.textContent = shelf.size; toast(tr('t.removed')); }
+  else { shelf.add(i); flyToShelf(i); toast(tr('t.added').replace('{t}', BOOKS[i].t)); }
+  updateAddBtn(); renderShelf();
+});
+function renderShelf(){
+  if(!shelf.size){ shelfMenu.innerHTML = `<div class="dd-head">${tr('shelf')}</div><div class="dd-empty">${tr('sh.empty')}</div>`; return; }
+  shelfMenu.innerHTML = `<div class="dd-head">${tr('shelf')} · ${shelf.size}</div>` + [...shelf].map(i=>{
+    const b = BOOKS[i];
+    return `<div class="res" data-i="${i}"><span class="th">${COVERS[i]}</span><span><b>${esc(b.t)}</b><small>${esc(b.a)} · ${b.y}</small></span></div>`;
+  }).join('');
+}
+$('#shelfBtn').addEventListener('click', e=>{
+  e.stopPropagation(); renderShelf();
+  const o = !shelfMenu.classList.contains('open');
+  closeMenus(); shelfMenu.classList.toggle('open', o);
+});
+shelfMenu.addEventListener('click', e=>{
+  const r = e.target.closest('.res'); if(!r) return;
+  closeMenus(); openFocus(+r.dataset.i);
+});
+
+/* ================= SEARCH & FILTER ================= */
+const qIn = $('#q'), resEl = $('#results');
+let sel = 0, matches = [];
+function matchQ(b, q){ return !q || norm(`${b.t} ${b.a} ${b.c}`).includes(norm(q)); }
+function hl(str, q){
+  if(!q) return esc(str);
+  const ns = norm(str), nq = norm(q); let out = '', i = 0, j;
+  while(nq && (j = ns.indexOf(nq, i)) >= 0){ out += esc(str.slice(i,j)) + '<mark>' + esc(str.slice(j, j+nq.length)) + '</mark>'; i = j + nq.length; }
+  return out + esc(str.slice(i));
+}
+function applyFilter(){
+  const q = query.trim();
+  books.forEach(b=>{
+    const on = matchQ(BOOKS[b.i], q) && (cat === null || BOOK_RU[b.i].ci === cat);
+    if(on !== b.active){
+      b.active = on;
+      if(!on){ b.fallX = b.p.x; b.v.rz += (Math.random()-.5)*200; b.v.y -= 200; }
+      else { b.p.y = H + BH; b.p.x = clamp(b.p.x, 0, W); b.v.y = -300; }
+    }
+  });
+}
+function renderResults(){
+  const q = query.trim();
+  if(!q){ resEl.classList.remove('open'); return; }
+  matches = BOOKS.map((b,i)=>i).filter(i=>matchQ(BOOKS[i], q));
+  sel = clamp(sel, 0, Math.max(0, matches.length-1));
+  resEl.innerHTML = matches.length
+    ? `<div class="dd-head">${tr('res.head')} · ${matches.length}</div>` + matches.map((i,k)=>{const b=BOOKS[i];return `<div class="res${k===sel?' sel':''}" data-i="${i}"><span class="th">${COVERS[i]}</span><span><b>${hl(b.t,q)}</b><small>${hl(b.a,q)} · ${hl(b.c,q)} · ${b.y}</small></span></div>`;}).join('')
+    : `<div class="dd-empty">${tr('res.empty')}</div>`;
+  resEl.classList.add('open');
+}
+qIn.addEventListener('input', ()=>{ query = qIn.value; sel = 0; applyFilter(); renderResults(); });
+qIn.addEventListener('focus', ()=>{ if(query.trim()) renderResults(); shelfMenu.classList.remove('open'); });
+qIn.addEventListener('keydown', e=>{
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    e.preventDefault(); if(!matches.length) return;
+    sel = (sel + (e.key==='ArrowDown'?1:-1) + matches.length) % matches.length; renderResults();
+    const s = resEl.querySelector('.res.sel'); s && s.scrollIntoView({block:'nearest'});
+  } else if(e.key === 'Enter'){
+    if(query.trim() && matches.length){ const i = matches[sel]; resEl.classList.remove('open'); qIn.blur(); openFocus(i); }
+  } else if(e.key === 'Escape'){
+    qIn.value = ''; query = ''; applyFilter(); renderResults(); qIn.blur();
+  }
+});
+resEl.addEventListener('pointerdown', e=>e.preventDefault());
+resEl.addEventListener('click', e=>{
+  const r = e.target.closest('.res'); if(!r) return;
+  resEl.classList.remove('open'); qIn.blur(); openFocus(+r.dataset.i);
+});
+function closeMenus(){ resEl.classList.remove('open'); shelfMenu.classList.remove('open'); }
+document.addEventListener('pointerdown', e=>{ if(!e.target.closest('.search-wrap, .shelf-wrap')) closeMenus(); });
+
+// элементы баннера (фильтры, кнопка, мини-книга) убраны из разметки — код ниже срабатывает, только если они есть
+const chipsEl = $('#chips');
+// data-c — номер рубрики, чтобы фильтр не зависел от языка
+function renderChips(){
+  if(chipsEl) chipsEl.innerHTML = CATS.map((c,k)=>`<button class="chip${cat===k?' on':''}" data-c="${k}">${esc(c)}<sup>${BOOK_RU.filter(b=>b.ci===k).length}</sup></button>`).join('');
+}
+renderChips();
+if(chipsEl){
+chipsEl.addEventListener('click', e=>{
+  const ch = e.target.closest('.chip'); if(!ch) return;
+  const k = +ch.dataset.c; cat = cat === k ? null : k;
+  chipsEl.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', +x.dataset.c === cat));
+  applyFilter();
+  books.forEach(b=>{ if(b.active) b.v.rz += (Math.random()-.5)*120; });
+});
+}
+
+/* ================= MODE ================= */
+const seg = $('#seg'), segThumb = $('#segThumb');
+function placeThumb(){
+  const btn = seg.querySelector(`button[data-m="${mode}"]`);
+  segThumb.style.width = btn.offsetWidth + 'px';
+  segThumb.style.transform = `translateX(${btn.offsetLeft - 4}px)`;
+}
+function setMode(m){
+  if(focus >= 0) closeFocus();
+  if(mode === m) return;
+  mode = m;
+  body.classList.toggle('grid', m === 'grid');
+  const ctaTxt = $('#ctaTxt'); if(ctaTxt) ctaTxt.textContent = tr(m === 'grid' ? 'cta.back' : 'cta');
+  seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.m === m));
+  placeThumb();
+  books.forEach(b=>{ b.v.rz += (Math.random()-.5)*280; b.v.z += 260 + Math.random()*220; });
+}
+seg.addEventListener('click', e=>{ const b = e.target.closest('button'); if(b) setMode(b.dataset.m); });
+const ctaBtn = $('#cta'); if(ctaBtn) ctaBtn.addEventListener('click', ()=>setMode(mode === 'orbit' ? 'grid' : 'orbit'));
+
+/* ================= MINI BOOK ================= */
+const miniIn = $('#miniIn'), mfA = $('#mfA'), mfB = $('#mfB'), mSpine = $('#mSpine');
+let miniIdx = 0, miniDeg = 0;
+if(miniIn){
+mfA.innerHTML = COVERS[0]; mSpine.style.background = BOOKS[0].col[1];
+setInterval(()=>{
+  miniIdx = (miniIdx + 1) % BOOKS.length; miniDeg += 180;
+  const showB = (miniDeg/180) % 2 === 1;
+  (showB ? mfB : mfA).innerHTML = COVERS[miniIdx];
+  mSpine.style.background = BOOKS[miniIdx].col[1];
+  miniIn.style.transform = `rotateY(${miniDeg}deg)`;
+}, 2600);
+$('#mini').addEventListener('click', ()=>{
+  books.forEach(b=>{ b.tilt = Math.round((Math.random()*2-1)*18); b.v.rz += (Math.random()-.5)*420; b.v.z += 200 + Math.random()*300; b.v.x += (Math.random()-.5)*600; b.v.y += (Math.random()-.5)*600; });
+  phaseV += .04;
+  toast('Фолианты перемешаны');
+});
+}
+
+/* ================= KEYS ================= */
+addEventListener('keydown', e=>{
+  const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName);
+  if(e.key === '/' && !typing){ e.preventDefault(); qIn.focus(); qIn.select(); return; }
+  if(typing) return;
+  if(e.key === 'Escape'){ if(focus>=0) closeFocus(); closeMenus(); }
+  else if(focus >= 0 && e.key === 'ArrowRight') navFocus(1);
+  else if(focus >= 0 && e.key === 'ArrowLeft') navFocus(-1);
+});
+
+/* ================= LANGUAGE (HY / EN / RU): всё перерисовывается на месте, без перезагрузки ================= */
+const langEl = $('#lang');
+function refreshCovers(){
+  COVERS = BOOKS.map((_,i)=>coverSVG(i));
+  books.forEach(o=>{ o.el.querySelector('.cv').innerHTML = COVERS[o.i] + '<div class="gloss"></div>'; });
+}
+function setLang(l, first){
+  if(!LANGS.includes(l)) l = 'ru';
+  LANG = l; applyBookLang();
+  root.lang = l; document.title = tr('doc.title');
+  document.querySelectorAll('[data-i18n]').forEach(n=>{ n.textContent = tr(n.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(n=>{ n.placeholder = tr(n.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(n=>{ n.setAttribute('aria-label', tr(n.dataset.i18nAria)); });
+  langEl.querySelectorAll('button').forEach(b=>{ const on = b.dataset.l === l; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const ct = $('#ctaTxt'); if(ct) ct.textContent = tr(mode === 'grid' ? 'cta.back' : 'cta');
+  updateAddBtn();
+  if(first) return; // при загрузке обложки и страницы уже собраны на нужном языке
+  refreshCovers();
+  books.forEach(o=>{ o.el.querySelector('.page1').innerHTML = page1HTML(BOOKS[o.i]); });
+  renderChips(); renderShelf();
+  if(query.trim()){ applyFilter(); renderResults(); }
+  if(focus >= 0) fillPanel(focus, true);
+  placeThumb();
+  try{ localStorage.setItem('chaptera:lang', l); }catch(_){}
+}
+langEl.addEventListener('click', e=>{ const b = e.target.closest('button'); if(b && b.dataset.l !== LANG) setLang(b.dataset.l); });
+setLang(LANG, true);
+// когда догружается шрифт (например, армянский), обложки перемеряются, чтобы надписи сидели точно
+let fontT = 0;
+if(document.fonts) document.fonts.addEventListener('loadingdone', ()=>{ clearTimeout(fontT); fontT = setTimeout(()=>{ refreshCovers(); placeThumb(); }, 150); });
+
+/* ================= ВЕРСИИ: прокрутка вниз и карточки ================= */
+const boxesEl = $('#boxes');
+addEventListener('scroll', ()=>{
+  const s = scrollY > H*.22;
+  if(s === body.classList.contains('scrolled')) return;
+  body.classList.toggle('scrolled', s);
+  if(s){ closeMenus(); closeFocus(); }
+}, {passive:true});
+if('IntersectionObserver' in window) new IntersectionObserver((es, ob)=>{ if(es.some(e=>e.isIntersecting)){ boxesEl.classList.add('in'); ob.disconnect(); } }, {threshold:.12}).observe(boxesEl);
+else boxesEl.classList.add('in');
+const addon = $('#addon');
+addon.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  addon.querySelectorAll('button').forEach(x=>{ const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+});
+boxesEl.addEventListener('click', e=>{ if(e.target.closest('.bx-go')) toast(tr('t.quiz')); });
+
+/* ================= INIT ================= */
+addEventListener('resize', ()=>{ measure(); placeThumb(); });
+// сайт «выплывает» после интро: книги вылетают, баннер и шапка проявляются
+function startUI(){ T0 = performance.now(); body.classList.add('ready'); placeThumb(); }
+if(window.__chapteraIntroDone || !document.getElementById('intro-stage')) requestAnimationFrame(startUI);
+else addEventListener('chaptera:intro-done', ()=>requestAnimationFrame(startUI), {once:true});
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(placeThumb);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
