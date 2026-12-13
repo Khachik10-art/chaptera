@@ -102,6 +102,65 @@ function answerFor(ans, k, l){
   return [...a.sel].sort((x,y)=>x-y).map(i => m.other && i === o.length-1 && a.other.trim() ? `${o[i]}: ${a.other.trim()}` : o[i]).join(', ');
 }
 
+/* ================= ОТВЕТЫ ЗАЯВКИ ДЛЯ ПОКАЗА (с восстановлением старых записей) =================
+   Новые заявки хранят готовый текст (answers) и номера вариантов (raw). Старые или тестовые записи могли сохранить
+   вместо текста «вариант 1», «option 2», «2», «q3_o1» и т. п. — такие значения переводятся обратно в полный текст по словарю QZ. */
+const LANGS = Object.keys(QZ);
+const PLACEHOLDER = /^(?:(?:вариант|варианта|option|opt|choice|տարբերակ)\s*[#№_-]?\s*|(?:q\s*\d+\s*[_.:-]\s*)?(?:o|opt|option)?\s*[_-]?)(\d{1,2})$/i;
+// номер варианта (с нуля) по значению: число — уже индекс; строка — полный текст варианта на любом языке либо подпись «вариант N» (с единицы)
+function optIndex(v, k){
+  if(typeof v === 'number') return Number.isInteger(v) && v >= 0 ? v : -1;
+  const s = String(v ?? '').trim(); if(!s) return -1;
+  const low = s.toLowerCase();
+  for(const l of LANGS){ const i = (QZ[l].q[k].o || []).findIndex(x=>x.toLowerCase() === low); if(i >= 0) return i; }
+  const m = s.match(PLACEHOLDER);
+  return m ? +m[1] - 1 : -1;
+}
+const optCount = k => (QZ.ru.q[k].o || []).length;
+// разбирает «сырой» ответ на вопрос k любого старого формата в {sel, text, other}
+function rawAnswer(r, k){
+  if(r == null) return null;
+  if(typeof r !== 'object' || Array.isArray(r)) r = Array.isArray(r) ? {sel:r} : (QM[k].t === 'text' ? {text:r} : {sel:[r]});
+  const list = Array.isArray(r.sel) ? r.sel : r.sel != null ? [r.sel] : Array.isArray(r.selected) ? r.selected : r.value != null ? [r.value] : [];
+  const sel = [...new Set(list.map(v=>optIndex(v, k)).filter(i=>i >= 0 && i < optCount(k)))];
+  const text = r.text ?? (QM[k].t === 'text' ? r.value : '') ?? '';
+  return {sel, text:String(text), other:String(r.other ?? r.otherText ?? '')};
+}
+// ответ k → список строк полного текста на языке l (для «одного варианта» — одна строка)
+function answerItems(a, k, l){
+  const m = QM[k], o = QZ[l].q[k].o;
+  if(m.t === 'text') return a.text.trim() ? [a.text.trim()] : [];
+  return [...a.sel].sort((x,y)=>x-y).map(i => m.other && i === o.length-1 && a.other.trim() ? `${o[i]}: ${a.other.trim()}` : o[i]);
+}
+// сохранённый текст → список строк; подписи-заглушки заменяются полным текстом варианта
+function fixSavedText(s, k, l){
+  const t = String(s ?? '').trim(), o = QZ[l].q[k].o;
+  if(!t || t === '—') return [];
+  const parts = o ? t.split(/\s*[,;]\s*/) : [];
+  if(!parts.some(p=>PLACEHOLDER.test(p))) return [t];
+  return parts.map(p=>{ const i = PLACEHOLDER.test(p) ? optIndex(p, k) : -1; return i >= 0 && i < o.length ? o[i] : p; });
+}
+// 14 ответов заявки на языке l: [{n, q, a, items}] — q всегда полный текст вопроса из словаря
+function orderAnswers(order, l){
+  l = QZ[l] ? l : 'ru';
+  const saved = order.answers && !Array.isArray(order.answers) ? Object.values(order.answers) : order.answers || [];
+  const savedRu = order.answersRu || [];
+  const raws = Array.isArray(order.raw) ? order.raw : order.raw && typeof order.raw === 'object' ? QM.map((_,k)=>order.raw[k+1] ?? order.raw['q'+(k+1)]) : [];
+  return QM.map((_,k)=>{
+    const n = k + 1, q = QZ[l].q[k].q;
+    const a = rawAnswer(raws[k], k);
+    if(a && (a.sel.length || a.text.trim() || !saved.length)) { const items = answerItems(a, k, l); return {n, q, a: items.join(', ') || '—', items}; }
+    // нет номеров вариантов — берём сохранённый текст на нужном языке и чиним подписи-заглушки
+    const src = (l === 'ru' && order.lang !== 'ru' ? savedRu : l === order.lang ? saved : []).find(x=>x && +x.n === n)
+             || (saved.find(x=>x && +x.n === n) || saved[k]);
+    const raw = src && typeof src === 'object' ? src.a ?? src.answer ?? src.value : src;
+    const items = fixSavedText(Array.isArray(raw) ? raw.join(', ') : raw, k, l);
+    return {n, q, a: items.join(', ') || '—', items};
+  });
+}
+// показывать ли переключатель «Как ответил / Перевод · RU»
+const canTranslate = order => order.lang !== 'ru' && !!(order.answersRu || order.raw);
+
 /* ================= ЗАЯВКИ ================= */
 // Заявка — обычный JSON-объект. Все 14 ответов сохраняются готовым текстом на языке клиента (answers)
 // и в переводе на русский (answersRu), плюс «сырые» номера вариантов (raw) — на случай пересчёта.
@@ -162,5 +221,5 @@ function addOrder(order){
 }
 
 window.Chaptera = Object.freeze({ORDERS_KEY, hasBackend: !!ORDER_ENDPOINT, QM, QZ, PRICE, STATUSES, TIER_RU, ADDON_RU,
-  answerFor, loadOrders, storeOrders, updateOrder, buildOrder, addOrder, saveOrderToBackend, serverCall});
+  answerFor, orderAnswers, canTranslate, loadOrders, storeOrders, updateOrder, buildOrder, addOrder, saveOrderToBackend, serverCall});
 })();

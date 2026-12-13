@@ -102,10 +102,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .adm-kv a{color:var(--gold-b);text-decoration:none;border-bottom:1px solid var(--gold-line)}
 .adm-card{margin:0;padding:14px 16px;border-radius:10px;background:rgba(243,234,214,.06);border:1px dashed var(--gold-line);font:italic 17px/1.5 var(--serif);white-space:pre-wrap;word-break:break-word}
 .adm-ans{margin:0;padding:0;list-style:none;display:grid;gap:10px}
-.adm-ans li{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;padding:10px 12px;border-radius:10px;background:rgba(6,11,8,.32);border:1px solid rgba(201,162,75,.1)}
+.adm-ans > li{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;padding:10px 12px;border-radius:10px;background:rgba(6,11,8,.32);border:1px solid rgba(201,162,75,.1)}
 .adm-ans .n{grid-row:span 2;font:600 20px/1.1 var(--serif);color:var(--gold)}
 .adm-ans .q{font-size:14px;color:var(--mute)}
 .adm-ans .a{font-size:16px;white-space:pre-wrap;word-break:break-word}
+.adm-ans ul.a{margin:2px 0 0;padding:0 0 0 18px;display:grid;gap:3px;list-style:disc}
+.adm-ans ul.a li{padding:0}
+.adm-ans ul.a li::marker{color:var(--gold)}
 .adm-ans .a.none{color:rgba(165,150,127,.6);font-style:italic}
 .adm-note{margin:0 0 10px;padding:9px 14px;border-radius:10px;font-size:13.5px;line-height:1.45;color:var(--mute);background:rgba(6,11,8,.35);border:1px solid var(--gold-faint)}
 .adm-note b{color:var(--gold-b);font-weight:500}
@@ -176,7 +179,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
    и вставьте полученную строку вместо значения ниже. */
 const ADMIN_PASSWORD_SHA256 = '744a2d34dc333ad27d50ea5f7aabb4b31d9d842952597797a880791ae239687d';
 
-const {ORDERS_KEY, QM, QZ, STATUSES, TIER_RU, loadOrders, storeOrders, updateOrder, buildOrder, addOrder, serverCall, hasBackend} = window.Chaptera;
+const {ORDERS_KEY, QM, QZ, STATUSES, TIER_RU, orderAnswers, canTranslate, loadOrders, storeOrders, updateOrder, buildOrder, addOrder, serverCall, hasBackend} = window.Chaptera;
 // remote: заявки читаются из Google Таблицы (ORDER_ENDPOINT в chaptera-core.js); иначе — из localStorage этого браузера
 const remote = hasBackend;
 let orders = [], admKey = '', loading = false, loadErr = '';
@@ -199,6 +202,8 @@ $('#admSt').innerHTML = '<option value="all">Любой статус</option>' +
 const fmtDate = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('ru-RU', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}); };
 const fullName = o => `${o.contact.first} ${o.contact.last}`.trim() || 'Без имени';
 const tierLabel = o => `${TIER_RU[o.tier] || o.tier} — ${o.price}`;
+// ответы всегда полным текстом: на языке клиента или в переводе на русский (см. orderAnswers в chaptera-core.js)
+const answersOf = o => orderAnswers(o, adm.ru && canTranslate(o) ? 'ru' : o.lang);
 const plural = n => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'заявка' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'заявки' : 'заявок'; };
 
 /* ================= ВХОД ================= */
@@ -287,7 +292,9 @@ function admRender(){
 function admRenderDetail(o){
   admEl.classList.toggle('detail', !!o && adm.mob);
   if(!o){ admDetail.innerHTML = '<div class="adm-empty">Выберите заявку в списке</div>'; return; }
-  const c = o.contact, ru = adm.ru && !!o.answersRu, ans = ru ? o.answersRu : o.answers, sure = adm.sure === o.id;
+  const c = o.contact, tr = canTranslate(o), ru = adm.ru && tr, ans = answersOf(o), sure = adm.sure === o.id;
+  const ansHtml = x => !x.items.length ? '<span class="a none">нет ответа</span>'
+    : x.items.length > 1 ? `<ul class="a">${x.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>` : `<span class="a">${esc(x.items[0])}</span>`;
   const kv = rows => `<dl class="adm-kv">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
   const or = v => v ? esc(v) : '<span style="color:var(--mute)">—</span>';
   const sync = o.sync === 'sent' ? ' · отправлена на сервер' : o.sync === 'error' ? ' · ошибка отправки на сервер' : '';
@@ -311,18 +318,18 @@ function admRenderDetail(o){
       ['Email', c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : or('')],
       ['Телефон', c.phone ? `<a href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">${esc(c.phone)}</a>` : or('')],
       ['Почтовый индекс', or(c.zip)], ['О себе', or(c.about)]])}</section>
-    <section class="adm-sec"><h3>Ответы на опрос · ${ans.length}${o.answersRu ? `<span class="adm-seg"><button type="button" data-act="ans-orig" class="${ru ? '' : 'on'}">Как ответил · ${esc(String(o.lang).toUpperCase())}</button><button type="button" data-act="ans-ru" class="${ru ? 'on' : ''}">Перевод · RU</button></span>` : ''}</h3>
-      <ol class="adm-ans">${ans.map(x=>`<li><span class="n">${x.n}</span><span class="q">${esc(x.q)}</span><span class="a${x.a === '—' ? ' none' : ''}">${x.a === '—' ? 'нет ответа' : esc(x.a)}</span></li>`).join('')}</ol>
+    <section class="adm-sec"><h3>Ответы на опрос · ${ans.length}${tr ? `<span class="adm-seg"><button type="button" data-act="ans-orig" class="${ru ? '' : 'on'}">Как ответил · ${esc(String(o.lang).toUpperCase())}</button><button type="button" data-act="ans-ru" class="${ru ? 'on' : ''}">Перевод · RU</button></span>` : ''}</h3>
+      <ol class="adm-ans">${ans.map(x=>`<li><span class="n">${x.n}</span><span class="q">${esc(x.q)}</span>${ansHtml(x)}</li>`).join('')}</ol>
     </section>`;
 }
 
 /* ================= ИНСТРУМЕНТЫ ================= */
 function orderText(o){
-  const c = o.contact, ans = (adm.ru && o.answersRu) || o.answers;
+  const c = o.contact, ans = answersOf(o);
   const L = [`Chaptera — заявка ${o.id}`, `Дата: ${fmtDate(o.createdAt)}`, `Язык опроса: ${LANG_NAME[o.lang] || o.lang} (${String(o.lang).toUpperCase()})`, `Статус: ${ST[o.status] || o.status}`, '', `Тариф: ${tierLabel(o)}`];
   if(o.premium) L.push(`Дополнение: ${o.premium.addonName}`, `Текст открытки: ${o.premium.card || '—'}`);
   L.push('', 'Контакты:', `Имя: ${c.first}`, `Фамилия: ${c.last}`, `Email: ${c.email}`, `Телефон: ${c.phone}`, `Почтовый индекс: ${c.zip || '—'}`, `О себе: ${c.about || '—'}`, '', 'Ответы на опрос:');
-  ans.forEach(x=>L.push(`${x.n}. ${x.q}`, `— ${x.a}`));
+  ans.forEach(x=>L.push(`${x.n}. ${x.q}`, ...(x.items.length > 1 ? x.items.map(i=>`  • ${i}`) : [`— ${x.items[0] || 'нет ответа'}`])));
   return L.join('\n');
 }
 function copyText(t){
