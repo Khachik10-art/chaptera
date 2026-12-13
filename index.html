@@ -337,6 +337,66 @@ body.scrolled .topbar{background:linear-gradient(180deg,rgba(6,11,8,.92) 55%,rgb
   .boxes{padding-top:110px}
 }
 @media (prefers-reduced-motion:reduce){.bx-card{opacity:1;transform:none;transition:none}}
+/* ---------- опрос и оформление заказа ---------- */
+html.qz-open{overflow:hidden}
+.bx-price b{font:600 clamp(24px,2.2vw,30px)/1 var(--serif);letter-spacing:.02em;text-transform:none;color:var(--gold-b);text-shadow:0 0 16px rgba(236,208,138,.25)}
+.bx-note{margin:-4px 0 0;font-size:14px;font-style:italic;line-height:1.45;color:var(--mute)}
+#toast{z-index:120}
+.qz{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:clamp(10px,3vw,32px);
+  background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(31,74,58,.35),rgba(4,8,6,.86));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  opacity:0;visibility:hidden;transition:opacity .45s var(--out),visibility 0s .45s}
+.qz.open{opacity:1;visibility:visible;transition:opacity .45s var(--out)}
+.qz-card{position:relative;width:min(680px,100%);max-height:min(860px,calc(100svh - 20px));display:flex;flex-direction:column;border-radius:16px;padding:24px clamp(18px,3.4vw,36px) 20px;
+  background:linear-gradient(180deg,rgba(24,44,34,.78),rgba(10,20,15,.86));backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  border:1px solid rgba(236,208,138,.45);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 50px rgba(201,162,75,.12),inset 0 1px 0 rgba(255,236,180,.18);
+  transform:translateY(18px) scale(.98);transition:transform .6s var(--out)}
+.qz.open .qz-card{transform:none}
+.qz-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;color:var(--gold-b);font-size:17px;transition:background .25s}
+.qz-x:hover{background:rgba(236,208,138,.12)}
+.qz-top{display:flex;justify-content:space-between;gap:12px;padding-right:44px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+#qzTier{color:var(--gold)}
+.qz-bar{height:3px;margin:12px 0 18px;border-radius:3px;background:rgba(236,208,138,.14);overflow:hidden}
+.qz-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#B48A35,#F0D891);box-shadow:0 0 12px rgba(236,208,138,.5);transition:width .6s var(--out)}
+.qz-body{overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:2px 6px 4px;user-select:text;-webkit-user-select:text}
+.qz-body.in{animation:qzIn .55s var(--out)}
+@keyframes qzIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.qz-q{margin:0 0 6px;font:600 clamp(21px,2.3vw,27px)/1.25 var(--serif);color:var(--parch)}
+.qz-q sup,.qz-l sup,.qz-f sup{color:var(--gold);margin-left:3px}
+.qz-hint{margin:0 0 16px;font-size:14.5px;font-style:italic;color:var(--mute)}
+.qz-opts{display:grid;gap:8px}
+.qz-opts.two{grid-template-columns:1fr 1fr;margin-bottom:18px}
+.qz-sub{margin:10px 0 2px;font:400 22px/1 var(--frak);color:var(--gold)}
+.qz-opt{min-height:46px;padding:10px 16px;border-radius:11px;text-align:left;font-size:16px;line-height:1.3;color:var(--parch);
+  background:rgba(6,11,8,.4);border:1px solid var(--gold-line);transition:background .25s,border-color .25s,color .25s,box-shadow .25s,transform .3s var(--spring)}
+.qz-opt:hover{border-color:rgba(236,208,138,.75);transform:translateX(3px)}
+.qz-opt.on{color:var(--ink);background:linear-gradient(180deg,#EBD08A,#B88E3A);border-color:var(--gold-b);box-shadow:0 0 16px rgba(236,208,138,.28)}
+.qz-opts.two .qz-opt{text-align:center}
+.qz-in{width:100%;padding:12px 14px;border-radius:11px;background:rgba(6,11,8,.5);border:1px solid var(--gold-line);color:var(--parch);font:16px/1.45 var(--text);outline:none;resize:vertical;transition:border-color .25s,box-shadow .25s}
+.qz-in::placeholder{color:var(--mute);font-style:italic}
+.qz-in:focus{border-color:rgba(236,208,138,.8);box-shadow:0 0 0 3px rgba(201,162,75,.15)}
+.qz-in.bad{border-color:#D46A4E;box-shadow:0 0 0 3px rgba(212,106,78,.18)}
+.qz-other{margin-top:10px}.qz-other.hide{display:none}
+.qz-l{display:block;margin:0 0 6px;font-size:14px;color:var(--gold-b)}
+.qz-form{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.qz-f{display:grid;gap:5px}.qz-f.wide{grid-column:1/-1}
+.qz-f span{font-size:13.5px;color:var(--gold-b)}
+.qz-sum{margin:12px 0 0;display:grid;gap:4px}
+.qz-sum dt{margin-top:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.qz-sum dd{margin:0;white-space:pre-line;font-size:16px;color:var(--parch)}
+.qz-ans{margin:4px 0 0;padding-left:20px;display:grid;gap:8px}
+.qz-ans b{display:block;font-weight:500;font-size:14px;color:var(--mute)}
+.qz-ans span{font-size:15.5px}
+.qz-note{margin:18px 0 12px;font-size:14px;font-style:italic;color:var(--mute)}
+.qz-err{min-height:22px;margin-top:8px;font-size:14px;color:#E59A7F}
+.qz-nav{display:flex;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--gold-faint)}
+.qz-nav .btn{height:44px;padding:0 22px}
+#qzNext{margin-left:auto}
+.qz-nav [hidden]{display:none}
+@media (max-width:600px){
+  .qz-form{grid-template-columns:1fr}
+  .qz-card{padding-top:20px}
+}
+@media (prefers-reduced-motion:reduce){.qz-body.in{animation:none}.qz-card{transition:none}}
 </style>
 </head>
 <body>
@@ -652,7 +712,7 @@ body:not(.ready) .hero-in{opacity:0;transform:translateY(18px) scale(.94)}
 <div class="hero-space" aria-hidden="true"></div>
 <section class="boxes" id="boxes">
   <header class="bx-head">
-    <h2 class="bx-title" data-i18n="bx.title">Книга, выбранная втайне</h2>
+    <h2 class="bx-title" data-i18n="bx.title">Книга, подобранная втайне</h2>
     <p class="bx-lead" data-i18n="bx.lead">Вы проходите короткий опрос — мы тайно подбираем для вас идеальную книгу.</p>
   </header>
   <div class="bx-grid">
@@ -662,8 +722,8 @@ body:not(.ready) .hero-in{opacity:0;transform:translateY(18px) scale(.94)}
         <li data-i18n="std.i1"></li><li data-i18n="std.i2"></li><li data-i18n="std.i3"></li><li data-i18n="std.i4"></li><li data-i18n="std.i5"></li>
       </ul>
       <div class="bx-foot">
-        <span class="bx-price" data-i18n="price">Цена уточняется</span>
-        <button class="btn dark bx-go" type="button" data-i18n="choose">Выбрать</button>
+        <span class="bx-price"><b>18 500 ֏</b></span>
+        <button class="btn dark bx-go" type="button" data-tier="std" data-i18n="choose">Выбрать</button>
       </div>
     </article>
     <article class="bx-card premium" data-box="premium">
@@ -671,18 +731,24 @@ body:not(.ready) .hero-in{opacity:0;transform:translateY(18px) scale(.94)}
       <ul class="bx-list">
         <li data-i18n="prem.i1"></li><li data-i18n="prem.i2"></li><li data-i18n="prem.i3"></li>
       </ul>
-      <div class="bx-toggle" id="addon" role="radiogroup" data-i18n-aria="addon.label">
-        <button type="button" role="radio" aria-checked="true" class="on" data-v="glass" data-i18n="addon.glass">Стакан</button>
-        <button type="button" role="radio" aria-checked="false" data-v="candle" data-i18n="addon.candle">Свеча</button>
-      </div>
-      <textarea id="cardText" maxlength="160" rows="2" data-i18n-ph="card.ph" data-i18n-aria="card.label"></textarea>
+      <p class="bx-note" data-i18n="prem.note"></p>
       <div class="bx-foot">
-        <span class="bx-price" data-i18n="price">Цена уточняется</span>
-        <button class="btn dark bx-go" type="button" data-i18n="choose">Выбрать</button>
+        <span class="bx-price"><b>35 000 ֏</b></span>
+        <button class="btn dark bx-go" type="button" data-tier="prem" data-i18n="choose">Выбрать</button>
       </div>
     </article>
   </div>
 </section>
+<div class="qz" id="qz" aria-hidden="true">
+  <div class="qz-card" role="dialog" aria-modal="true" aria-labelledby="qzQ">
+    <button class="qz-x" id="qzX" type="button" aria-label="Закрыть" data-i18n-aria="a.close">✕</button>
+    <div class="qz-top"><span id="qzTier"></span><span id="qzCount"></span></div>
+    <div class="qz-bar"><i id="qzBar"></i></div>
+    <div class="qz-body" id="qzBody"></div>
+    <div class="qz-err" id="qzErr" role="alert"></div>
+    <div class="qz-nav"><button class="btn line" id="qzBack" type="button"></button><button class="btn dark" id="qzNext" type="button"></button></div>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -735,7 +801,7 @@ const I18N = {
     't.throw':['Бросок, достойный Ньютона.','Фолиант всегда возвращается на полку.','Гравитация — лишь гипотеза.'],
     't.removed':'Фолиант снят с полки','t.added':'«{t}» — на вашей полке',
     't.quiz':'Опрос скоро появится — следите за Chaptera',
-    'bx.title':'Книга, выбранная втайне',
+    'bx.title':'Книга, подобранная втайне',
     'bx.lead':'Вы проходите короткий опрос — мы тайно подбираем для вас идеальную книгу.',
     'std.name':'Стандарт-версия',
     'std.i1':'Опрос о ваших вкусах и настроении',
@@ -745,7 +811,7 @@ const I18N = {
     'std.i5':'Закрытое письмо «после прочтения»: скрытые смыслы и 3 следующие книги',
     'prem.name':'Премиум-версия',
     'prem.i1':'Всё из Стандарт-версии',
-    'prem.i2':'На выбор: фирменный стакан или ароматическая свеча',
+    'prem.i2':'Дополнение на выбор: фирменный стакан или ароматическая свеча','prem.note':'Дополнение и текст открытки вы выберете при оформлении заказа.',
     'prem.i3':'Персональная открытка с вашим текстом',
     'addon.label':'Дополнение на выбор','addon.glass':'Стакан','addon.candle':'Свеча',
     'card.label':'Текст открытки','card.ph':'Текст вашей открытки…',
@@ -765,17 +831,17 @@ const I18N = {
     't.throw':['A throw worthy of Newton.','A folio always returns to its shelf.','Gravity is merely a hypothesis.'],
     't.removed':'Removed from your shelf','t.added':'“{t}” is on your shelf',
     't.quiz':'The questionnaire is coming soon',
-    'bx.title':'A book chosen in secret',
+    'bx.title':'A book chosen for you in secret',
     'bx.lead':'You take a short questionnaire — we secretly choose the perfect book for you.',
     'std.name':'Standard',
     'std.i1':'A questionnaire about your tastes and mood',
-    'std.i2':'A secretly chosen book — the mystery lasts until you unbox it',
+    'std.i2':'Secret book selection — the mystery lasts until you unbox it',
     'std.i3':'Signature Chaptera packaging',
     'std.i4':'A letter explaining why this book was chosen for you',
     'std.i5':'A sealed “after reading” letter: hidden meanings and 3 books to read next',
     'prem.name':'Premium',
     'prem.i1':'Everything in Standard',
-    'prem.i2':'Your choice: a signature glass or a scented candle',
+    'prem.i2':'An extra of your choice: a signature glass or a scented candle','prem.note':'You choose the extra and write the card text at checkout.',
     'prem.i3':'A personal card with your own message',
     'addon.label':'Choose your extra','addon.glass':'Glass','addon.candle':'Candle',
     'card.label':'Card message','card.ph':'Your card message…',
@@ -805,7 +871,7 @@ const I18N = {
     'std.i5':'Փակ նամակ «կարդալուց հետո»՝ թաքնված իմաստներ և հաջորդ 3 գրքերը',
     'prem.name':'Պրեմիում տարբերակ',
     'prem.i1':'Այն ամենը, ինչ կա Ստանդարտ տարբերակում',
-    'prem.i2':'Ընտրությամբ՝ ֆիրմային բաժակ կամ բուրավետ մոմ',
+    'prem.i2':'Հավելում ընտրությամբ՝ ֆիրմային բաժակ կամ բուրավետ մոմ','prem.note':'Հավելումը և բացիկի տեքստը կընտրեք պատվերը ձևակերպելիս։',
     'prem.i3':'Անձնական բացիկ՝ ձեր տեքստով',
     'addon.label':'Ընտրեք հավելումը','addon.glass':'Բաժակ','addon.candle':'Մոմ',
     'card.label':'Բացիկի տեքստը','card.ph':'Ձեր բացիկի տեքստը…',
@@ -1301,7 +1367,7 @@ addEventListener('pointerup', endPointer);
 addEventListener('pointercancel', ()=>{ if(drag){ body.classList.remove('dragging'); drag = null; } spin = null; });
 
 addEventListener('wheel', e=>{
-  if(e.target.closest && e.target.closest('.dd, #panel')) return;
+  if(e.target.closest && e.target.closest('.dd, #panel, .qz')) return;
   if(mode==='orbit' && focus<0) phaseV = clamp(phaseV + e.deltaY*.00009, -.09, .09);
 }, {passive:true});
 
@@ -1516,6 +1582,7 @@ $('#mini').addEventListener('click', ()=>{
 
 /* ================= KEYS ================= */
 addEventListener('keydown', e=>{
+  if(qzEl.classList.contains('open')){ if(e.key === 'Escape') closeQuiz(); return; }
   const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName);
   if(e.key === '/' && !typing){ e.preventDefault(); qIn.focus(); qIn.select(); return; }
   if(typing) return;
@@ -1546,6 +1613,7 @@ function setLang(l, first){
   renderChips(); renderShelf();
   if(query.trim()){ applyFilter(); renderResults(); }
   if(focus >= 0) fillPanel(focus, true);
+  if(qz && qzEl.classList.contains('open')) renderStep(false);
   placeThumb();
   try{ localStorage.setItem('chaptera:lang', l); }catch(_){}
 }
@@ -1565,12 +1633,219 @@ addEventListener('scroll', ()=>{
 }, {passive:true});
 if('IntersectionObserver' in window) new IntersectionObserver((es, ob)=>{ if(es.some(e=>e.isIntersecting)){ boxesEl.classList.add('in'); ob.disconnect(); } }, {threshold:.12}).observe(boxesEl);
 else boxesEl.classList.add('in');
-const addon = $('#addon');
-addon.addEventListener('click', e=>{
-  const b = e.target.closest('button'); if(!b) return;
-  addon.querySelectorAll('button').forEach(x=>{ const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+boxesEl.addEventListener('click', e=>{ const b = e.target.closest('.bx-go'); if(b) openQuiz(b.dataset.tier); });
+
+/* ================= ОПРОС: 14 вопросов (HY / EN / RU) ================= */
+// t: text | one | multi; req — обязательный; other — последний вариант «Другое» с полем; split — где начинаются жанры
+const QM = [
+  {t:'text'}, {t:'one',req:1}, {t:'one',req:1}, {t:'text'}, {t:'text'},
+  {t:'one',other:1}, {t:'one'}, {t:'multi',req:1}, {t:'one'}, {t:'one'},
+  {t:'multi',other:1,split:10}, {t:'one'}, {t:'multi',req:1}, {t:'multi',req:1}
+];
+const PRICE = {std:'18 500 ֏', prem:'35 000 ֏'};
+const QZ = {
+ru:{ ui:{step:'Вопрос {n} из {t}',checkout:'Оформление заказа',back:'Назад',next:'Далее',submit:'Подтвердить заказ',close:'Закрыть',
+  one:'Выберите один вариант',multi:'Можно выбрать несколько вариантов',optional:'Необязательно, но так подбор будет точнее',textPh:'Ваш ответ…',otherPh:'Уточните свой вариант…',genres:'Жанры',
+  req:'Пожалуйста, выберите хотя бы один вариант.',cardReq:'Напишите текст для открытки.',ctReq:'Заполните обязательные поля.',emailBad:'Проверьте адрес электронной почты.',phoneBad:'Проверьте номер телефона.',
+  pmTitle:'Ваше дополнение',pmLead:'Выберите, что положить в Премиум-ящик рядом с книгой, и напишите текст для персональной открытки.',
+  ctTitle:'Контактные данные',ctLead:'Куда доставить книгу, подобранную втайне.',first:'Имя',last:'Фамилия',email:'Электронная почта',phone:'Телефон',zip:'Почтовый индекс',about:'Дополнительная информация о себе',
+  smTitle:'Сводка заказа',tariff:'Тариф',answers:'Ответы на опрос',addon:'Дополнение',card:'Текст открытки',contacts:'Контакты',
+  note:'Онлайн-отправка и оплата заказов скоро появятся. Пока скопируйте сводку и отправьте её Chaptera.',copy:'Копировать сводку',copied:'Сводка скопирована',copyFail:'Не удалось скопировать — выделите текст вручную'},
+ q:[
+  {q:'Представь, что после прочтения книга должна надолго остаться в твоих мыслях. Что заставит тебя никогда её не забыть?'},
+  {q:'Что бы ты хотел, чтобы дала тебе эта книга?',o:['Новые знания','Возможность лучше узнать себя','Ощущение оказаться в новом мире','Возможность взглянуть на жизнь под другим углом','Эмоциональный опыт','Возможность просто приятно провести время','То, что я пока не могу объяснить']},
+  {q:'Какую концовку ты предпочитаешь?',o:['Неожиданную и шокирующую','Глубокую и дающую повод задуматься','Радостную и позитивную','Грустную и трогательную','Открытый финал, позволяющий сделать вывод самому','Неважно']},
+  {q:'Есть ли жанр, тема или содержание, которые ты не любишь или не хочешь встретить в книге?'},
+  {q:'Есть ли автор или книга, которую ты особенно любишь? Почему?'},
+  {q:'На каком языке ты бы хотел книгу?',o:['Армянский','Русский','Английский','Другое']},
+  {q:'Предпочитаешь реальные истории или вымышленные?',o:['Основанные на реальных событиях','Полностью вымышленные','И те, и другие']},
+  {q:'Книги о какой эпохе или мире тебя интересуют?',o:['Современный мир','Прошлое и исторические эпохи','Будущее и технологичные миры','Фантастические и вымышленные миры','Неважно']},
+  {q:'Насколько длинную книгу ты предпочитаешь?',o:['До 200 страниц','200–350 страниц','Больше 350 страниц','Неважно']},
+  {q:'Насколько сложную книгу ты хотел бы прочитать?',o:['Лёгкую и простую для чтения','Средней сложности','Глубокую и требующую анализа','Неважно, если книгу стоит прочитать']},
+  {q:'Какие темы и жанры тебе интересны?',o:['Человеческая психология','Смысл жизни и существование','Дружба и верность','Любовь и отношения','Общество и несправедливость','Самопознание и саморазвитие','Тайны и заговоры','Тёмные стороны человека','Будущее и технологии','Свобода и выбор',
+    'Детектив и приключения','Психологический роман','Фэнтези','Научная фантастика','Философский роман','Романтический роман','Драма','Триллер','Исторический роман','Другое']},
+  {q:'Какого главного героя ты предпочитаешь?',o:['Умного и аналитичного','Загадочного и закрытого','Бунтарского и свободомыслящего','Обычного человека с необычной историей','Героя, который борется сам с собой','Для меня неважно, если персонаж интересный']},
+  {q:'Что сильнее всего привлекает тебя в книгах?',o:['Глубокие персонажи','Психологический анализ','Философские идеи','Неожиданная развязка','Важные уроки о жизни','Уникальный стиль автора','Увлекательный сюжет']},
+  {q:'Что ты хочешь чувствовать во время чтения книги?',o:['Напряжение и интерес','Глубокие мысли и вопросы','Вдохновение и мотивацию','Грусть и волнение','Радость и лёгкость','Удивление и неожиданные открытия','Хочу, чтобы книга изменила моё мировоззрение']}
+ ]},
+en:{ ui:{step:'Question {n} of {t}',checkout:'Checkout',back:'Back',next:'Next',submit:'Confirm order',close:'Close',
+  one:'Choose one option',multi:'You can choose several options',optional:'Optional, but it makes the selection more precise',textPh:'Your answer…',otherPh:'Tell us more…',genres:'Genres',
+  req:'Please choose at least one option.',cardReq:'Please write the text for your card.',ctReq:'Please fill in the required fields.',emailBad:'Please check your email address.',phoneBad:'Please check your phone number.',
+  pmTitle:'Your extra',pmLead:'Choose what goes into the Premium box next to the book, and write the text for your personal card.',
+  ctTitle:'Contact details',ctLead:'Where should we deliver the book chosen for you in secret?',first:'First name',last:'Last name',email:'Email',phone:'Phone',zip:'Postal code',about:'Anything else about yourself',
+  smTitle:'Order summary',tariff:'Plan',answers:'Questionnaire answers',addon:'Extra',card:'Card text',contacts:'Contacts',
+  note:'Online ordering and payment are coming soon. For now, copy the summary and send it to Chaptera.',copy:'Copy summary',copied:'Summary copied',copyFail:'Could not copy — please select the text manually'},
+ q:[
+  {q:'Imagine that after reading, a book must stay in your mind for a long time. What would make you never forget it?'},
+  {q:'What would you want this book to give you?',o:['New knowledge','A chance to know myself better','The feeling of entering a new world','A chance to look at life from a different angle','An emotional experience','Simply a chance to spend pleasant time',"Something I can't explain yet"]},
+  {q:'What kind of ending do you prefer?',o:['Unexpected and shocking','Deep and thought-provoking','Joyful and positive','Sad and moving','An open ending that lets me draw my own conclusion',"Doesn't matter"]},
+  {q:"Is there a genre, theme, or content you dislike or don't want to encounter in a book?"},
+  {q:'Is there an author or book you especially love? Why?'},
+  {q:'In what language would you like the book?',o:['Armenian','Russian','English','Other']},
+  {q:'Do you prefer real stories or fictional ones?',o:['Based on real events','Completely fictional','Both']},
+  {q:'What era or world are you interested in reading about?',o:['The modern world','Past and historical eras','Future and technological worlds','Fantastic and fictional worlds',"Doesn't matter"]},
+  {q:'How long of a book do you prefer?',o:['Up to 200 pages','200–350 pages','Over 350 pages',"Doesn't matter"]},
+  {q:'How complex a book would you like to read?',o:['Light and easy to read','Medium complexity','Deep and analytical',"Doesn't matter if the book is worth reading"]},
+  {q:'What themes and genres interest you?',o:['Human psychology','Meaning of life and existence','Friendship and loyalty','Love and relationships','Society and injustice','Self-discovery and self-development','Secrets and conspiracies','Dark sides of human nature','Future and technologies','Freedom and choice',
+    'Detective & adventure','Psychological fiction','Fantasy','Science fiction','Philosophical fiction','Romance','Drama','Thriller','Historical fiction','Other']},
+  {q:'What kind of main protagonist do you prefer?',o:['Smart and analytical','Mysterious and reserved','Rebellious and free-spirited','An ordinary person with an unusual story','A hero fighting against themselves',"Doesn't matter to me as long as the character is interesting"]},
+  {q:'What attracts you most in books?',o:['Deep characters','Psychological analysis','Philosophical ideas','An unexpected ending','Important life lessons',"The author's unique style",'An engaging plot']},
+  {q:'What do you want to feel while reading the book?',o:['Tension and intrigue','Deep thoughts and questions','Inspiration and motivation','Sadness and emotion','Joy and lightness','Surprise and unexpected revelations','I want the book to change my worldview']}
+ ]},
+hy:{ ui:{step:'Հարց {n}՝ {t}-ից',checkout:'Պատվերի ձևակերպում',back:'Հետ',next:'Առաջ',submit:'Հաստատել պատվերը',close:'Փակել',
+  one:'Ընտրեք մեկ տարբերակ',multi:'Կարող եք ընտրել մի քանի տարբերակ',optional:'Պարտադիր չէ, բայց այդպես ընտրությունն ավելի ճշգրիտ կլինի',textPh:'Ձեր պատասխանը…',otherPh:'Նշեք ձեր տարբերակը…',genres:'Ժանրեր',
+  req:'Խնդրում ենք ընտրել առնվազն մեկ տարբերակ։',cardReq:'Գրեք բացիկի տեքստը։',ctReq:'Լրացրեք պարտադիր դաշտերը։',emailBad:'Ստուգեք էլ. փոստի հասցեն։',phoneBad:'Ստուգեք հեռախոսահամարը։',
+  pmTitle:'Ձեր հավելումը',pmLead:'Ընտրեք, թե ինչ դնենք Պրեմիում արկղում գրքի կողքին, և գրեք անձնական բացիկի տեքստը։',
+  ctTitle:'Կոնտակտային տվյալներ',ctLead:'Ուր առաքենք գաղտնի ընտրված գիրքը։',first:'Անուն',last:'Ազգանուն',email:'Էլ. փոստ',phone:'Հեռախոս',zip:'Փոստային ինդեքս',about:'Լրացուցիչ տեղեկություն ձեր մասին',
+  smTitle:'Պատվերի ամփոփում',tariff:'Սակագին',answers:'Հարցման պատասխաններ',addon:'Հավելում',card:'Բացիկի տեքստ',contacts:'Կոնտակտներ',
+  note:'Առցանց պատվերն ու վճարումը շուտով կհայտնվեն։ Առայժմ պատճենեք ամփոփումը և ուղարկեք Chaptera-ին։',copy:'Պատճենել ամփոփումը',copied:'Ամփոփումը պատճենված է',copyFail:'Չհաջողվեց պատճենել, ընտրեք տեքստը ձեռքով'},
+ q:[
+  {q:'Պատկերացրո՛ւ, որ կարդալուց հետո գիրքը պետք է երկար մնա մտքումդ։ Ի՞նչը կստիպի քեզ այն երբեք չմոռանալ։'},
+  {q:'Ի՞նչ կցանկանայիր, որ այս գիրքը քեզ տար։',o:['Նոր գիտելիքներ','Ինձ ավելի լավ ճանաչելու հնարավորություն','Նոր աշխարհում հայտնվելու զգացողություն','Կյանքին այլ տեսանկյունից նայելու հնարավորություն','Հուզական փորձառություն','Պարզապես հաճելի ժամանակ անցկացնելու հնարավորություն','Մի բան, որը դեռ չեմ կարող բացատրել']},
+  {q:'Ինչպիսի՞ ավարտ ես նախընտրում։',o:['Անսպասելի և շոկային','Խորիմաստ և մտածելու տեղիք տվող','Ուրախ և դրական','Տխուր և հուզիչ','Բաց ավարտ, որը թույլ է տալիս ինքս եզրակացություն անել','Կարևոր չէ']},
+  {q:'Կա՞ ժանր, թեմա կամ բովանդակություն, որը չես սիրում կամ չես ցանկանում հանդիպել գրքում։'},
+  {q:'Կա՞ հեղինակ կամ գիրք, որը հատկապես սիրում ես։ Ինչո՞ւ։'},
+  {q:'Ի՞նչ լեզվով կցանկանայիր գիրքը։',o:['Հայերեն','Ռուսերեն','Անգլերեն','Այլ']},
+  {q:'Նախընտրո՞ւմ ես իրական պատմություններ, թե՞ հորինված։',o:['Իրական դեպքերի վրա հիմնված','Ամբողջությամբ հորինված','Երկուսն էլ']},
+  {q:'Ո՞ր ժամանակաշրջանի կամ աշխարհի մասին գրքերն են քեզ հետաքրքրում։',o:['Ժամանակակից աշխարհ','Անցյալ և պատմական ժամանակաշրջաններ','Ապագա և տեխնոլոգիական աշխարհներ','Ֆանտաստիկ և հորինված աշխարհներ','Կարևոր չէ']},
+  {q:'Որքա՞ն երկար գիրք ես նախընտրում։',o:['Մինչև 200 էջ','200–350 էջ','350 էջից ավելի','Կարևոր չէ']},
+  {q:'Որքա՞ն բարդ գիրք կցանկանայիր կարդալ։',o:['Թեթև և հեշտ ընթերցվող','Միջին բարդության','Խորիմաստ և վերլուծություն պահանջող','Կարևոր չէ, եթե գիրքն արժե կարդալ']},
+  {q:'Ո՞ր թեմաներն ու ժանրերն են քեզ հետաքրքրում։',o:['Մարդկային հոգեբանություն','Կյանքի իմաստ և գոյություն','Ընկերություն և հավատարմություն','Սեր և հարաբերություններ','Հասարակություն և անարդարություն','Ինքնաճանաչում և ինքնազարգացում','Գաղտնիքներ և դավադրություններ','Մարդու մութ կողմերը','Ապագա և տեխնոլոգիաներ','Ազատություն և ընտրություն',
+    'Դետեկտիվ և արկածային','Հոգեբանական','Ֆանտաստիկա','Գիտաֆանտաստիկա','Փիլիսոփայական','Սիրավեպ','Դրամա','Արկածային-լարված','Պատմական','Այլ']},
+  {q:'Ինչպիսի՞ գլխավոր հերոս ես նախընտրում։',o:['Խելացի և վերլուծող','Խորհրդավոր և փակ','Ապստամբ և ազատամիտ','Սովորական մարդ՝ անսովոր պատմությամբ','Հերոս, որը պայքարում է ինքն իր դեմ','Ինձ համար կարևոր չէ, եթե կերպարը հետաքրքիր է']},
+  {q:'Ի՞նչն է քեզ ամենաշատը գրավում գրքերում։',o:['Խորը կերպարները','Հոգեբանական վերլուծությունները','Փիլիսոփայական գաղափարները','Անսպասելի ավարտը','Կյանքի մասին կարևոր դասերը','Հեղինակի յուրահատուկ ոճը','Հետաքրքիր սյուժեն']},
+  {q:'Ի՞նչ ես ուզում զգալ գիրքը կարդալիս։',o:['Լարվածություն և հետաքրքրություն','Խորը մտքեր և հարցեր','Ոգեշնչում և մոտիվացիա','Տխրություն և հուզմունք','Ուրախություն և թեթևություն','Զարմանք և անսպասելի բացահայտումներ','Ուզում եմ, որ գիրքը փոխի աշխարհայացքս']}
+ ]}
+};
+
+/* ================= ОПРОС И ОФОРМЛЕНИЕ ЗАКАЗА ================= */
+// Шаги: 14 вопросов → (Премиум: дополнение + открытка) → контакты → сводка. Ответы хранятся по номерам вариантов,
+// поэтому при смене языка всё перерисовывается без потери введённого.
+const qzEl = $('#qz'), qzBody = $('#qzBody'), qzErr = $('#qzErr'), qzBack = $('#qzBack'), qzNext = $('#qzNext');
+const CT = [['first',1,'text','given-name'],['last',1,'text','family-name'],['email',1,'email','email'],['phone',1,'tel','tel'],['zip',0,'text','postal-code']];
+let qz = null;
+const QU = () => QZ[LANG].ui;
+function newQuiz(tier){
+  return {tier, i:0, done:false, addon:'glass', card:'',
+    steps:[...QM.map((_,k)=>k), ...(tier === 'prem' ? ['addon'] : []), 'contacts', 'summary'],
+    ans:QM.map(()=>({sel:[], text:'', other:''})), ct:{first:'',last:'',email:'',phone:'',zip:'',about:''}};
+}
+function answerText(k){
+  const m = QM[k], a = qz.ans[k], o = QZ[LANG].q[k].o;
+  if(m.t === 'text') return a.text.trim() || '—';
+  if(!a.sel.length) return '—';
+  return [...a.sel].sort((x,y)=>x-y).map(i => m.other && i === o.length-1 && a.other.trim() ? `${o[i]}: ${a.other.trim()}` : o[i]).join(', ');
+}
+function summaryRows(){
+  const U = QU(), rows = [[U.tariff, `${tr(qz.tier === 'prem' ? 'prem.name' : 'std.name')} — ${PRICE[qz.tier]}`]];
+  if(qz.tier === 'prem'){ rows.push([U.addon, tr('addon.' + qz.addon)], [U.card, qz.card.trim()]); }
+  const ct = qz.ct;
+  rows.push([U.contacts, [`${ct.first} ${ct.last}`.trim(), ct.email, ct.phone, ct.zip, ct.about].filter(Boolean).join('\n')]);
+  return rows;
+}
+function summaryText(){
+  const U = QU(), q = QZ[LANG].q;
+  return 'Chaptera\n\n' + summaryRows().map(([l,v])=>`${l}:\n${v}`).join('\n\n') + `\n\n${U.answers}:\n` + q.map((x,k)=>`${k+1}. ${x.q}\n— ${answerText(k)}`).join('\n');
+}
+function renderStep(anim){
+  const U = QU(), L = QZ[LANG], s = qz.steps[qz.i];
+  $('#qzTier').textContent = `${tr(qz.tier === 'prem' ? 'prem.name' : 'std.name')} · ${PRICE[qz.tier]}`;
+  $('#qzCount').textContent = typeof s === 'number' ? U.step.replace('{n}', s+1).replace('{t}', QM.length) : U.checkout;
+  $('#qzBar').style.width = (Math.min(qz.i+1, qz.steps.length-1) / (qz.steps.length-1) * 100) + '%';
+  let h = '';
+  if(typeof s === 'number'){
+    const m = QM[s], q = L.q[s], a = qz.ans[s], role = m.t === 'one' ? 'radio' : 'checkbox';
+    h = `<h3 class="qz-q" id="qzQ">${esc(q.q)}${m.req ? '<sup>*</sup>' : ''}</h3><p class="qz-hint">${esc(m.t === 'text' ? U.optional : m.t === 'one' ? U.one : U.multi)}</p>`;
+    if(m.t === 'text') h += `<textarea class="qz-in" rows="5" data-k="text" aria-labelledby="qzQ" placeholder="${esc(U.textPh)}">${esc(a.text)}</textarea>`;
+    else {
+      h += `<div class="qz-opts" role="${m.t === 'one' ? 'radiogroup' : 'group'}" aria-labelledby="qzQ">` + q.o.map((o,k)=>
+        (m.split === k ? `<div class="qz-sub">${esc(U.genres)}</div>` : '') +
+        `<button type="button" class="qz-opt${a.sel.includes(k) ? ' on' : ''}" role="${role}" aria-checked="${a.sel.includes(k)}" data-o="${k}">${esc(o)}</button>`).join('') + '</div>';
+      if(m.other) h += `<input class="qz-in qz-other${a.sel.includes(q.o.length-1) ? '' : ' hide'}" data-k="other" aria-label="${esc(U.otherPh)}" placeholder="${esc(U.otherPh)}" value="${esc(a.other)}">`;
+    }
+  } else if(s === 'addon'){
+    h = `<h3 class="qz-q" id="qzQ">${esc(U.pmTitle)}</h3><p class="qz-hint">${esc(U.pmLead)}</p>
+      <div class="qz-opts two" role="radiogroup" aria-labelledby="qzQ">${['glass','candle'].map(v=>`<button type="button" class="qz-opt${qz.addon === v ? ' on' : ''}" role="radio" aria-checked="${qz.addon === v}" data-addon="${v}">${esc(tr('addon.' + v))}</button>`).join('')}</div>
+      <label class="qz-l" for="qzCard">${esc(tr('card.label'))}<sup>*</sup></label>
+      <textarea class="qz-in" id="qzCard" rows="4" maxlength="220" data-k="card" placeholder="${esc(tr('card.ph'))}">${esc(qz.card)}</textarea>`;
+  } else if(s === 'contacts'){
+    h = `<h3 class="qz-q" id="qzQ">${esc(U.ctTitle)}</h3><p class="qz-hint">${esc(U.ctLead)}</p><div class="qz-form">` +
+      CT.map(([k,req,type,ac])=>`<label class="qz-f"><span>${esc(U[k])}${req ? '<sup>*</sup>' : ''}</span><input class="qz-in" type="${type}" autocomplete="${ac}" data-k="ct.${k}" value="${esc(qz.ct[k])}"></label>`).join('') +
+      `<label class="qz-f wide"><span>${esc(U.about)}</span><textarea class="qz-in" rows="3" data-k="ct.about">${esc(qz.ct.about)}</textarea></label></div>`;
+  } else {
+    h = `<h3 class="qz-q" id="qzQ">${esc(U.smTitle)}</h3><dl class="qz-sum">` +
+      summaryRows().map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('') +
+      `<dt>${esc(U.answers)}</dt><dd><ol class="qz-ans">${L.q.map((x,k)=>`<li><b>${esc(x.q)}</b><span>${esc(answerText(k))}</span></li>`).join('')}</ol></dd></dl>
+      <p class="qz-note">${esc(U.note)}</p><button class="btn line" id="qzCopy" type="button">${esc(U.copy)}</button>`;
+  }
+  qzBody.innerHTML = h;
+  qzErr.textContent = '';
+  qzBack.textContent = U.back; qzBack.hidden = qz.i === 0 || s === 'summary';
+  qzNext.textContent = s === 'contacts' ? U.submit : s === 'summary' ? U.close : U.next;
+  if(anim){ qzBody.classList.remove('in'); void qzBody.offsetWidth; qzBody.classList.add('in'); qzBody.scrollTop = 0; }
+}
+function qzValidate(){
+  const U = QU(), s = qz.steps[qz.i];
+  if(typeof s === 'number') return QM[s].req && !qz.ans[s].sel.length ? U.req : '';
+  if(s === 'addon') return qz.card.trim() ? '' : U.cardReq;
+  if(s === 'contacts'){
+    qzBody.querySelectorAll('[data-k^="ct."]').forEach(n=>n.classList.remove('bad'));
+    const bad = k => { const n = qzBody.querySelector(`[data-k="ct.${k}"]`); if(n) n.classList.add('bad'); };
+    const miss = CT.filter(([k,req])=>req && !qz.ct[k].trim()).map(([k])=>k);
+    if(miss.length){ miss.forEach(bad); return U.ctReq; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(qz.ct.email.trim())){ bad('email'); return U.emailBad; }
+    if(qz.ct.phone.replace(/\D/g,'').length < 6){ bad('phone'); return U.phoneBad; }
+  }
+  return '';
+}
+function openQuiz(tier){
+  if(!qz || qz.tier !== tier || qz.done) qz = newQuiz(tier);
+  closeMenus();
+  qzEl.classList.add('open'); qzEl.setAttribute('aria-hidden', 'false'); root.classList.add('qz-open');
+  renderStep(true);
+  setTimeout(()=>qzNext.focus({preventScroll:true}), 60);
+}
+function closeQuiz(){
+  qzEl.classList.remove('open'); qzEl.setAttribute('aria-hidden', 'true'); root.classList.remove('qz-open');
+  if(qz && qz.done) qz = null;
+}
+qzNext.addEventListener('click', ()=>{
+  if(qz.steps[qz.i] === 'summary'){ closeQuiz(); return; }
+  const err = qzValidate(); if(err){ qzErr.textContent = err; return; }
+  qz.i++; if(qz.steps[qz.i] === 'summary') qz.done = true;
+  renderStep(true);
 });
-boxesEl.addEventListener('click', e=>{ if(e.target.closest('.bx-go')) toast(tr('t.quiz')); });
+qzBack.addEventListener('click', ()=>{ if(qz.i > 0){ qz.i--; renderStep(true); } });
+$('#qzX').addEventListener('click', closeQuiz);
+qzEl.addEventListener('pointerdown', e=>{ if(e.target === qzEl) closeQuiz(); });
+qzBody.addEventListener('click', e=>{
+  const s = qz.steps[qz.i], b = e.target.closest('.qz-opt');
+  if(e.target.closest('#qzCopy')){
+    const ok = ()=>toast(QU().copied), no = ()=>toast(QU().copyFail);
+    try{ navigator.clipboard.writeText(summaryText()).then(ok, no); }catch(_){ no(); }
+    return;
+  }
+  if(!b) return;
+  qzErr.textContent = '';
+  if(b.dataset.addon){
+    qz.addon = b.dataset.addon;
+    qzBody.querySelectorAll('[data-addon]').forEach(x=>{ const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+    return;
+  }
+  const m = QM[s], a = qz.ans[s], k = +b.dataset.o;
+  if(m.t === 'one') a.sel = a.sel[0] === k && !m.req ? [] : [k];
+  else a.sel = a.sel.includes(k) ? a.sel.filter(x=>x !== k) : [...a.sel, k];
+  qzBody.querySelectorAll('.qz-opt').forEach(x=>{ const on = a.sel.includes(+x.dataset.o); x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+  const oth = qzBody.querySelector('.qz-other');
+  if(oth){ const show = a.sel.includes(QZ[LANG].q[s].o.length-1); oth.classList.toggle('hide', !show); if(show && k === QZ[LANG].q[s].o.length-1) oth.focus(); }
+});
+qzBody.addEventListener('input', e=>{
+  const k = e.target.dataset.k; if(!k) return;
+  const s = qz.steps[qz.i], v = e.target.value;
+  if(k.startsWith('ct.')){ qz.ct[k.slice(3)] = v; e.target.classList.remove('bad'); }
+  else if(k === 'card') qz.card = v;
+  else qz.ans[s][k] = v;
+});
 
 /* ================= INIT ================= */
 addEventListener('resize', ()=>{ measure(); placeThumb(); });
