@@ -277,6 +277,57 @@ body.scrolled .seg,body.scrolled .hints,body.scrolled .hero-in,body.scrolled .he
 body.scrolled .seg,body.scrolled .hints{opacity:0}
 body.scrolled .topbar{background:linear-gradient(180deg,rgba(6,11,8,.92) 55%,rgba(6,11,8,0))}
 #panel{overscroll-behavior:contain}
+
+/* ---------- подсказка «перелистните» и переход к разделу версий перелистыванием ---------- */
+/* плашка: матовое стекло, двойная золотая рамка, загнутый уголок страницы, золотая стрелка и мягкое «дыхание» */
+.flip{position:fixed;left:50%;bottom:22px;z-index:41;transform:translateX(-50%);display:flex;align-items:center;gap:12px;
+  height:46px;max-width:calc(100vw - 32px);padding:0 24px 0 16px;border-radius:14px 3px 14px 14px;border:1px solid var(--gold-line);
+  background:linear-gradient(180deg,rgba(20,40,30,.62),rgba(9,18,13,.74));-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);
+  color:var(--parch);font:500 15px/1 var(--text);letter-spacing:.04em;white-space:nowrap;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 10px 30px rgba(0,0,0,.42),inset 0 1px 0 rgba(236,208,138,.14);animation:fl-breathe 3.2s ease-in-out infinite;
+  transition:opacity .5s ease,transform .5s var(--out),border-color .3s}
+.flip::before{content:"";position:absolute;inset:3px;border:1px solid rgba(201,162,75,.2);border-radius:11px 2px 11px 11px;pointer-events:none}
+.flip:hover{border-color:rgba(236,208,138,.7)}
+.flip:active{cursor:grabbing}
+.flip:focus-visible{outline:2px solid var(--gold-b);outline-offset:3px}
+.fl-t{overflow:hidden;text-overflow:ellipsis}
+.fl-arr{flex:none;width:30px;height:20px;color:var(--gold-b);filter:drop-shadow(0 0 6px rgba(236,208,138,.35));animation:fl-nudge 3.2s ease-in-out infinite}
+/* загнутый уголок: при перетягивании (--fp от 0 до 1) отгибается сильнее */
+.fl-corner{position:absolute;top:-1px;right:-1px;width:calc(16px + 30px*var(--fp,0));height:calc(16px + 30px*var(--fp,0));border-radius:0 3px 0 6px;pointer-events:none;
+  background:linear-gradient(225deg,#0B1510 0 49%,#F3DE9F 50%,#C49A42 78%,#8A6A2C);box-shadow:-3px 3px 7px rgba(0,0,0,.45);
+  transform-origin:100% 0;animation:fl-curl 3.2s ease-in-out infinite;transition:width .25s var(--out),height .25s var(--out)}
+body.leaf-drag .fl-corner{transition:none}
+.flip:hover .fl-corner{width:24px;height:24px}
+@keyframes fl-breathe{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.42),inset 0 1px 0 rgba(236,208,138,.14),0 0 0 0 rgba(236,208,138,0)}
+  50%{box-shadow:0 10px 30px rgba(0,0,0,.42),inset 0 1px 0 rgba(236,208,138,.14),0 0 22px 2px rgba(236,208,138,.16)}}
+@keyframes fl-nudge{0%,55%,100%{transform:none}70%{transform:translate(-4px,-3px) rotate(-8deg)}85%{transform:translate(1px,0)}}
+@keyframes fl-curl{0%,55%,100%{transform:none}70%{transform:scale(1.35)}}
+body.focus .flip,body.scrolled .flip,html.intro-on .flip{opacity:0;pointer-events:none}
+html.intro-on .flip{transform:translate(-50%,10px)}
+/* перелистывание: первый экран «переворачивается» вокруг корешка слева… */
+body.leaf-drag #stage,body.leaf-drag #hero,body.leafing #stage,body.leafing #hero{transform-origin:0 50%;
+  transform:perspective(1800px) rotateY(calc(-34deg*var(--fp,0))) translateX(calc(-5%*var(--fp,0)));opacity:calc(1 - .85*var(--fp,0))}
+body.leafing #stage,body.leafing #hero{transition:transform .5s cubic-bezier(.55,.06,.68,.19),opacity .5s ease}
+body.leaf-drag #stage,body.leaf-drag #hero,body.leaf-snap #stage,body.leaf-snap #hero{transition:none}
+/* …и раздел версий ложится, как следующая страница, с золотым бликом на сгибе */
+.boxes.leaf-in{transform-origin:100% 50%;animation:leaf-in .8s cubic-bezier(.2,.8,.2,1) both}
+.boxes.leaf-in::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(100deg,transparent 30%,rgba(236,208,138,.12) 47%,rgba(0,0,0,.38) 53%,transparent 72%);background-size:260% 100%;animation:leaf-sheen .8s ease-out both}
+@keyframes leaf-in{from{transform:perspective(1800px) rotateY(-24deg) translateX(7%);opacity:0}to{transform:none;opacity:1}}
+@keyframes leaf-sheen{from{background-position:100% 0;opacity:1}to{background-position:0 0;opacity:0}}
+@media (prefers-reduced-motion:reduce){.flip,.fl-arr,.fl-corner{animation:none}.boxes.leaf-in,.boxes.leaf-in::after{animation:none}}
+@media (min-width:760px) and (max-width:1099px){.flip{bottom:22px}}
+@media (max-height:540px) and (min-width:760px){.flip{bottom:10px;height:40px}}
+@media (max-width:759px){
+  .flip{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px);height:42px;padding:0 20px 0 14px;font-size:14px;gap:10px}
+  .fl-arr{width:26px;height:18px}
+}
+/* телефон боком: компактная плашка-уголок слева внизу, чтобы не спорить с переключателем «Орбита / Сетка» */
+@media (max-width:759px) and (max-height:519px){
+  .flip{left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));transform:none;padding:0 16px 0 12px}
+  .flip .fl-t{display:none}
+  html.intro-on .flip{transform:translateY(10px)}
+}
 .boxes{position:relative;z-index:36;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px clamp(16px,4vw,40px) 56px;
   background:linear-gradient(180deg,rgba(6,11,8,0) 0,rgba(6,11,8,.82) 160px,rgba(6,11,8,.94) 100%)}
 .bx-head{max-width:620px;margin:0 auto 34px;text-align:center}
@@ -900,6 +951,7 @@ body:not(.ready) .hero-in{opacity:0;transform:translateY(18px) scale(.94)}
 </section>
 
 <div class="hints"><i>✦</i> <span data-i18n="hints">Тяните, чтобы бросить · Нажмите, чтобы открыть · Листайте вниз</span></div>
+<button type="button" class="flip" id="flip" data-i18n-aria="flip.hint"><svg class="fl-arr" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27 16 C22 5 12 3 5 9"/><path d="M5 9 L6.2 3.6 M5 9 L10.4 10"/><path d="M24 18.5 C20.5 12 15 10 11 11" stroke-opacity=".45"/></svg><span class="fl-t" data-i18n="flip.hint">Перелистните, чтобы перейти дальше</span><i class="fl-corner" aria-hidden="true"></i></button>
 <div class="seg dbl" id="seg"><span class="thumb" id="segThumb"></span><button data-m="orbit" class="on" data-i18n="seg.orbit">Орбита</button><button data-m="grid" data-i18n="seg.grid">Сетка</button></div>
 
 <aside id="panel" class="dbl" aria-live="polite">
@@ -1019,7 +1071,8 @@ const I18N = {
     'doc.title':'Chaptera — книжная лавка редких изданий','lang.aria':'Язык',
     'search.ph':'Искать в архиве Chaptera…','search.aria':'Поиск по каталогу',
     'shelf':'Моя полка','seg.orbit':'Орбита','seg.grid':'Сетка','cta':'Смотреть собрание','cta.back':'Вернуться на орбиту',
-    'hints':'Тяните, чтобы бросить · Нажмите, чтобы открыть · Листайте вниз',
+    'hints':'Тяните, чтобы бросить · Нажмите, чтобы открыть · Перелистните страницу',
+    'flip.hint':'Перелистните, чтобы перейти дальше',
     'intro.l1':'КНИЖНАЯ ЛАВКА','intro.l2':'РЕДКИХ ИЗДАНИЙ',
     'p.by':'соч.','p.pages':'страниц','p.ed':'издание','p.rate':'хранители',
     'p.leaf':'Листать образец','p.add':'На мою полку','p.added':'На вашей полке ✓',
@@ -1050,7 +1103,8 @@ const I18N = {
     'doc.title':'Chaptera — a bookshop of rare editions','lang.aria':'Language',
     'search.ph':'Search the Chaptera archive…','search.aria':'Search the catalogue',
     'shelf':'My shelf','seg.orbit':'Orbit','seg.grid':'Grid','cta':'View the collection','cta.back':'Back to the orbit',
-    'hints':'Drag to throw · Click to open · Scroll down',
+    'hints':'Drag to throw · Click to open · Flip the page',
+    'flip.hint':'Flip to turn to the next page',
     'intro.l1':'A BOOKSHOP OF','intro.l2':'RARE EDITIONS',
     'p.by':'by','p.pages':'pages','p.ed':'edition','p.rate':'keepers',
     'p.leaf':'Leaf through','p.add':'Add to my shelf','p.added':'On your shelf ✓',
@@ -1081,7 +1135,8 @@ const I18N = {
     'doc.title':'Chaptera — հազվագյուտ հրատարակությունների գրախանութ','lang.aria':'Լեզու',
     'search.ph':'Որոնել Chaptera-ի արխիվում…','search.aria':'Որոնում կատալոգում',
     'shelf':'Իմ դարակը','seg.orbit':'Ուղեծիր','seg.grid':'Ցանց','cta':'Դիտել հավաքածուն','cta.back':'Վերադառնալ ուղեծիր',
-    'hints':'Քաշեք՝ նետելու համար · Սեղմեք՝ բացելու համար · Թերթեք ներքև',
+    'hints':'Քաշեք՝ նետելու համար · Սեղմեք՝ բացելու համար · Թերթեք էջը',
+    'flip.hint':'Թերթեք հաջորդ էջը',
     'intro.l1':'ՀԱԶՎԱԳՅՈՒՏ','intro.l2':'ՀՐԱՏԱՐԱԿՈՒԹՅՈՒՆՆԵՐ',
     'p.by':'հեղ.','p.pages':'էջ','p.ed':'հրատ.','p.rate':'պահապաններ',
     'p.leaf':'Թերթել նմուշը','p.add':'Ավելացնել դարակիս','p.added':'Ձեր դարակում է ✓',
@@ -1399,7 +1454,8 @@ function setBook(bw){
 function layoutHero(again){
   TB = topbarEl ? topbarEl.offsetHeight : 110;
   root.style.setProperty('--tb', px_(TB));
-  const yT = TB + 6, yB = H - (mobile ? 72 : 62);
+  // на телефоне (карусель) под лентой книг оставлено место для плашки «перелистните»
+  const yT = TB + 6, yB = H - (mobile ? (car ? 122 : 72) : 62);
   // орбита (ПК, планшет, телефон боком): книги целиком в окне, не заходят под шапку и нижнюю панель
   ORB.cy = (yT + yB)/2;
   ORB.a = Math.max(BW*.8, W/2 - .62*BW - 12);
@@ -1962,6 +2018,118 @@ addEventListener('scroll', ()=>{ if(!scrT) scrT = requestAnimationFrame(onScroll
 if('IntersectionObserver' in window) new IntersectionObserver((es, ob)=>{ if(es.some(e=>e.isIntersecting)){ boxesEl.classList.add('in'); ob.disconnect(); } }, {threshold:.12}).observe(boxesEl);
 else boxesEl.classList.add('in');
 boxesEl.addEventListener('click', e=>{ const b = e.target.closest('.bx-go'); if(b) openQuiz(b.dataset.tier); });
+
+/* ================= ПЕРЕЛИСТЫВАНИЕ: с первого экрана к разделу версий =================
+   С первого экрана дальше переходят «перелистыванием», а не резкой прокруткой:
+   • плашка-подсказка внизу: клик / Enter, или потянуть её вверх либо влево (мышь, трекпад, палец) — уголок отгибается за рукой;
+   • сенсорный экран: свайп вверх по первому экрану (горизонтальные свайпы по-прежнему крутят книги);
+   • колесо мыши и трекпад: прокрутка вниз или жест влево; клавиатура: PageDown, ↓, пробел.
+   Перелистывание: первый экран поворачивается вокруг корешка слева, раздел версий ложится следующей страницей с бликом на сгибе.
+   --fp на <body> — насколько страница перелистнута (0…1), его читают CSS-правила выше. */
+const flipEl = $('#flip');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let flipping = false, flipLock = 0;
+const atHero = () => scrollY < 8 && focus < 0 && !flipping && !root.classList.contains('intro-on') && !qzEl.classList.contains('open');
+const setFP = p => body.style.setProperty('--fp', Math.max(0, Math.min(1, p)).toFixed(3));
+function flipToNext(){
+  if(flipping) return;
+  flipping = true; flipLock = performance.now() + 1400;
+  closeMenus();
+  const land = () => {
+    scrollTo({top: boxesEl.getBoundingClientRect().top + scrollY, behavior: 'instant'});
+    onScroll();                                   // сразу помечаем «прокручено», чтобы первый экран не мигнул
+    body.classList.add('leaf-snap'); body.classList.remove('leafing', 'leaf-drag'); body.style.removeProperty('--fp');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.remove('leaf-snap')));
+  };
+  if(reduceMotion.matches){ land(); flipping = false; return; }
+  body.classList.remove('leaf-drag'); body.classList.add('leafing');
+  requestAnimationFrame(()=>setFP(1));
+  setTimeout(()=>{
+    land();
+    boxesEl.classList.remove('leaf-in'); void boxesEl.offsetWidth; boxesEl.classList.add('leaf-in');
+    setTimeout(()=>{ boxesEl.classList.remove('leaf-in'); flipping = false; }, 850);
+  }, 460);
+}
+// жест не дотянули — страница плавно ложится обратно
+function cancelFlip(){
+  body.classList.remove('leaf-drag'); body.classList.add('leafing'); setFP(0);
+  setTimeout(()=>{ if(!flipping){ body.classList.remove('leafing'); body.style.removeProperty('--fp'); } }, 520);
+}
+const flipDist = () => Math.max(150, H*.3);
+// плашка: клик или перетягивание вверх / влево
+let fd = null;
+flipEl.addEventListener('pointerdown', e=>{
+  if(!atHero() || e.button > 0) return;
+  fd = {x:e.clientX, y:e.clientY, t:performance.now(), id:e.pointerId, p:0, moved:0};
+  try{ flipEl.setPointerCapture(e.pointerId); }catch(_){}
+  e.preventDefault();
+});
+flipEl.addEventListener('pointermove', e=>{
+  if(!fd || e.pointerId !== fd.id) return;
+  const up = fd.y - e.clientY, left = fd.x - e.clientX;
+  fd.moved = Math.max(fd.moved, Math.hypot(up, left));
+  if(fd.moved < 6) return;
+  body.classList.add('leaf-drag');
+  fd.p = Math.max(up, left, 0) / flipDist(); setFP(fd.p);
+});
+function endFlipDrag(e, cancelled){
+  if(!fd || (e && e.pointerId !== fd.id)) return;
+  const d = fd; fd = null;
+  if(cancelled){ if(d.moved >= 6) cancelFlip(); return; }
+  const fast = d.p * flipDist() / Math.max(1, performance.now() - d.t) > .6;
+  if(d.moved < 6 || d.p > .28 || (fast && d.p > .08)) flipToNext(); else cancelFlip();
+}
+flipEl.addEventListener('pointerup', e=>endFlipDrag(e));
+flipEl.addEventListener('pointercancel', e=>endFlipDrag(e, true));
+flipEl.addEventListener('click', e=>{ if(e.detail === 0 && atHero()) flipToNext(); });   // Enter / пробел с клавиатуры
+// сенсорный экран: свайп вверх по первому экрану
+let ts = null;
+addEventListener('touchstart', e=>{
+  ts = null;
+  if(e.touches.length !== 1 || !atHero()) return;
+  if(e.target.closest && e.target.closest('.flip, .topbar, .dd, #panel, .seg, .actions, .qz, .fbtn')) return;
+  const t = e.touches[0]; ts = {x:t.clientX, y:t.clientY, t:performance.now(), on:false, p:0};
+}, {passive:true});
+addEventListener('touchmove', e=>{
+  if(!ts) return;
+  const t = e.touches[0], dx = t.clientX - ts.x, dy = t.clientY - ts.y;
+  if(!ts.on){
+    if(Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+    if(!(dy < 0 && -dy > Math.abs(dx)*1.2)){ ts = null; return; }       // не вверх — это жест для книг
+    ts.on = true;
+    dispatchEvent(new PointerEvent('pointercancel'));                     // отпускаем книгу, если её начали тянуть
+    body.classList.add('leaf-drag');
+  }
+  if(e.cancelable) e.preventDefault();
+  ts.p = -dy / flipDist(); setFP(ts.p);
+}, {passive:false});
+addEventListener('touchend', ()=>{
+  if(!ts || !ts.on){ ts = null; return; }
+  const fast = ts.p * flipDist() / Math.max(1, performance.now() - ts.t) > .5;
+  if(ts.p > .25 || (fast && ts.p > .06)) flipToNext(); else cancelFlip();
+  ts = null;
+});
+addEventListener('touchcancel', ()=>{ if(ts && ts.on) cancelFlip(); ts = null; });
+// колесо мыши и трекпад: вниз или жест влево
+let wAcc = 0, wT = 0;
+addEventListener('wheel', e=>{
+  if(performance.now() < flipLock){ if(e.cancelable) e.preventDefault(); return; }   // гасим инерцию трекпада после перелистывания
+  if(!atHero() || e.ctrlKey) return;
+  if(e.target.closest && e.target.closest('.dd, #panel, .qz')) return;
+  const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  if(d <= 0) return;
+  if(e.cancelable) e.preventDefault();
+  const now = performance.now(); if(now - wT > 350) wAcc = 0; wT = now;
+  wAcc += e.deltaMode ? d*40 : d;
+  if(wAcc > 50){ wAcc = 0; flipToNext(); }
+}, {passive:false});
+// клавиатура
+addEventListener('keydown', e=>{
+  if(!atHero() || e.altKey || e.ctrlKey || e.metaKey) return;
+  const a = document.activeElement, tag = a && a.tagName;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+  if(e.key === 'PageDown' || e.key === 'ArrowDown' || (e.key === ' ' && tag !== 'BUTTON')){ e.preventDefault(); flipToNext(); }
+});
 
 /* ================= ОПРОС: 15 вопросов (HY / EN / RU) — данные в chaptera-core.js, общем с admin.html ================= */
 const {QM, QZ, PRICE, answerFor, buildOrder, addOrder, MODE, PAYMENTS, DEMO, COMPANY, createOrder, startPayment, goPay, checkEmail, checkEmailDomain} = window.Chaptera;
