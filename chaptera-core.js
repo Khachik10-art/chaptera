@@ -51,10 +51,11 @@ ru:{ ui:{step:'Вопрос {n} из {t}',checkout:'Оформление зак�
   emailGmail:'В адресе Gmail до «@» должно быть от 6 до 30 символов: латинские буквы, цифры и точки.',
   emailFake:'Этот адрес похож на ненастоящий. Укажите почту, которой вы пользуетесь: по ней мы свяжемся с вами по заказу.',
   emailTypo:'Проверьте адрес почты — возможно, опечатка в домене. Вы имели в виду {s}?',emailNoMx:'Домен {d} не принимает почту. Проверьте адрес или укажите другую почту.',emailChecking:'Проверяем адрес почты…',
+  getCode:'Получить код',vfTitle:'Подтвердите email',vfBtn:'Подтвердить',vfLead:'Мы отправили 6-значный код на {e}. Введите его ниже — так мы убедимся, что письма о заказе дойдут до вас.',vfLeadErr:'Чтобы подтвердить заказ, мы отправим 6-значный код на {e}.',vfSending:'Отправляем код на {e}…',vfCodeL:'Код из письма',vfResend:'Отправить код ещё раз',vfWait:'Отправить ещё раз можно через {s} с',vfSent:'Новый код отправлен на {e}',vfSpam:'Письма нет? Проверьте папки «Спам» и «Промоакции». Ошиблись в адресе — нажмите «Назад».',vfEmpty:'Введите 6 цифр из письма',vfWrong:'Код не подходит. Осталось попыток: {n}',vfLocked:'Слишком много неверных попыток — запросите новый код.',vfExpired:'Срок действия кода истёк — запросите новый.',vfNoCode:'Код ещё не отправлен. Нажмите «Отправить код ещё раз».',vfTooMany:'Достигнут предел отправки кодов. Попробуйте чуть позже.',mailNet:'Не удалось отправить письмо: нет связи с интернетом или почтовый сервис не ответил. Проверьте подключение и отправьте код ещё раз.',mailSvc:'Почтовый сервис временно не принял письмо. Отправьте код ещё раз чуть позже.',mailLimit:'Слишком много писем за короткое время. Подождите немного и отправьте код ещё раз.',confirmNo:'Номер подтверждения',cfSending:'Отправляем подтверждение заказа на {e}…',cfSent:'Подтверждение заказа отправлено на {e}.',cfFail:'Заказ принят, но письмо-подтверждение не отправилось.',cfRetry:'Отправить письмо ещё раз',mailName:'Имя',mailBox:'Бокс',mailPay:'Оплата',mailComment:'Комментарий',mailPayManual:'по согласованию с Chaptera после подтверждения заказа',mailPayOnline:'картой или Idram на странице заказа',mailMessage:'Здравствуйте, {name}!\n\nБлагодарим вас за доверие к Chaptera. Ваш заказ принят в работу: мы уже вчитываемся в ваши ответы, чтобы отыскать книгу, которая будто написана для вас, и бережно собрать ваш бокс.\n\nКогда всё будет готово к отправке, мы непременно свяжемся с вами.\n\nС теплом,\nChaptera — книжная лавка редких изданий',
   pmTitle:'Ваше дополнение',pmLead:'Выберите, что положить в Премиум-ящик рядом с книгой, и при желании напишите текст для персональной открытки.',
   ctTitle:'Контактные данные',ctLead:'Куда доставить книгу, подобранную втайне.',first:'Имя',last:'Фамилия',email:'Электронная почта',phone:'Телефон',address:'Адрес доставки',zip:'Почтовый индекс',about:'Дополнительная информация о себе',
   smTitle:'Сводка заказа',tariff:'Тариф',answers:'Ответы на опрос',addon:'Дополнение',card:'Текст открытки',contacts:'Контакты',orderNo:'Номер заявки',
-  note:'Онлайн-отправка и оплата заказов скоро появятся. Пока скопируйте сводку и отправьте её Chaptera.',copy:'Копировать сводку',copied:'Сводка скопирована',copyFail:'Не удалось скопировать — выделите текст вручную',
+  note:'Заказ принят в работу. Мы свяжемся с вами по почте или телефону, чтобы согласовать оплату и доставку. Сводку можно скопировать на память.',copy:'Копировать сводку',copied:'Сводка скопирована',copyFail:'Не удалось скопировать — выделите текст вручную',
   payTitle:'Оплата',payLead:'Заявка принята. Оплатите заказ — и мы начнём подбирать для вас книгу.',payCard:'Оплатить картой',payIdram:'Оплатить через Idram',
   paySecure:'Оплата проходит на защищённой странице банка: данные карты не попадают на наш сайт.',payDemo:'Тестовый режим: деньги не списываются.',
   agree:'Я принимаю {terms} и {privacy}',agreeTerms:'условия публичной оферты',agreePrivacy:'политику конфиденциальности',agreeReq:'Подтвердите согласие с условиями оферты.',
@@ -86,10 +87,11 @@ en:{ ui:{step:'Question {n} of {t}',checkout:'Checkout',back:'Back',next:'Next',
   emailGmail:'A Gmail address needs 6 to 30 characters before “@”: Latin letters, digits and dots.',
   emailFake:'This address does not look real. Please enter an email you actually use: we will contact you there about your order.',
   emailTypo:'Please check your email — there may be a typo in the domain. Did you mean {s}?',emailNoMx:'The domain {d} does not accept email. Please check the address or use another one.',emailChecking:'Checking your email address…',
+  getCode:'Get the code',vfTitle:'Confirm your email',vfBtn:'Verify',vfLead:'We sent a 6-digit code to {e}. Enter it below so we can be sure order emails will reach you.',vfLeadErr:'To confirm your order, we will send a 6-digit code to {e}.',vfSending:'Sending the code to {e}…',vfCodeL:'Code from the email',vfResend:'Resend the code',vfWait:'You can resend in {s} s',vfSent:'A new code has been sent to {e}',vfSpam:'No email? Check your Spam and Promotions folders. Typo in the address? Press “Back”.',vfEmpty:'Enter the 6 digits from the email',vfWrong:'That code doesn’t match. Attempts left: {n}',vfLocked:'Too many wrong attempts — please request a new code.',vfExpired:'The code has expired — please request a new one.',vfNoCode:'The code hasn’t been sent yet. Press “Resend the code”.',vfTooMany:'The limit for sending codes has been reached. Please try again a little later.',mailNet:'We couldn’t send the email: there is no internet connection or the mail service didn’t respond. Check your connection and resend the code.',mailSvc:'The mail service didn’t accept the email right now. Please resend the code a little later.',mailLimit:'Too many emails in a short time. Please wait a moment and resend the code.',confirmNo:'Confirmation number',cfSending:'Sending the order confirmation to {e}…',cfSent:'The order confirmation has been sent to {e}.',cfFail:'Your order is accepted, but the confirmation email wasn’t sent.',cfRetry:'Send the email again',mailName:'Name',mailBox:'Box',mailPay:'Payment',mailComment:'Comment',mailPayManual:'arranged with Chaptera once the order is confirmed',mailPayOnline:'by card or Idram on the order page',mailMessage:'Hello, {name}!\n\nThank you for placing your trust in Chaptera. Your order has been accepted and is now in our hands: we are reading through your answers to find a book that feels as if it were written for you, and we will assemble your box with care.\n\nWe will be in touch as soon as everything is ready to ship.\n\nWarmly,\nChaptera — a bookshop of rare editions',
   pmTitle:'Your extra',pmLead:'Choose what goes into the Premium box next to the book and, if you like, write the text for your personal card.',
   ctTitle:'Contact details',ctLead:'Where should we deliver the book chosen for you in secret?',first:'First name',last:'Last name',email:'Email',phone:'Phone',address:'Delivery address',zip:'Postal code',about:'Anything else about yourself',
   smTitle:'Order summary',tariff:'Plan',answers:'Questionnaire answers',addon:'Extra',card:'Card text',contacts:'Contacts',orderNo:'Order number',
-  note:'Online ordering and payment are coming soon. For now, copy the summary and send it to Chaptera.',copy:'Copy summary',copied:'Summary copied',copyFail:'Could not copy — please select the text manually',
+  note:'Your order has been accepted. We will contact you by email or phone to arrange payment and delivery. You can copy the summary for your records.',copy:'Copy summary',copied:'Summary copied',copyFail:'Could not copy — please select the text manually',
   payTitle:'Payment',payLead:'Your order has been received. Pay for it and we will start choosing your book.',payCard:'Pay by card',payIdram:'Pay with Idram',
   paySecure:'Payment takes place on the bank’s secure page: your card details never reach our website.',payDemo:'Test mode: no money is charged.',
   agree:'I accept the {terms} and the {privacy}',agreeTerms:'public offer terms',agreePrivacy:'privacy policy',agreeReq:'Please confirm that you accept the offer terms.',
@@ -121,10 +123,11 @@ hy:{ ui:{step:'Հարց {n}՝ {t}-ից',checkout:'Պատվերի ձևակերպ�
   emailGmail:'Gmail հասցեում «@»-ից առաջ պետք է լինի 6-ից 30 նշան՝ լատինատառ, թվեր և կետեր։',
   emailFake:'Այս հասցեն իրական չի թվում։ Նշեք այն էլ. փոստը, որից օգտվում եք․ դրանով կկապվենք ձեզ հետ պատվերի հարցով։',
   emailTypo:'Ստուգեք էլ. փոստի հասցեն․ հնարավոր է՝ դոմենում վրիպակ կա։ Գուցե նկատի ունեիք {s}։',emailNoMx:'{d} դոմենը նամակներ չի ընդունում։ Ստուգեք հասցեն կամ նշեք այլ էլ. փոստ։',emailChecking:'Ստուգում ենք էլ. փոստի հասցեն…',
+  getCode:'Ստանալ կոդը',vfTitle:'Հաստատեք էլ. փոստը',vfBtn:'Հաստատել',vfLead:'Մենք 6-նիշանոց կոդ ուղարկեցինք {e} հասցեին։ Մուտքագրեք այն ստորև, որպեսզի համոզվենք, որ պատվերի նամակները կհասնեն ձեզ։',vfLeadErr:'Պատվերը հաստատելու համար մենք 6-նիշանոց կոդ կուղարկենք {e} հասցեին։',vfSending:'Ուղարկում ենք կոդը {e} հասցեին…',vfCodeL:'Նամակի կոդը',vfResend:'Կրկին ուղարկել կոդը',vfWait:'Կրկին ուղարկել կարող եք {s} վ հետո',vfSent:'Նոր կոդն ուղարկվեց {e} հասցեին',vfSpam:'Նամակ չկա՞։ Ստուգեք «Սպամ» և «Գովազդ» թղթապանակները։ Հասցեն սխալ է՝ սեղմեք «Հետ»։',vfEmpty:'Մուտքագրեք նամակի 6 թվանշանը',vfWrong:'Կոդը չի համապատասխանում։ Մնացած փորձեր՝ {n}',vfLocked:'Չափազանց շատ սխալ փորձեր․ խնդրեք նոր կոդ։',vfExpired:'Կոդի ժամկետը լրացել է․ խնդրեք նորը։',vfNoCode:'Կոդը դեռ ուղարկված չէ։ Սեղմեք «Կրկին ուղարկել կոդը»։',vfTooMany:'Կոդերի ուղարկման սահմանը սպառված է։ Փորձեք մի փոքր ուշ։',mailNet:'Չհաջողվեց ուղարկել նամակը․ ինտերնետ կապ չկա կամ փոստային ծառայությունը չպատասխանեց։ Ստուգեք կապը և կրկին ուղարկեք կոդը։',mailSvc:'Փոստային ծառայությունը ժամանակավորապես չընդունեց նամակը։ Կրկին ուղարկեք կոդը մի փոքր ուշ։',mailLimit:'Չափազանց շատ նամակներ կարճ ժամանակում։ Մի փոքր սպասեք և կրկին ուղարկեք կոդը։',confirmNo:'Հաստատման համար',cfSending:'Ուղարկում ենք պատվերի հաստատումը {e} հասցեին…',cfSent:'Պատվերի հաստատումն ուղարկվեց {e} հասցեին։',cfFail:'Պատվերն ընդունված է, բայց հաստատման նամակը չուղարկվեց։',cfRetry:'Կրկին ուղարկել նամակը',mailName:'Անուն',mailBox:'Բոքս',mailPay:'Վճարում',mailComment:'Մեկնաբանություն',mailPayManual:'Chaptera-ի հետ համաձայնեցմամբ՝ պատվերը հաստատելուց հետո',mailPayOnline:'քարտով կամ Idram-ով՝ պատվերի էջում',mailMessage:'Բարև ձեզ, {name}։\n\nՇնորհակալ ենք Chaptera-ին վստահելու համար։ Ձեր պատվերն ընդունված է և արդեն աշխատանքի մեջ է․ մենք ուշադիր կարդում ենք ձեր պատասխանները, որպեսզի գտնենք այն գիրքը, որը կարծես հենց ձեզ համար է գրված, և խնամքով կհավաքենք ձեր բոքսը։\n\nԵրբ ամեն ինչ պատրաստ լինի առաքման, անպայման կկապվենք ձեզ հետ։\n\nՋերմորեն՝\nChaptera — հազվագյուտ հրատարակությունների գրախանութ',
   pmTitle:'Ձեր հավելումը',pmLead:'Ընտրեք, թե ինչ դնենք Պրեմիում արկղում գրքի կողքին, և ցանկության դեպքում գրեք անձնական բացիկի տեքստը։',
   ctTitle:'Կոնտակտային տվյալներ',ctLead:'Ուր առաքենք գաղտնի ընտրված գիրքը։',first:'Անուն',last:'Ազգանուն',email:'Էլ. փոստ',phone:'Հեռախոս',address:'Առաքման հասցե',zip:'Փոստային ինդեքս',about:'Լրացուցիչ տեղեկություն ձեր մասին',
   smTitle:'Պատվերի ամփոփում',tariff:'Սակագին',answers:'Հարցման պատասխաններ',addon:'Հավելում',card:'Բացիկի տեքստ',contacts:'Կոնտակտներ',orderNo:'Հայտի համար',
-  note:'Առցանց պատվերն ու վճարումը շուտով կհայտնվեն։ Առայժմ պատճենեք ամփոփումը և ուղարկեք Chaptera-ին։',copy:'Պատճենել ամփոփումը',copied:'Ամփոփումը պատճենված է',copyFail:'Չհաջողվեց պատճենել, ընտրեք տեքստը ձեռքով',
+  note:'Պատվերն ընդունված է։ Մենք կկապվենք ձեզ հետ էլ. փոստով կամ հեռախոսով՝ վճարումն ու առաքումը համաձայնեցնելու համար։ Ամփոփումը կարող եք պատճենել հիշողության համար։',copy:'Պատճենել ամփոփումը',copied:'Ամփոփումը պատճենված է',copyFail:'Չհաջողվեց պատճենել, ընտրեք տեքստը ձեռքով',
   payTitle:'Վճարում',payLead:'Հայտն ընդունված է։ Վճարեք պատվերը, և մենք կսկսենք ձեզ համար գիրք ընտրել։',payCard:'Վճարել քարտով',payIdram:'Վճարել Idram-ով',
   paySecure:'Վճարումը կատարվում է բանկի պաշտպանված էջում․ քարտի տվյալները մեր կայք չեն հասնում։',payDemo:'Թեստային ռեժիմ․ գումար չի գանձվում։',
   agree:'Ընդունում եմ {terms} և {privacy}',agreeTerms:'հրապարակային օֆերտայի պայմանները',agreePrivacy:'գաղտնիության քաղաքականությունը',agreeReq:'Հաստատեք, որ ընդունում եք օֆերտայի պայմանները։',
@@ -374,11 +377,103 @@ async function checkEmailDomain(domain, timeoutMs){
   if(res !== 'unknown') MX_CACHE.set(domain, res);
   return res;
 }
+/* ================= ПИСЬМА: код подтверждения и подтверждение заказа (EmailJS) =================
+   НАСТРОЙКИ EMAILJS — боевые. Public Key публичный по замыслу EmailJS (он и так виден в коде страницы);
+   секретного Private Key здесь нет и быть не должно. Переопределить можно через CHAPTERA_CONFIG.emailjs в config.js.
+   В кабинете EmailJS (Account → Security) стоит разрешить отправку только с домена сайта и включить лимит частоты.
+   demoMode: true — письма не уходят, код пишется только в консоль браузера (для разработки; в интерфейсе он не показывается).
+   Переменные шаблонов (имена должны совпадать с {{…}} в шаблонах EmailJS):
+   • template_fslnz6y — код: to_email, code;
+   • template_qf4lo2h — заказ принят: to_email, code, message, order_summary. */
+const EMAILJS = Object.freeze(Object.assign({
+  publicKey: '4qSqf6fyZTHFFdnkv',
+  serviceId: 'service_titg4pq',
+  verifyTemplate: 'template_fslnz6y',
+  confirmTemplate: 'template_qf4lo2h',
+  demoMode: false
+}, CONFIG.emailjs || {}));
+const EMAILJS_API = 'https://api.emailjs.com/api/v1.0/email/send';
+// 6 цифр (100000–999999) из криптографического генератора
+function makeCode(){
+  const a = new Uint32Array(1);
+  if(typeof crypto !== 'undefined' && crypto.getRandomValues) crypto.getRandomValues(a); else a[0] = Math.random()*4294967296 >>> 0;
+  return String(100000 + a[0] % 900000);
+}
+// SDK @emailjs/browser подключён в index.html (CDN); инициализация — один раз, с Public Key
+let emailjsReady = false;
+function emailjsInit(){
+  if(!emailjsReady && typeof window !== 'undefined' && window.emailjs && typeof window.emailjs.init === 'function'){
+    window.emailjs.init({publicKey: EMAILJS.publicKey}); emailjsReady = true;
+  }
+  return emailjsReady;
+}
+if(typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('load', emailjsInit);
+// ошибка отправки с понятной причиной: offline / timeout / network — проблемы связи; limit — слишком часто; service — сервис отказал
+function mailError(kind, detail){ const e = new Error('mail:' + kind + (detail ? ' ' + detail : '')); e.kind = kind; return e; }
+function classifyMailError(e){
+  if(e && e.kind) return e;
+  const st = e && typeof e.status === 'number' ? e.status : 0;
+  if(st === 429) return mailError('limit', e.text);
+  if(st >= 400) return mailError('service', st + ' ' + (e.text || ''));
+  if(typeof navigator !== 'undefined' && navigator.onLine === false) return mailError('offline');
+  return mailError('network', e && (e.text || e.message) || '');
+}
+/* Отправка письма по шаблону EmailJS. Через SDK, а если его не пустил блокировщик или CDN — тем же запросом к REST API EmailJS.
+   Ждём не дольше timeoutMs; ошибка приходит с полем kind (см. classifyMailError). */
+async function sendEmail(templateId, params, timeoutMs){
+  if(EMAILJS.demoMode){ console.info('[Chaptera · demoMode] письмо не отправлено:', templateId, params); return {demo:true}; }
+  if(typeof navigator !== 'undefined' && navigator.onLine === false) throw mailError('offline');
+  const job = emailjsInit()
+    ? window.emailjs.send(EMAILJS.serviceId, templateId, params)
+    : fetch(EMAILJS_API, {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({service_id:EMAILJS.serviceId, template_id:templateId, user_id:EMAILJS.publicKey, template_params:params})})
+        .then(async r=>{ if(!r.ok) throw {status:r.status, text:await r.text().catch(()=>'')}; return {status:r.status}; });
+  let timer = 0;
+  const limit = new Promise((_, rej)=>{ timer = setTimeout(()=>rej(mailError('timeout')), timeoutMs || 15000); });
+  try{ return await Promise.race([job, limit]); }
+  catch(e){ throw classifyMailError(e); }
+  finally{ clearTimeout(timer); }
+}
+// письмо с 6-значным кодом подтверждения email
+const sendVerifyCode = (email, code) => sendEmail(EMAILJS.verifyTemplate, {to_email:email, code});
+// сводка заказа для письма — обычный текст на языке клиента (в шаблоне стоит выводить с переносами строк)
+// names — названия на языке клиента из словаря страницы: {tier:'Стандарт', addon:'Свеча'}
+function orderSummaryText(o, l, names){
+  names = names || {};
+  const U = (QZ[l] || QZ.ru).ui, c = o.contact || {};
+  const rows = [
+    [U.orderNo, o.id],
+    [U.mailName, `${c.first || ''} ${c.last || ''}`.trim()],
+    ['Email', c.email],
+    [U.phone, c.phone],
+    [U.address, c.address],
+    [U.zip, c.zip],
+    [U.mailBox, `${names.tier || TIER_RU[o.tier] || o.tier} — ${o.price}`]
+  ];
+  if(o.premium){ rows.push([U.addon, names.addon || o.premium.addonName || o.premium.addon]); if(o.premium.card) rows.push([U.card, o.premium.card]); }
+  rows.push([U.mailPay, o.payLabel || (MODE === 'server' ? U.mailPayOnline : U.mailPayManual)]);
+  rows.push([U.mailComment, c.about || '—']);
+  return rows.map(([k, v])=>`${k}: ${v || '—'}`).join('\n');
+}
+// письмо «заказ принят»: тот же 6-значный код — номер подтверждения заказа
+function sendOrderConfirmation(o, l, names){
+  const U = QZ[l] ? QZ[l].ui : QZ.ru.ui, c = o.contact || {};
+  return sendEmail(EMAILJS.confirmTemplate, {
+    to_email: c.email,
+    code: o.confirmCode,
+    message: U.mailMessage.replace('{name}', c.first || ''),
+    order_summary: orderSummaryText(o, l, names)
+  });
+}
+
 /* ТОЧКА OTP: полное подтверждение владения ящиком.
    Когда понадобится 100% уверенность, что адрес принадлежит покупателю: сервер (папка server/) генерирует 6-значный код,
    отправляет его письмом через сервис рассылки (SendGrid, Mailgun, Postmark, Amazon SES или SMTP банка/хостинга),
    а форма показывает поле «Код из письма» перед отправкой заявки. Подключать здесь: после успешного checkEmailDomain
-   в index.html (функция checkContacts) вызвать api('/email/code', …) и дождаться ввода кода. Ключ сервиса рассылки — только на сервере. */
+   в index.html (функция checkContacts) вызвать api('/email/code', …) и дождаться ввода кода. Ключ сервиса рассылки — только на сервере.
+   СЕЙЧАС код отправляется через EmailJS прямо из браузера (блок выше): это надёжно отсекает опечатки и чужие адреса,
+   но код создаётся на странице, поэтому технически подкованный посетитель может увидеть его в инструментах разработчика.
+   Для полной гарантии перенесите создание и проверку кода на сервер. */
 
 /* ================= ЗАЯВКИ ================= */
 // Заявка — обычный JSON-объект. Все 15 ответов сохраняются готовым текстом на языке клиента (answers)
@@ -406,6 +501,8 @@ function buildOrder(src){
     tier: src.tier, price: PRICE[src.tier],
     premium: src.tier === 'prem' ? {addon: src.addon, addonName: ADDON_RU[src.addon] || src.addon, card: String(src.card || '').trim()} : null,
     contact,
+    // 6-значный код, которым клиент подтвердил email; он же — номер подтверждения заказа в письме
+    confirmCode: src.confirmCode ? String(src.confirmCode) : '',
     answers: inLang(src.lang),
     answersRu: src.lang === 'ru' ? null : inLang('ru'),
     raw: src.ans.map(a=>({sel:[...a.sel], text:a.text, other:a.other}))
@@ -469,7 +566,7 @@ function goPay(res){
   document.body.appendChild(f); f.submit();
 }
 
-window.Chaptera = Object.freeze({ORDERS_KEY, MODE, API, PAYMENTS, DEMO: !!CONFIG.demo, COMPANY, hasBackend: MODE === 'sheet', QM, QZ, PRICE, AMOUNT, STATUSES, TIER_RU, ADDON_RU,
+window.Chaptera = Object.freeze({EMAILJS, makeCode, sendEmail, sendVerifyCode, sendOrderConfirmation, orderSummaryText,ORDERS_KEY, MODE, API, PAYMENTS, DEMO: !!CONFIG.demo, COMPANY, hasBackend: MODE === 'sheet', QM, QZ, PRICE, AMOUNT, STATUSES, TIER_RU, ADDON_RU,
   PAY_STATUS, PAY_METHOD, LAST_PAY_KEY, checkEmail, checkEmailDomain, answerFor, orderAnswers, canTranslate, loadOrders, storeOrders, updateOrder, buildOrder, addOrder,
   saveOrderToBackend, serverCall, api, createOrder, startPayment, goPay});
 })();

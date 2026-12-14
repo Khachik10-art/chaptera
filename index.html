@@ -430,6 +430,21 @@ html.qz-open{overflow:hidden}
 .qz-paybtns .btn:disabled{opacity:.55;pointer-events:none}
 .qz-secure{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
 .qz-bad{color:#E59A7F;font-style:normal}
+/* шаг «Подтвердите email»: крупное поле для 6 цифр и повторная отправка через 30 секунд */
+.qz-vf{display:grid;gap:14px;justify-items:start;margin-top:6px}
+.qz-vf .qz-l{margin:0}
+.qz-code{max-width:260px;padding:14px 16px;text-align:center;font:600 28px/1 var(--text);letter-spacing:.42em;text-indent:.42em;font-variant-numeric:tabular-nums}
+.qz-code::placeholder{color:rgba(236,208,138,.22);letter-spacing:.42em}
+.qz-vf-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.qz-vf-row .btn{height:40px;padding:0 18px;font-size:15px}
+.qz-vf-row .btn:disabled{opacity:.45;cursor:default;transform:none}
+.qz-wait{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.qz-vf .qz-note{margin:0}
+.qz-ok{color:var(--gold-b);font-style:normal}
+.qz-cf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:4px 0 8px}
+.qz-cf .qz-note{margin:0}
+.qz-cf .btn{height:38px;padding:0 16px;font-size:14.5px}
+@media (max-width:759px){.qz-code{max-width:100%;width:100%;font-size:26px}.qz-vf{justify-items:stretch}}
 #toast{z-index:140}
 @media (max-width:600px){
   .qz-form{grid-template-columns:1fr}
@@ -1028,6 +1043,8 @@ body:not(.ready) .hero-in{opacity:0;transform:translateY(18px) scale(.94)}
   <span class="sf-copy">© Chaptera</span>
 </footer>
 
+<!-- EmailJS: письма с кодом подтверждения и подтверждением заказа (инициализация с Public Key — в chaptera-core.js) -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
 <script src="config.js"></script>
 <script src="chaptera-core.js"></script>
 <script>
@@ -2132,7 +2149,7 @@ addEventListener('keydown', e=>{
 });
 
 /* ================= ОПРОС: 15 вопросов (HY / EN / RU) — данные в chaptera-core.js, общем с admin.html ================= */
-const {QM, QZ, PRICE, answerFor, buildOrder, addOrder, MODE, PAYMENTS, DEMO, COMPANY, createOrder, startPayment, goPay, checkEmail, checkEmailDomain} = window.Chaptera;
+const {QM, QZ, PRICE, answerFor, buildOrder, addOrder, MODE, PAYMENTS, DEMO, COMPANY, createOrder, startPayment, goPay, checkEmail, checkEmailDomain, makeCode, sendVerifyCode, sendOrderConfirmation} = window.Chaptera;
 
 /* ================= ПОДВАЛ: продавец, условия, способы оплаты (это банк проверяет на сайте) ================= */
 (function footer(){
@@ -2160,13 +2177,14 @@ let qz = null;
 const QU = () => QZ[LANG].ui;
 function newQuiz(tier){
   return {tier, i:0, done:false, addon:'', card:'',
-    steps:[...QM.map((_,k)=>k), ...(tier === 'prem' ? ['addon'] : []), 'contacts', 'summary'],
+    steps:[...QM.map((_,k)=>k), ...(tier === 'prem' ? ['addon'] : []), 'contacts', 'verify', 'summary'],
     ans:QM.map(()=>({sel:[], text:'', other:''})), ct:{first:'',last:'',email:'',phone:'',address:'',zip:'',about:''}};
 }
 const answerText = k => answerFor(qz.ans, k, LANG);
 function summaryRows(){
   const U = QU(), rows = [[U.tariff, `${tr(qz.tier === 'prem' ? 'prem.name' : 'std.name')} — ${PRICE[qz.tier]}`]];
   if(qz.orderId) rows.unshift([U.orderNo, qz.orderId]);
+  if(qz.mail && qz.mail.verified) rows.splice(qz.orderId ? 1 : 0, 0, [U.confirmNo, qz.mail.code]);
   if(qz.tier === 'prem'){ rows.push([U.addon, tr('addon.' + qz.addon)], [U.card, qz.card.trim() || '—']); }
   const ct = qz.ct;
   rows.push([U.contacts, [`${ct.first} ${ct.last}`.trim(), ct.email, ct.phone, [ct.address, ct.zip].filter(Boolean).join(', '), ct.about].filter(Boolean).join('\n')]);
@@ -2222,16 +2240,24 @@ function renderStep(anim){
     h = `<h3 class="qz-q" id="qzQ">${esc(U.ctTitle)}</h3><p class="qz-hint">${esc(U.ctLead)}</p><div class="qz-form">` +
       CT.map(([k,req,type,ac])=>`<label class="qz-f"><span>${esc(U[k])}${req ? '<sup>*</sup>' : ''}</span><input class="qz-in" type="${type}" autocomplete="${ac}" data-k="ct.${k}" value="${esc(qz.ct[k])}"></label>`).join('') +
       `<label class="qz-f wide"><span>${esc(U.about)} <span class="qz-opt-l">(${esc(U.optShort)})</span></span><textarea class="qz-in" rows="3" data-k="ct.about">${esc(qz.ct.about)}</textarea></label></div>`;
+  } else if(s === 'verify'){
+    h = `<h3 class="qz-q" id="qzQ">${esc(U.vfTitle)}</h3><p class="qz-hint" id="vfLead"></p>
+      <div class="qz-vf"><label class="qz-l" for="vfCode">${esc(U.vfCodeL)}</label>
+      <input class="qz-in qz-code" id="vfCode" data-k="vcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••" value="${esc(qz.vcode || '')}" aria-describedby="vfMsg">
+      <div class="qz-vf-row"><button class="btn line" type="button" id="vfResend" data-act="code-resend">${esc(U.vfResend)}</button><span class="qz-wait" id="vfWait" aria-live="polite"></span></div>
+      <p class="qz-note" id="vfMsg" aria-live="polite"></p></div>`;
   } else {
     h = `<h3 class="qz-q" id="qzQ">${esc(U.smTitle)}</h3><dl class="qz-sum">` +
-      summaryRows().map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('') + `</dl>${payBlock(U)}` +
+      summaryRows().map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('') + `</dl>${cfBlock(U)}${payBlock(U)}` +
       `<dl class="qz-sum"><dt>${esc(U.answers)}</dt><dd><ol class="qz-ans">${L.q.map((x,k)=>`<li><b>${esc(x.q)}</b><span>${esc(answerText(k))}</span></li>`).join('')}</ol></dd></dl>
       <p class="qz-note"></p><button class="btn line" id="qzCopy" type="button">${esc(U.copy)}</button>`;
   }
   qzBody.innerHTML = h;
   qzErr.textContent = '';
   qzBack.textContent = U.back; qzBack.hidden = qz.i === 0 || s === 'summary';
-  qzNext.textContent = s === 'contacts' ? U.submit : s === 'summary' ? U.close : U.next;
+  qzNext.textContent = s === 'contacts' ? U.getCode : s === 'verify' ? U.vfBtn : s === 'summary' ? U.close : U.next;
+  if(s === 'verify'){ refreshVerify(); startVfTimer(); if(anim) setTimeout(()=>{ const c = $('#vfCode'); if(c && qzEl.classList.contains('open')) c.focus({preventScroll:true}); }, 80); }
+  else stopVfTimer();
   if(anim){ qzBody.classList.remove('in'); void qzBody.offsetWidth; qzBody.classList.add('in'); qzBody.scrollTop = 0; }
 }
 const markBad = k => { const n = qzBody.querySelector(`[data-k="ct.${k}"]`); if(n) n.classList.add('bad'); };
@@ -2265,8 +2291,78 @@ async function checkContacts(){
   const em = checkEmail(qz.ct.email);
   const r = await checkEmailDomain(em.domain, 4000);
   if(r === 'no_mx'){ markBad('email'); return emailMsg({code:'emailNoMx', domain:em.domain}); }
-  /* ТОЧКА OTP: здесь можно запросить код подтверждения на почту (см. checkEmailDomain в chaptera-core.js). */
   return '';
+}
+/* ================= ПОДТВЕРЖДЕНИЕ EMAIL КОДОМ (EmailJS) =================
+   После контактов на почту уходит 6-значный код (шаблон template_fslnz6y: to_email, code). Заказ сохраняется
+   только после верного кода; тот же код — номер подтверждения в письме «заказ принят» (template_qf4lo2h).
+   Код живёт 15 минут, на него 5 попыток; повторная отправка — не раньше чем через 30 секунд, всего 5 писем за визит.
+   Код хранится только в памяти страницы (не в localStorage) и не выводится в интерфейс. */
+const CODE_TTL = 15*60e3, CODE_TRIES = 5, RESEND_MS = 30e3, MAX_CODE_SENDS = 5;
+let codeSends = 0, vfTimer = 0;
+const mailErrText = e => { const U = QU(); return e === 'limit' ? U.mailLimit : e === 'service' ? U.mailSvc : e === 'tooMany' ? U.vfTooMany : U.mailNet; };
+async function sendCode(q){
+  const m = q.mail;
+  if(m.state === 'sending') return;
+  if(codeSends >= MAX_CODE_SENDS){ m.state = 'error'; m.err = 'tooMany'; m.at = Date.now(); refreshVerify(); return; }
+  const code = makeCode();
+  m.state = 'sending'; m.err = ''; m.at = Date.now(); m.resent = !!m.code;
+  refreshVerify();
+  try{
+    await sendVerifyCode(m.email, code);
+    codeSends++;
+    Object.assign(m, {code, exp:Date.now() + CODE_TTL, tries:0, state:'sent'});
+    q.vcode = '';
+  }catch(e){
+    console.warn('Chaptera: код не отправлен —', e && e.message);
+    m.state = 'error'; m.err = e && e.kind || 'network';
+  }
+  m.at = Date.now();          // 30 секунд до повторной отправки считаются от конца попытки
+  if(qz === q){ const c = $('#vfCode'); if(c && m.state === 'sent'){ c.value = ''; } refreshVerify(); }
+}
+// обновить надписи шага, не трогая то, что человек уже вводит
+function refreshVerify(){
+  if(!qz || qz.steps[qz.i] !== 'verify' || !qz.mail) return;
+  const U = QU(), m = qz.mail, lead = $('#vfLead'), msg = $('#vfMsg'), btn = $('#vfResend'), wait = $('#vfWait');
+  if(!lead) return;
+  lead.textContent = (m.state === 'sending' ? U.vfSending : m.state === 'error' && !m.code ? U.vfLeadErr : U.vfLead).replace('{e}', m.email);
+  const left = Math.ceil((m.at + RESEND_MS - Date.now()) / 1000);
+  const canResend = m.state !== 'sending' && left <= 0 && m.err !== 'tooMany';
+  btn.disabled = !canResend;
+  wait.textContent = m.state !== 'sending' && left > 0 && m.err !== 'tooMany' ? U.vfWait.replace('{s}', left) : '';
+  if(m.state === 'error'){ msg.className = 'qz-note qz-bad'; msg.textContent = mailErrText(m.err); }
+  else if(m.state === 'sent'){ msg.className = 'qz-note'; msg.textContent = (m.resent && left > 0 ? U.vfSent.replace('{e}', m.email) + '. ' : '') + U.vfSpam; }
+  else { msg.className = 'qz-note'; msg.textContent = ''; }
+  qzNext.disabled = m.state === 'sending';
+}
+function startVfTimer(){ if(!vfTimer) vfTimer = setInterval(refreshVerify, 1000); }
+function stopVfTimer(){ clearInterval(vfTimer); vfTimer = 0; qzNext.disabled = false; }
+// проверка введённого кода; '' — код верный
+function checkCode(){
+  const U = QU(), m = qz.mail, v = String(qz.vcode || '').replace(/\D/g, '');
+  if(!m || m.state === 'sending') return null;
+  if(!m.code) return m.state === 'error' ? mailErrText(m.err) : U.vfNoCode;
+  if(v.length !== 6) return U.vfEmpty;
+  if(m.tries >= CODE_TRIES) return U.vfLocked;
+  if(Date.now() > m.exp) return U.vfExpired;
+  if(v !== m.code){ m.tries++; return m.tries >= CODE_TRIES ? U.vfLocked : U.vfWrong.replace('{n}', CODE_TRIES - m.tries); }
+  return '';
+}
+// письмо «заказ принят» с номером подтверждения и сводкой (после того как заявка сохранена)
+function sendConfirmation(q){
+  if(!q.order) return;
+  q.cf = 'sending'; if(qz === q && q.steps[q.i] === 'summary') renderStep(false);
+  const names = {tier: tr(q.tier === 'prem' ? 'prem.name' : 'std.name'), addon: q.addon ? tr('addon.' + q.addon) : ''};
+  sendOrderConfirmation(q.order, q.lang, names)
+    .then(()=>{ q.cf = 'sent'; }, e=>{ console.warn('Chaptera: подтверждение заказа не отправлено —', e && e.message); q.cf = 'error'; })
+    .finally(()=>{ if(qz === q && qzEl.classList.contains('open') && q.steps[q.i] === 'summary') renderStep(false); });
+}
+function cfBlock(U){
+  if(!qz.cf) return '';
+  const e = esc(qz.ct.email.trim());
+  if(qz.cf === 'sending') return `<div class="qz-cf"><p class="qz-note">${esc(U.cfSending).replace('{e}', e)}</p></div>`;
+  if(qz.cf === 'sent') return `<div class="qz-cf"><p class="qz-note qz-ok">${esc(U.cfSent).replace('{e}', e)}</p></div>`;
+  return `<div class="qz-cf"><p class="qz-note qz-bad">${esc(U.cfFail)}</p><button class="btn line" type="button" data-act="cf-retry">${esc(U.cfRetry)}</button></div>`;
 }
 function openQuiz(tier){
   if(!qz || qz.tier !== tier || qz.done) qz = newQuiz(tier);
@@ -2290,10 +2386,25 @@ qzNext.addEventListener('click', async ()=>{
     qzNext.disabled = false;
     if(qz !== q0 || qz.steps[qz.i] !== 'contacts') return;      // окно закрыли или вернулись назад, пока шла проверка
     qzErr.textContent = e2; if(e2) return;
+    // код на почту: новый — если адрес сменился или прежний код уже недействителен
+    const email = qz.ct.email.trim(), m = qz.mail;
+    const stale = !m || m.email.toLowerCase() !== email.toLowerCase() || (m.state === 'sent' && (Date.now() > m.exp || m.tries >= CODE_TRIES));
+    if(stale){ qz.mail = {email, code:'', exp:0, tries:0, state:'', err:'', at:0}; qz.vcode = ''; sendCode(qz); }
+    qz.i++; renderStep(true);
+    return;
+  }
+  if(qz.steps[qz.i] === 'verify'){
+    const e3 = checkCode();
+    if(e3 === null) return;
+    if(e3){ qzErr.textContent = e3; const c = $('#vfCode'); if(c){ c.classList.add('bad'); c.select(); } refreshVerify(); return; }
+    qz.mail.verified = true;
+    qz.i++; qz.done = true;
+    // email подтверждён — заявка сохраняется (один раз) и уходит в saveOrderToBackend, затем письмо «заказ принят»
+    if(!qz.orderId) submitOrder();
+    renderStep(true);
+    return;
   }
   qz.i++;
-  // контакты подтверждены — заявка сохраняется (один раз) и уходит в saveOrderToBackend
-  if(qz.steps[qz.i] === 'summary'){ qz.done = true; if(!qz.orderId) submitOrder(); }
   renderStep(true);
 });
 qzBack.addEventListener('click', ()=>{ if(qz.i > 0){ qz.i--; renderStep(true); } });
@@ -2305,6 +2416,8 @@ qzBody.addEventListener('click', e=>{
   const pb = e.target.closest('[data-pay]');
   if(pb){ payNow(pb.dataset.pay); return; }
   if(e.target.closest('[data-act="resend"]')){ submitOrder(); renderStep(false); return; }
+  if(e.target.closest('[data-act="code-resend"]')){ qzErr.textContent = ''; sendCode(qz); return; }
+  if(e.target.closest('[data-act="cf-retry"]')){ sendConfirmation(qz); return; }
   if(e.target.closest('#qzCopy')){
     const ok = ()=>toast(QU().copied), no = ()=>toast(QU().copyFail);
     try{ navigator.clipboard.writeText(summaryText()).then(ok, no); }catch(_){ no(); }
@@ -2324,22 +2437,33 @@ qzBody.addEventListener('click', e=>{
   const oth = qzBody.querySelector('.qz-other');
   if(oth){ const show = a.sel.includes(QZ[LANG].q[s].o.length-1); oth.classList.toggle('hide', !show); if(show && k === QZ[LANG].q[s].o.length-1) oth.focus(); }
 });
+qzBody.addEventListener('keydown', e=>{ if(e.key === 'Enter' && e.target.id === 'vfCode'){ e.preventDefault(); qzNext.click(); } });
 qzBody.addEventListener('input', e=>{
   const k = e.target.dataset.k; if(!k) return;
   const s = qz.steps[qz.i], v = e.target.value;
   if(k.startsWith('ct.')){ qz.ct[k.slice(3)] = v; e.target.classList.remove('bad'); }
+  else if(k === 'vcode'){
+    const d = v.replace(/\D/g, '').slice(0, 6);
+    if(d !== v) e.target.value = d;
+    qz.vcode = d; e.target.classList.remove('bad'); qzErr.textContent = '';
+  }
   else if(k === 'card') qz.card = v;
   else qz.ans[s][k] = v;
 });
 
 /* ================= ЗАЯВКА: сохранение (формат заявки и saveOrderToBackend — в chaptera-core.js) ================= */
 function submitOrder(){
-  const src = {tier:qz.tier, addon:qz.addon, card:qz.card, ans:qz.ans, ct:qz.ct, lang:LANG};
-  if(MODE !== 'server'){ qz.orderId = addOrder(buildOrder(src)).id; return; }
+  const src = {tier:qz.tier, addon:qz.addon, card:qz.card, ans:qz.ans, ct:qz.ct, lang:LANG, confirmCode: qz.mail && qz.mail.verified ? qz.mail.code : ''};
+  qz.lang = LANG;
+  if(MODE !== 'server'){ qz.order = addOrder(buildOrder(src)); qz.orderId = qz.order.id; sendConfirmation(qz); return; }
   // свой сервер: заявка проверяется и сохраняется там, в ответ — номер заявки и ключ для оплаты
   const q = qz;
   q.sending = true; q.sendErr = false;
-  createOrder(src).then(r=>{ q.orderId = r.id; q.token = r.token; q.methods = r.payments; }, ()=>{ q.sendErr = true; })
+  createOrder(src).then(r=>{
+    q.orderId = r.id; q.token = r.token; q.methods = r.payments;
+    q.order = Object.assign(buildOrder(src), {id: r.id});
+    sendConfirmation(q);
+  }, ()=>{ q.sendErr = true; })
     .finally(()=>{ q.sending = false; if(qz === q && qzEl.classList.contains('open') && q.steps[q.i] === 'summary') renderStep(false); });
 }
 

@@ -372,7 +372,7 @@ function admRenderDetail(o){
       ['Имя', or(c.first)], ['Фамилия', or(c.last)],
       ['Email', c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : or('')],
       ['Телефон', c.phone ? `<a href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">${esc(c.phone)}</a>` : or('')],
-      ['Адрес доставки', or(c.address)], ['Почтовый индекс', or(c.zip)], ['О себе', or(c.about)]])}</section>
+      ['Адрес доставки', or(c.address)], ['Почтовый индекс', or(c.zip)], ['О себе', or(c.about)], ['Email подтверждён кодом', o.confirmCode ? esc(o.confirmCode) : or('')]])}</section>
     <section class="adm-sec"><h3>Ответы на опрос · ${ans.length}${tr ? `<span class="adm-seg"><button type="button" data-act="ans-orig" class="${ru ? '' : 'on'}">Как ответил · ${esc(String(o.lang).toUpperCase())}</button><button type="button" data-act="ans-ru" class="${ru ? 'on' : ''}">Перевод · RU</button></span>` : ''}</h3>
       <ol class="adm-ans">${ans.map(x=>`<li><span class="n">${x.n}</span><span class="q">${esc(x.q)}</span>${ansHtml(x)}</li>`).join('')}</ol>
     </section>
@@ -409,7 +409,7 @@ function orderText(o){
   const L = [`Chaptera — заявка ${o.id}`, `Дата: ${fmtDate(o.createdAt)}`, `Язык опроса: ${LANG_NAME[o.lang] || o.lang} (${String(o.lang).toUpperCase()})`, `Статус: ${ST[o.status] || o.status}`, '', `Тариф: ${tierLabel(o)}`];
   if(o.payment) L.push(`Оплата: ${PAY_STATUS[payOf(o)] || payOf(o)}${o.payment.paidAt ? ' · ' + fmtDate(o.payment.paidAt) : ''}`);
   if(o.premium) L.push(`Дополнение: ${o.premium.addonName}`, `Текст открытки: ${o.premium.card || '—'}`);
-  L.push('', 'Контакты:', `Имя: ${c.first}`, `Фамилия: ${c.last}`, `Email: ${c.email}`, `Телефон: ${c.phone}`, `Адрес: ${c.address || '—'}`, `Почтовый индекс: ${c.zip || '—'}`, `О себе: ${c.about || '—'}`, '', 'Ответы на опрос:');
+  L.push('', 'Контакты:', `Имя: ${c.first}`, `Фамилия: ${c.last}`, `Email: ${c.email}`, `Телефон: ${c.phone}`, `Адрес: ${c.address || '—'}`, `Почтовый индекс: ${c.zip || '—'}`, `Код подтверждения email: ${o.confirmCode || '—'}`, `О себе: ${c.about || '—'}`, '', 'Ответы на опрос:');
   ans.forEach(x=>L.push(`${x.n}. ${x.q}`, ...(x.items.length > 1 ? x.items.map(i=>`  • ${i}`) : [`— ${x.items[0] || 'нет ответа'}`])));
   return L.join('\n');
 }
