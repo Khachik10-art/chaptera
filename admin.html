@@ -163,7 +163,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
       <div class="adm-seg" id="admTier" role="group" aria-label="Тариф">
         <button type="button" data-tier="all" class="on">Все<i></i></button><button type="button" data-tier="std">Стандарт<i></i></button><button type="button" data-tier="prem">Премиум<i></i></button>
       </div>
-      <input class="qz-in adm-search" id="admQ" type="search" placeholder="Поиск: имя, фамилия, email, телефон" aria-label="Поиск по заявкам">
+      <input class="qz-in adm-search" id="admQ" type="search" placeholder="Поиск: имя, email, телефон, № заявки или 6-значный код" aria-label="Поиск по заявкам">
       <select class="adm-sel" id="admSt" aria-label="Статус"></select>
       <select class="adm-sel" id="admPay" aria-label="Оплата" hidden>
         <option value="all">Любая оплата</option><option value="paid">Оплачено</option><option value="unpaid">Не оплачено</option><option value="pending">Ожидает оплаты</option>
@@ -191,7 +191,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 const ADMIN_PASSWORD_SHA256 = '744a2d34dc333ad27d50ea5f7aabb4b31d9d842952597797a880791ae239687d';
 
 const {ORDERS_KEY, QM, QZ, STATUSES, TIER_RU, orderAnswers, canTranslate, loadOrders, storeOrders, updateOrder, buildOrder, addOrder, serverCall,
-  MODE, api, PAY_STATUS, PAY_METHOD} = window.Chaptera;
+  MODE, api, PAY_STATUS, PAY_METHOD, makeCode} = window.Chaptera;
 // три режима: server — свой сервер Chaptera (пароль проверяет сервер); sheet — Google Таблица напрямую; local — заявки этого браузера
 const server = MODE === 'server', remote = MODE !== 'local';
 let orders = [], admKey = '', loading = false, loadErr = '';
@@ -321,7 +321,7 @@ function admFiltered(all){
   return all.filter(o =>
     (adm.tier === 'all' || o.tier === adm.tier) && (adm.st === 'all' || o.status === adm.st) &&
     (adm.pay === 'all' || (adm.pay === 'unpaid' ? !['paid','pending'].includes(payOf(o)) : payOf(o) === adm.pay)) &&
-    (!q || [o.contact.first, o.contact.last, fullName(o), o.contact.email, o.contact.phone, o.id].some(v => String(v || '').toLowerCase().includes(q)) ||
+    (!q || [o.contact.first, o.contact.last, fullName(o), o.contact.email, o.contact.phone, o.id, o.confirmCode].some(v => String(v || '').toLowerCase().includes(q)) ||
       (qd.length >= 3 && String(o.contact.phone || '').replace(/\D/g, '').includes(qd)))
   ).sort((a,b)=> String(b.createdAt).localeCompare(String(a.createdAt)));
 }
@@ -356,7 +356,7 @@ function admRenderDetail(o){
     <button class="btn line sm adm-back" type="button" data-act="back">← К списку</button>
     <div class="adm-dh">
       <div><h2>${esc(fullName(o))}</h2>
-        <div class="adm-meta"><span>${esc(o.id)}</span><span>· ${esc(fmtDate(o.createdAt))}${sync}</span>
+        <div class="adm-meta"><span>${esc(o.id)}</span>${o.confirmCode ? `<span>· код ${esc(o.confirmCode)}</span>` : ''}<span>· ${esc(fmtDate(o.createdAt))}${sync}</span>
           <span class="tag">${esc(String(o.lang).toUpperCase())} · ${esc(LANG_NAME[o.lang] || o.lang)}</span>${o.source === 'test' ? '<span class="tag test">тестовая</span>' : ''}</div></div>
       <div class="adm-dacts">
         <button class="btn line sm" type="button" data-act="copy">Копировать сводку</button>
@@ -454,7 +454,8 @@ function makeTest(tier){
     return a;
   });
   const {lang, ...ct} = p;
-  return {tier, lang, source:'test', addon: Math.random() < .5 ? 'glass' : 'candle', card:T.card, ans, ct:{...ct, about:T.about}};
+  // тестовой заявке — свой 6-значный код, как у заявки, подтверждённой по почте (по нему работает поиск)
+  return {tier, lang, source:'test', addon: Math.random() < .5 ? 'glass' : 'candle', card:T.card, ans, ct:{...ct, about:T.about}, confirmCode: makeCode()};
 }
 
 admEl.addEventListener('click', e=>{

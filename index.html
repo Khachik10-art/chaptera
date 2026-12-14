@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chaptera — книжная лавка редких изданий</title>
-<meta name="claude:search" content="Chaptera, an interactive bookshop page: 3D books orbit the screen and can be thrown, opened and leafed through, with search, a shelf and category filters. Dark swamp-green baroque style with gold and frosted glass. Scrolling down shows Standard and Premium mystery book box offers. Interface in Armenian, English and Russian.">
+<title>Chaptera — книги, подобранные лично для вас</title>
+<meta name="claude:search" content="Chaptera, a personal book-selection service (not a publisher or a bookshop): we choose books for each reader and source them from various publishers and shops. Interactive page: 3D books orbit the screen and can be thrown, opened and leafed through, with search, a shelf and category filters. Dark swamp-green baroque style with gold and frosted glass. Scrolling down shows Standard and Premium mystery book box offers. Interface in Armenian, English and Russian.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cormorant+Unicase:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Noto+Serif+Armenian:wght@400;600;700&family=Noto+Sans+Armenian:wght@600;800&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
-   CHAPTERA — антикварная лавка XVII–XVIII вв.: болотная зелень,
+   CHAPTERA — личный подбор книг в эстетике XVII–XVIII вв.: болотная зелень,
    мох и олива, матовое стекло и золото. Структура и логика страницы не тронуты.
    ===================================================================== */
 :root{
@@ -44,7 +44,7 @@ html.intro-on{overflow:hidden}
 body{font-family:var(--text);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
 /* зерно старой бумаги / пыль на стекле */
 body::before{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:var(--paper-grain);background-size:240px 240px}
-/* виньетка, как свет свечи в лавке */
+/* виньетка, как свет свечи в старинной библиотеке */
 body::after{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:0;pointer-events:none;transform:translateZ(0);
   background:
     radial-gradient(ellipse 78% 70% at 50% 50%,transparent 48%,rgba(4,2,2,.7)),
@@ -774,7 +774,7 @@ body:not(.ready) .hero-in{opacity:0;transform:translateY(18px) scale(.94)}
     <div class="i-f i-top"></div>
     <div class="i-f i-bot"></div>
     <div class="i-f i-pages"><div class="i-light"></div><i class="i-cast" style="--cdl:1.30s;--cdu:.8s"></i>
-      <div class="i-title"><div class="i-logo">Chaptera</div><div class="i-rule">❦</div><div class="i-micro"><span data-i18n="intro.l1">КНИЖНАЯ ЛАВКА</span><br><span data-i18n="intro.l2">РЕДКИХ ИЗДАНИЙ</span></div></div>
+      <div class="i-title"><div class="i-logo">Chaptera</div><div class="i-rule">❦</div><div class="i-micro"><span data-i18n="intro.l1">КНИГИ, ИЗБРАННЫЕ</span><br><span data-i18n="intro.l2">ЛИЧНО ДЛЯ ВАС</span></div></div>
     </div>
     <div class="i-f i-leaf" style="--z:0.2px;--to:-154deg;--dl:1.3s;--du:0.8s;--cdl:1.05s;--cdu:0.85s"><div class="i-s1"><div class="i-pf"><div class="i-pc" data-engr="1"></div><i class="i-cast"></i></div><div class="i-pb"></div><div class="i-s2"><div class="i-pf"><div class="i-pc" data-engr="1"></div><i class="i-curl"></i></div><div class="i-pb"></div></div></div></div>
     <div class="i-f i-leaf" style="--z:0.4px;--to:-155deg;--dl:1.05s;--du:0.85s;--cdl:0.75s;--cdu:0.92s"><div class="i-s1"><div class="i-pf"><div class="i-pc" data-engr="0"></div><i class="i-cast"></i></div><div class="i-pb"></div><div class="i-s2"><div class="i-pf"><div class="i-pc" data-engr="0"></div><i class="i-curl"></i></div><div class="i-pb"></div></div></div></div>
@@ -998,7 +998,7 @@ body:not(.ready) .hero-in{opacity:0;transform:translateY(18px) scale(.94)}
 <section class="boxes" id="boxes">
   <header class="bx-head">
     <h2 class="bx-title" data-i18n="bx.title">Книга, подобранная втайне</h2>
-    <p class="bx-lead" data-i18n="bx.lead">Вы проходите короткий опрос — мы тайно подбираем для вас идеальную книгу.</p>
+    <p class="bx-lead" data-i18n="bx.lead">Вы проходите короткий опрос — мы втайне подбираем книгу именно для вас, отыскиваем её у разных издательств и в книжных магазинах и бережно собираем ваш бокс.</p>
   </header>
   <div class="bx-grid">
     <article class="bx-card" data-box="standard">
@@ -1085,12 +1085,12 @@ const AURA = [
 const LANGS = ['hy','en','ru'];
 const I18N = {
   ru:{
-    'doc.title':'Chaptera — книжная лавка редких изданий','lang.aria':'Язык',
+    'doc.title':'Chaptera — книги, подобранные лично для вас','lang.aria':'Язык',
     'search.ph':'Искать в архиве Chaptera…','search.aria':'Поиск по каталогу',
     'shelf':'Моя полка','seg.orbit':'Орбита','seg.grid':'Сетка','cta':'Смотреть собрание','cta.back':'Вернуться на орбиту',
     'hints':'Тяните, чтобы бросить · Нажмите, чтобы открыть · Перелистните страницу',
     'flip.hint':'Перелистните, чтобы перейти дальше',
-    'intro.l1':'КНИЖНАЯ ЛАВКА','intro.l2':'РЕДКИХ ИЗДАНИЙ',
+    'intro.l1':'КНИГИ, ИЗБРАННЫЕ','intro.l2':'ЛИЧНО ДЛЯ ВАС',
     'p.by':'соч.','p.pages':'страниц','p.ed':'издание','p.rate':'хранители',
     'p.leaf':'Листать образец','p.add':'На мою полку','p.added':'На вашей полке ✓',
     'a.close':'Закрыть','a.prev':'Предыдущая','a.next':'Следующая',
@@ -1098,9 +1098,8 @@ const I18N = {
     'res.head':'Найдено в каталоге','res.empty':'В каталоге не найдено… Попробуйте иное имя или рубрику.',
     't.throw':['Бросок, достойный Ньютона.','Фолиант всегда возвращается на полку.','Гравитация — лишь гипотеза.'],
     't.removed':'Фолиант снят с полки','t.added':'«{t}» — на вашей полке',
-    't.quiz':'Опрос скоро появится — следите за Chaptera',
     'bx.title':'Книга, подобранная втайне',
-    'bx.lead':'Вы проходите короткий опрос — мы тайно подбираем для вас идеальную книгу.',
+    'bx.lead':'Вы проходите короткий опрос — мы втайне подбираем книгу именно для вас, отыскиваем её у разных издательств и в книжных магазинах и бережно собираем ваш бокс.',
     'std.name':'Стандарт-версия',
     'std.i1':'Опрос о ваших вкусах и настроении',
     'std.i2':'Тайный подбор книги — интрига до самой распаковки',
@@ -1117,12 +1116,12 @@ const I18N = {
     'price':'Цена уточняется','choose':'Выбрать'
   },
   en:{
-    'doc.title':'Chaptera — a bookshop of rare editions','lang.aria':'Language',
+    'doc.title':'Chaptera — books chosen just for you','lang.aria':'Language',
     'search.ph':'Search the Chaptera archive…','search.aria':'Search the catalogue',
     'shelf':'My shelf','seg.orbit':'Orbit','seg.grid':'Grid','cta':'View the collection','cta.back':'Back to the orbit',
     'hints':'Drag to throw · Click to open · Flip the page',
     'flip.hint':'Flip to turn to the next page',
-    'intro.l1':'A BOOKSHOP OF','intro.l2':'RARE EDITIONS',
+    'intro.l1':'BOOKS CHOSEN','intro.l2':'FOR YOU ALONE',
     'p.by':'by','p.pages':'pages','p.ed':'edition','p.rate':'keepers',
     'p.leaf':'Leaf through','p.add':'Add to my shelf','p.added':'On your shelf ✓',
     'a.close':'Close','a.prev':'Previous','a.next':'Next',
@@ -1130,9 +1129,8 @@ const I18N = {
     'res.head':'Found in the catalogue','res.empty':'Nothing found… Try another name or category.',
     't.throw':['A throw worthy of Newton.','A folio always returns to its shelf.','Gravity is merely a hypothesis.'],
     't.removed':'Removed from your shelf','t.added':'“{t}” is on your shelf',
-    't.quiz':'The questionnaire is coming soon',
     'bx.title':'A book chosen for you in secret',
-    'bx.lead':'You take a short questionnaire — we secretly choose the perfect book for you.',
+    'bx.lead':'You take a short questionnaire — we secretly choose a book just for you, seek it out from a range of publishers and bookshops, and assemble your box with care.',
     'std.name':'Standard',
     'std.i1':'A questionnaire about your tastes and mood',
     'std.i2':'Secret book selection — the mystery lasts until you unbox it',
@@ -1149,12 +1147,12 @@ const I18N = {
     'price':'Price to be announced','choose':'Choose'
   },
   hy:{
-    'doc.title':'Chaptera — հազվագյուտ հրատարակությունների գրախանութ','lang.aria':'Լեզու',
+    'doc.title':'Chaptera — ձեզ համար ընտրված գրքեր','lang.aria':'Լեզու',
     'search.ph':'Որոնել Chaptera-ի արխիվում…','search.aria':'Որոնում կատալոգում',
     'shelf':'Իմ դարակը','seg.orbit':'Ուղեծիր','seg.grid':'Ցանց','cta':'Դիտել հավաքածուն','cta.back':'Վերադառնալ ուղեծիր',
     'hints':'Քաշեք՝ նետելու համար · Սեղմեք՝ բացելու համար · Թերթեք էջը',
     'flip.hint':'Թերթեք հաջորդ էջը',
-    'intro.l1':'ՀԱԶՎԱԳՅՈՒՏ','intro.l2':'ՀՐԱՏԱՐԱԿՈՒԹՅՈՒՆՆԵՐ',
+    'intro.l1':'ԳՐՔԵՐ՝ ԸՆՏՐՎԱԾ','intro.l2':'ՀԵՆՑ ՁԵԶ ՀԱՄԱՐ',
     'p.by':'հեղ.','p.pages':'էջ','p.ed':'հրատ.','p.rate':'պահապաններ',
     'p.leaf':'Թերթել նմուշը','p.add':'Ավելացնել դարակիս','p.added':'Ձեր դարակում է ✓',
     'a.close':'Փակել','a.prev':'Նախորդը','a.next':'Հաջորդը',
@@ -1162,9 +1160,8 @@ const I18N = {
     'res.head':'Գտնվել է կատալոգում','res.empty':'Ոչինչ չի գտնվել… Փորձեք այլ անուն կամ բաժին։',
     't.throw':['Նետում՝ Նյուտոնին արժանի։','Գիրքը միշտ վերադառնում է դարակ։','Ձգողությունը ընդամենը վարկած է։'],
     't.removed':'Գիրքը հանվեց դարակից','t.added':'«{t}»՝ ձեր դարակում է',
-    't.quiz':'Հարցումը շուտով կհայտնվի',
     'bx.title':'Գաղտնի ընտրված գիրք',
-    'bx.lead':'Դուք անցնում եք կարճ հարցում, իսկ մենք գաղտնի ընտրում ենք ձեզ համար կատարյալ գիրքը։',
+    'bx.lead':'Դուք անցնում եք կարճ հարցում, իսկ մենք գաղտնի ընտրում ենք հենց ձեզ համար նախատեսված գիրքը, գտնում և ձեռք ենք բերում այն տարբեր հրատարակչություններից ու խանութներից և խնամքով հավաքում ձեր բոքսը։',
     'std.name':'Ստանդարտ տարբերակ',
     'std.i1':'Հարցում ձեր ճաշակի և տրամադրության մասին',
     'std.i2':'Գրքի գաղտնի ընտրություն՝ ինտրիգը մինչև բացելը',
@@ -2325,13 +2322,13 @@ function refreshVerify(){
   if(!qz || qz.steps[qz.i] !== 'verify' || !qz.mail) return;
   const U = QU(), m = qz.mail, lead = $('#vfLead'), msg = $('#vfMsg'), btn = $('#vfResend'), wait = $('#vfWait');
   if(!lead) return;
-  lead.textContent = (m.state === 'sending' ? U.vfSending : m.state === 'error' && !m.code ? U.vfLeadErr : U.vfLead).replace('{e}', m.email);
+  lead.textContent = (m.state === 'sending' ? U.vfSending : m.state === 'error' && !m.code ? U.vfLeadErr : U.vfLead).replace('{e}', () => m.email);
   const left = Math.ceil((m.at + RESEND_MS - Date.now()) / 1000);
   const canResend = m.state !== 'sending' && left <= 0 && m.err !== 'tooMany';
   btn.disabled = !canResend;
   wait.textContent = m.state !== 'sending' && left > 0 && m.err !== 'tooMany' ? U.vfWait.replace('{s}', left) : '';
   if(m.state === 'error'){ msg.className = 'qz-note qz-bad'; msg.textContent = mailErrText(m.err); }
-  else if(m.state === 'sent'){ msg.className = 'qz-note'; msg.textContent = (m.resent && left > 0 ? U.vfSent.replace('{e}', m.email) + '. ' : '') + U.vfSpam; }
+  else if(m.state === 'sent'){ msg.className = 'qz-note'; msg.textContent = (m.resent && left > 0 ? U.vfSent.replace('{e}', () => m.email) + '. ' : '') + U.vfSpam; }
   else { msg.className = 'qz-note'; msg.textContent = ''; }
   qzNext.disabled = m.state === 'sending';
 }
@@ -2360,8 +2357,8 @@ function sendConfirmation(q){
 function cfBlock(U){
   if(!qz.cf) return '';
   const e = esc(qz.ct.email.trim());
-  if(qz.cf === 'sending') return `<div class="qz-cf"><p class="qz-note">${esc(U.cfSending).replace('{e}', e)}</p></div>`;
-  if(qz.cf === 'sent') return `<div class="qz-cf"><p class="qz-note qz-ok">${esc(U.cfSent).replace('{e}', e)}</p></div>`;
+  if(qz.cf === 'sending') return `<div class="qz-cf"><p class="qz-note">${esc(U.cfSending).replace('{e}', () => e)}</p></div>`;
+  if(qz.cf === 'sent') return `<div class="qz-cf"><p class="qz-note qz-ok">${esc(U.cfSent).replace('{e}', () => e)}</p></div>`;
   return `<div class="qz-cf"><p class="qz-note qz-bad">${esc(U.cfFail)}</p><button class="btn line" type="button" data-act="cf-retry">${esc(U.cfRetry)}</button></div>`;
 }
 function openQuiz(tier){
