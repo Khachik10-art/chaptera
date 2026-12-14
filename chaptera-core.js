@@ -34,19 +34,25 @@ const COMPANY = {
 };
 
 /* ================= ОПРОС: 15 вопросов (HY / EN / RU) ================= */
-// t: text | one | multi; req — обязательный; other — последний вариант «Другое» с полем
+// t: text | one | multi; req — обязательный (сейчас обязательны все 15); other — последний вариант «Другое» с полем
 const QM = [
-  {t:'text'}, {t:'one',req:1}, {t:'one',req:1}, {t:'text'}, {t:'text'},
-  {t:'one',other:1}, {t:'one'}, {t:'multi',req:1}, {t:'one'}, {t:'one'},
-  {t:'multi',other:1}, {t:'multi',other:1}, {t:'one'}, {t:'multi',req:1}, {t:'multi',req:1}
+  {t:'text',req:1}, {t:'one',req:1}, {t:'one',req:1}, {t:'text',req:1}, {t:'text',req:1},
+  {t:'one',req:1,other:1}, {t:'one',req:1}, {t:'multi',req:1}, {t:'one',req:1}, {t:'one',req:1},
+  {t:'multi',req:1,other:1}, {t:'multi',req:1,other:1}, {t:'one',req:1}, {t:'multi',req:1}, {t:'multi',req:1}
 ];
 const PRICE = {std:'18 500 ֏', prem:'35 000 ֏'};
 const QZ = {
 ru:{ ui:{step:'Вопрос {n} из {t}',checkout:'Оформление заказа',back:'Назад',next:'Далее',submit:'Подтвердить заказ',close:'Закрыть',
-  one:'Выберите один вариант',multi:'Можно выбрать несколько вариантов',optional:'Необязательно, но так подбор будет точнее',textPh:'Ваш ответ…',otherPh:'Уточните свой вариант…',
-  req:'Пожалуйста, выберите хотя бы один вариант.',cardReq:'Напишите текст для открытки.',ctReq:'Заполните обязательные поля.',emailBad:'Проверьте адрес электронной почты.',phoneBad:'Проверьте номер телефона.',
-  pmTitle:'Ваше дополнение',pmLead:'Выберите, что положить в Премиум-ящик рядом с книгой, и напишите текст для персональной открытки.',
-  ctTitle:'Контактные данные',ctLead:'Куда доставить книгу, подобранную втайне.',first:'Имя',last:'Фамилия',email:'Электронная почта',phone:'Телефон',zip:'Почтовый индекс',about:'Дополнительная информация о себе',
+  one:'Выберите один вариант',multi:'Можно выбрать несколько вариантов',optional:'Ответьте своими словами — так подбор будет точнее',textPh:'Ваш ответ…',otherPh:'Уточните свой вариант…',
+  req:'Пожалуйста, выберите хотя бы один вариант.',textReq:'Пожалуйста, напишите ответ.',otherReq:'Уточните свой вариант в поле «Другое».',addonReq:'Выберите стакан или свечу.',optShort:'необязательно',
+  ctReq:'Заполните обязательные поля.',phoneBad:'Проверьте номер телефона.',zipBad:'Проверьте почтовый индекс.',addrBad:'Укажите полный адрес: город, улица, дом.',
+  emailBad:'Проверьте адрес почты: он должен выглядеть как name@domain.com.',emailSpace:'В адресе почты не должно быть пробелов.',
+  emailLocal:'Часть адреса до «@» слишком длинная или содержит недопустимые символы.',emailDomain:'Проверьте часть адреса после «@»: домен указан неверно.',
+  emailGmail:'В адресе Gmail до «@» должно быть от 6 до 30 символов: латинские буквы, цифры и точки.',
+  emailFake:'Этот адрес похож на ненастоящий. Укажите почту, которой вы пользуетесь: по ней мы свяжемся с вами по заказу.',
+  emailTypo:'Проверьте адрес почты — возможно, опечатка в домене. Вы имели в виду {s}?',emailNoMx:'Домен {d} не принимает почту. Проверьте адрес или укажите другую почту.',emailChecking:'Проверяем адрес почты…',
+  pmTitle:'Ваше дополнение',pmLead:'Выберите, что положить в Премиум-ящик рядом с книгой, и при желании напишите текст для персональной открытки.',
+  ctTitle:'Контактные данные',ctLead:'Куда доставить книгу, подобранную втайне.',first:'Имя',last:'Фамилия',email:'Электронная почта',phone:'Телефон',address:'Адрес доставки',zip:'Почтовый индекс',about:'Дополнительная информация о себе',
   smTitle:'Сводка заказа',tariff:'Тариф',answers:'Ответы на опрос',addon:'Дополнение',card:'Текст открытки',contacts:'Контакты',orderNo:'Номер заявки',
   note:'Онлайн-отправка и оплата заказов скоро появятся. Пока скопируйте сводку и отправьте её Chaptera.',copy:'Копировать сводку',copied:'Сводка скопирована',copyFail:'Не удалось скопировать — выделите текст вручную',
   payTitle:'Оплата',payLead:'Заявка принята. Оплатите заказ — и мы начнём подбирать для вас книгу.',payCard:'Оплатить картой',payIdram:'Оплатить через Idram',
@@ -72,10 +78,16 @@ ru:{ ui:{step:'Вопрос {n} из {t}',checkout:'Оформление зак�
   {q:'Что ты хочешь чувствовать во время чтения книги?',o:['Напряжение и интерес','Глубокие мысли и вопросы','Вдохновение и мотивацию','Грусть и волнение','Радость и лёгкость','Удивление и неожиданные открытия','Хочу, чтобы книга изменила моё мировоззрение']}
  ]},
 en:{ ui:{step:'Question {n} of {t}',checkout:'Checkout',back:'Back',next:'Next',submit:'Confirm order',close:'Close',
-  one:'Choose one option',multi:'You can choose several options',optional:'Optional, but it makes the selection more precise',textPh:'Your answer…',otherPh:'Tell us more…',
-  req:'Please choose at least one option.',cardReq:'Please write the text for your card.',ctReq:'Please fill in the required fields.',emailBad:'Please check your email address.',phoneBad:'Please check your phone number.',
-  pmTitle:'Your extra',pmLead:'Choose what goes into the Premium box next to the book, and write the text for your personal card.',
-  ctTitle:'Contact details',ctLead:'Where should we deliver the book chosen for you in secret?',first:'First name',last:'Last name',email:'Email',phone:'Phone',zip:'Postal code',about:'Anything else about yourself',
+  one:'Choose one option',multi:'You can choose several options',optional:'Answer in your own words — it makes the selection more precise',textPh:'Your answer…',otherPh:'Tell us more…',
+  req:'Please choose at least one option.',textReq:'Please write your answer.',otherReq:'Please describe your option in the “Other” field.',addonReq:'Please choose a glass or a candle.',optShort:'optional',
+  ctReq:'Please fill in the required fields.',phoneBad:'Please check your phone number.',zipBad:'Please check your postal code.',addrBad:'Please enter your full address: city, street, building.',
+  emailBad:'Please check your email: it should look like name@domain.com.',emailSpace:'An email address cannot contain spaces.',
+  emailLocal:'The part before “@” is too long or contains characters that are not allowed.',emailDomain:'Please check the part after “@”: the domain is not valid.',
+  emailGmail:'A Gmail address needs 6 to 30 characters before “@”: Latin letters, digits and dots.',
+  emailFake:'This address does not look real. Please enter an email you actually use: we will contact you there about your order.',
+  emailTypo:'Please check your email — there may be a typo in the domain. Did you mean {s}?',emailNoMx:'The domain {d} does not accept email. Please check the address or use another one.',emailChecking:'Checking your email address…',
+  pmTitle:'Your extra',pmLead:'Choose what goes into the Premium box next to the book and, if you like, write the text for your personal card.',
+  ctTitle:'Contact details',ctLead:'Where should we deliver the book chosen for you in secret?',first:'First name',last:'Last name',email:'Email',phone:'Phone',address:'Delivery address',zip:'Postal code',about:'Anything else about yourself',
   smTitle:'Order summary',tariff:'Plan',answers:'Questionnaire answers',addon:'Extra',card:'Card text',contacts:'Contacts',orderNo:'Order number',
   note:'Online ordering and payment are coming soon. For now, copy the summary and send it to Chaptera.',copy:'Copy summary',copied:'Summary copied',copyFail:'Could not copy — please select the text manually',
   payTitle:'Payment',payLead:'Your order has been received. Pay for it and we will start choosing your book.',payCard:'Pay by card',payIdram:'Pay with Idram',
@@ -101,10 +113,16 @@ en:{ ui:{step:'Question {n} of {t}',checkout:'Checkout',back:'Back',next:'Next',
   {q:'What do you want to feel while reading the book?',o:['Tension and intrigue','Deep thoughts and questions','Inspiration and motivation','Sadness and emotion','Joy and lightness','Surprise and unexpected revelations','I want the book to change my worldview']}
  ]},
 hy:{ ui:{step:'Հարց {n}՝ {t}-ից',checkout:'Պատվերի ձևակերպում',back:'Հետ',next:'Առաջ',submit:'Հաստատել պատվերը',close:'Փակել',
-  one:'Ընտրեք մեկ տարբերակ',multi:'Կարող եք ընտրել մի քանի տարբերակ',optional:'Պարտադիր չէ, բայց այդպես ընտրությունն ավելի ճշգրիտ կլինի',textPh:'Ձեր պատասխանը…',otherPh:'Նշեք ձեր տարբերակը…',
-  req:'Խնդրում ենք ընտրել առնվազն մեկ տարբերակ։',cardReq:'Գրեք բացիկի տեքստը։',ctReq:'Լրացրեք պարտադիր դաշտերը։',emailBad:'Ստուգեք էլ. փոստի հասցեն։',phoneBad:'Ստուգեք հեռախոսահամարը։',
-  pmTitle:'Ձեր հավելումը',pmLead:'Ընտրեք, թե ինչ դնենք Պրեմիում արկղում գրքի կողքին, և գրեք անձնական բացիկի տեքստը։',
-  ctTitle:'Կոնտակտային տվյալներ',ctLead:'Ուր առաքենք գաղտնի ընտրված գիրքը։',first:'Անուն',last:'Ազգանուն',email:'Էլ. փոստ',phone:'Հեռախոս',zip:'Փոստային ինդեքս',about:'Լրացուցիչ տեղեկություն ձեր մասին',
+  one:'Ընտրեք մեկ տարբերակ',multi:'Կարող եք ընտրել մի քանի տարբերակ',optional:'Պատասխանեք ձեր բառերով․ այդպես ընտրությունն ավելի ճշգրիտ կլինի',textPh:'Ձեր պատասխանը…',otherPh:'Նշեք ձեր տարբերակը…',
+  req:'Խնդրում ենք ընտրել առնվազն մեկ տարբերակ։',textReq:'Խնդրում ենք գրել ձեր պատասխանը։',otherReq:'«Այլ» դաշտում նշեք ձեր տարբերակը։',addonReq:'Ընտրեք բաժակ կամ մոմ։',optShort:'ոչ պարտադիր',
+  ctReq:'Լրացրեք պարտադիր դաշտերը։',phoneBad:'Ստուգեք հեռախոսահամարը։',zipBad:'Ստուգեք փոստային ինդեքսը։',addrBad:'Նշեք ամբողջական հասցեն՝ քաղաք, փողոց, տուն։',
+  emailBad:'Ստուգեք էլ. փոստի հասցեն․ այն պետք է ունենա name@domain.com տեսքը։',emailSpace:'Էլ. փոստի հասցեում բացատներ չպետք է լինեն։',
+  emailLocal:'«@»-ից առաջ մասը չափազանց երկար է կամ պարունակում է անթույլատրելի նշաններ։',emailDomain:'Ստուգեք «@»-ից հետո մասը․ դոմենը սխալ է նշված։',
+  emailGmail:'Gmail հասցեում «@»-ից առաջ պետք է լինի 6-ից 30 նշան՝ լատինատառ, թվեր և կետեր։',
+  emailFake:'Այս հասցեն իրական չի թվում։ Նշեք այն էլ. փոստը, որից օգտվում եք․ դրանով կկապվենք ձեզ հետ պատվերի հարցով։',
+  emailTypo:'Ստուգեք էլ. փոստի հասցեն․ հնարավոր է՝ դոմենում վրիպակ կա։ Գուցե նկատի ունեիք {s}։',emailNoMx:'{d} դոմենը նամակներ չի ընդունում։ Ստուգեք հասցեն կամ նշեք այլ էլ. փոստ։',emailChecking:'Ստուգում ենք էլ. փոստի հասցեն…',
+  pmTitle:'Ձեր հավելումը',pmLead:'Ընտրեք, թե ինչ դնենք Պրեմիում արկղում գրքի կողքին, և ցանկության դեպքում գրեք անձնական բացիկի տեքստը։',
+  ctTitle:'Կոնտակտային տվյալներ',ctLead:'Ուր առաքենք գաղտնի ընտրված գիրքը։',first:'Անուն',last:'Ազգանուն',email:'Էլ. փոստ',phone:'Հեռախոս',address:'Առաքման հասցե',zip:'Փոստային ինդեքս',about:'Լրացուցիչ տեղեկություն ձեր մասին',
   smTitle:'Պատվերի ամփոփում',tariff:'Սակագին',answers:'Հարցման պատասխաններ',addon:'Հավելում',card:'Բացիկի տեքստ',contacts:'Կոնտակտներ',orderNo:'Հայտի համար',
   note:'Առցանց պատվերն ու վճարումը շուտով կհայտնվեն։ Առայժմ պատճենեք ամփոփումը և ուղարկեք Chaptera-ին։',copy:'Պատճենել ամփոփումը',copied:'Ամփոփումը պատճենված է',copyFail:'Չհաջողվեց պատճենել, ընտրեք տեքստը ձեռքով',
   payTitle:'Վճարում',payLead:'Հայտն ընդունված է։ Վճարեք պատվերը, և մենք կսկսենք ձեզ համար գիրք ընտրել։',payCard:'Վճարել քարտով',payIdram:'Վճարել Idram-ով',
@@ -256,6 +274,112 @@ function orderAnswers(order, l){
 // показывать ли переключатель «Как ответил / Перевод · RU»
 const canTranslate = order => order.lang !== 'ru' && !!(order.answersRu || order.raw);
 
+/* ================= ПРОВЕРКА EMAIL =================
+   Что можно проверить без своего сервера, и что нельзя:
+   • МОЖНО: формат адреса, длину частей, запрещённые символы, правила крупных почтовых сервисов (у Gmail имя — 6–30 знаков),
+     явные заглушки (asdf@, qweqwe@, test@…) и одноразовые ящики, опечатки в популярных доменах (gmial.com → gmail.com),
+     и есть ли у домена почтовые серверы (MX-записи) — запросом к Google Public DNS (уходит только домен, не весь адрес).
+   • НЕЛЬЗЯ: узнать из браузера, существует ли конкретный ящик внутри Gmail или Mail.ru. Почтовые сервисы этого не сообщают,
+     а проверка «на лету» через SMTP из браузера невозможна. 100% гарантию даёт только письмо с кодом подтверждения (см. ТОЧКА OTP ниже).
+   checkEmail — мгновенная проверка (её же повторяет сервер), checkEmailDomain — проверка MX, асинхронная. */
+const EMAIL_KNOWN = ['gmail.com','googlemail.com','yahoo.com','hotmail.com','outlook.com','live.com','msn.com','icloud.com','me.com','aol.com',
+  'proton.me','protonmail.com','mail.ru','bk.ru','list.ru','inbox.ru','internet.ru','yandex.ru','yandex.com','ya.ru','rambler.ru','mail.am','yahoo.co.uk','gmx.com','gmx.net'];
+// настоящие домены, похожие на популярные: их не считаем опечаткой
+const EMAIL_REAL_LOOKALIKE = ['ymail.com','mail.com','email.com','gmx.de','live.ru','yahoo.fr','yahoo.de','rocketmail.com','aim.com','web.de'];
+// частые опечатки → правильный домен
+const EMAIL_TYPOS = {
+  'gmial.com':'gmail.com','gamil.com':'gmail.com','gmai.com':'gmail.com','gmal.com':'gmail.com','gmil.com':'gmail.com','gmaill.com':'gmail.com','gnail.com':'gmail.com',
+  'gmail.co':'gmail.com','gmail.con':'gmail.com','gmail.cm':'gmail.com','gmail.om':'gmail.com','gmail.cmo':'gmail.com','gmail.ocm':'gmail.com','gmail.ru':'gmail.com','gmail.am':'gmail.com',
+  'gmali.com':'gmail.com','gmaul.com':'gmail.com','gmsil.com':'gmail.com','g-mail.com':'gmail.com','gimail.com':'gmail.com',
+  'yaho.com':'yahoo.com','yahooo.com':'yahoo.com','yhoo.com':'yahoo.com','yahoo.con':'yahoo.com','yahho.com':'yahoo.com','tahoo.com':'yahoo.com',
+  'hotmal.com':'hotmail.com','hotmial.com':'hotmail.com','hotmai.com':'hotmail.com','hotmail.con':'hotmail.com','hotmail.co':'hotmail.com','hotnail.com':'hotmail.com','hotmil.com':'hotmail.com',
+  'outlok.com':'outlook.com','outloo.com':'outlook.com','outlook.con':'outlook.com','oulook.com':'outlook.com',
+  'iclod.com':'icloud.com','icloud.con':'icloud.com','iclould.com':'icloud.com','icoud.com':'icloud.com',
+  'mail.r':'mail.ru','mai.ru':'mail.ru','mail.ry':'mail.ru','mail.tu':'mail.ru','maill.ru':'mail.ru','mial.ru':'mail.ru',
+  'yandex.r':'yandex.ru','yandx.ru':'yandex.ru','yanex.ru':'yandex.ru','yandeks.ru':'yandex.ru','yndex.ru':'yandex.ru','yandex.ry':'yandex.ru',
+  'rambler.r':'rambler.ru','ramblr.ru':'rambler.ru','rambller.ru':'rambler.ru'
+};
+// домены, которые не годятся для связи с покупателем: зарезервированные и одноразовые ящики
+const EMAIL_BAD_DOMAINS = ['example.com','example.org','example.net','test.com','test.ru','localhost','invalid','mailinator.com','yopmail.com','guerrillamail.com',
+  '10minutemail.com','tempmail.com','temp-mail.org','trashmail.com','sharklasers.com','dispostable.com','fakeinbox.com','getnada.com','maildrop.cc'];
+// имена-заглушки (сравниваются целиком, без точек и без «+…»)
+const EMAIL_FAKE_NAMES = ['test','tests','testtest','test123','tester','example','sample','fake','fakemail','asdf','asdfg','asdfgh','asdfasdf','qwerty','qwert','qwe',
+  'qweqwe','zxcv','zxcvbn','user','username','email','mail','noemail','nomail','none','null','abc','abcd','abcdef','abc123','123456','12345678','111111','aaaaaa','xxx','xxxxxx','no','noreply'];
+const KEY_ROWS = ['qwertyuiop','asdfghjkl','zxcvbnm','1234567890','abcdefghijklmnopqrstuvwxyz'];
+// расстояние Левенштейна (для доменов до ~20 символов)
+function editDistance(a, b){
+  const d = Array.from({length:a.length+1}, (_,i)=>[i]);
+  for(let j=1;j<=b.length;j++) d[0][j] = j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++)
+    d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+// «бессмысленное» имя: заглушка, клавиатурная дорожка (asdf, qwerty), повтор куска (qweqwe, aaaa, abab)
+function looksFake(local){
+  const base = local.toLowerCase().split('+')[0].replace(/[._-]/g, '');
+  if(!base) return true;
+  // «qwerty123», «test2024» — заглушка с цифрами в конце проверяется так же, как без них
+  return [base, base.replace(/\d+$/, '')].filter(Boolean).some(b =>
+    EMAIL_FAKE_NAMES.includes(b) || /^(.{1,3})\1+$/.test(b) ||
+    (b.length >= 4 && KEY_ROWS.some(r => r.includes(b) || [...r].reverse().join('').includes(b))));
+}
+// мгновенная проверка: {ok:true} или {ok:false, code, suggest?}; code — ключ сообщения в QZ[язык].ui
+function checkEmail(raw){
+  const e = String(raw ?? '').trim();
+  if(!e) return {ok:false, code:'ctReq'};
+  if(/\s/.test(e)) return {ok:false, code:'emailSpace'};
+  if(e.length > 254) return {ok:false, code:'emailBad'};
+  const at = e.lastIndexOf('@');
+  if(at < 1 || at === e.length - 1 || e.indexOf('@') !== at) return {ok:false, code:'emailBad'};
+  const local = e.slice(0, at), domain = e.slice(at + 1).toLowerCase();
+  // имя: латиница, цифры и . _ % + - ; без точки в начале/конце и двух точек подряд; не длиннее 64 (RFC 5321)
+  if(local.length > 64 || !/^[A-Za-z0-9._%+-]+$/.test(local) || /^\.|\.$|\.\./.test(local)) return {ok:false, code:'emailLocal'};
+  // домен: части из латиницы/цифр/дефиса (не с краю), зона — минимум 2 буквы (или punycode xn--), всего не длиннее 253
+  const labels = domain.split('.');
+  if(domain.length > 253 || labels.length < 2 || labels.some(p => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(p))
+     || !/^(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$/.test(labels[labels.length - 1])) return {ok:false, code:'emailDomain'};
+  // опечатка в популярном домене
+  const fix = EMAIL_TYPOS[domain] || (!EMAIL_KNOWN.includes(domain) && !EMAIL_REAL_LOOKALIKE.includes(domain) && domain.length >= 8
+    ? EMAIL_KNOWN.find(k => k.length >= 8 && editDistance(k, domain) === 1) : null);
+  if(fix) return {ok:false, code:'emailTypo', suggest:`${local}@${fix}`};
+  if(EMAIL_BAD_DOMAINS.includes(domain) || labels[labels.length - 1] === 'test' || labels[labels.length - 1] === 'example') return {ok:false, code:'emailFake'};
+  // правила Gmail: имя 6–30 знаков, только буквы, цифры и точки (часть после «+» — псевдоним, она не считается)
+  if(domain === 'gmail.com' || domain === 'googlemail.com'){
+    const name = local.split('+')[0];
+    if(!/^[A-Za-z0-9.]+$/.test(name) || name.replace(/\./g, '').length < 6 || name.replace(/\./g, '').length > 30) return {ok:false, code:'emailGmail'};
+  }
+  if(looksFake(local)) return {ok:false, code:'emailFake'};
+  return {ok:true, domain};
+}
+// есть ли у домена почтовые серверы. Ответ: 'ok' | 'no_mx' (домена нет или почту он не принимает) | 'unknown' (не удалось проверить)
+// При 'unknown' (нет интернета, таймаут, DNS-сервис недоступен) заказ НЕ блокируется, чтобы не терять настоящих покупателей.
+const MX_CACHE = new Map();
+async function checkEmailDomain(domain, timeoutMs){
+  domain = String(domain || '').toLowerCase();
+  if(MX_CACHE.has(domain)) return MX_CACHE.get(domain);
+  if(typeof fetch !== 'function') return 'unknown';
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = setTimeout(()=>ctl && ctl.abort(), timeoutMs || 4000);
+  let res = 'unknown';
+  try{
+    const r = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`, {signal: ctl && ctl.signal, headers:{Accept:'application/dns-json'}, cache:'no-store'});
+    if(r.ok){
+      const j = await r.json();
+      const mx = (j.Answer || []).filter(a => a.type === 15).map(a => String(a.data || '').trim());
+      if(j.Status === 3) res = 'no_mx';                                   // NXDOMAIN: такого домена нет
+      else if(j.Status === 0) res = mx.some(d => !/^0\s+\.?$/.test(d)) ? 'ok' : 'no_mx';   // «0 .» — явный отказ принимать почту (null MX)
+    }
+  }catch(_){ /* таймаут или сеть — остаётся 'unknown' */ }
+  clearTimeout(timer);
+  if(res !== 'unknown') MX_CACHE.set(domain, res);
+  return res;
+}
+/* ТОЧКА OTP: полное подтверждение владения ящиком.
+   Когда понадобится 100% уверенность, что адрес принадлежит покупателю: сервер (папка server/) генерирует 6-значный код,
+   отправляет его письмом через сервис рассылки (SendGrid, Mailgun, Postmark, Amazon SES или SMTP банка/хостинга),
+   а форма показывает поле «Код из письма» перед отправкой заявки. Подключать здесь: после успешного checkEmailDomain
+   в index.html (функция checkContacts) вызвать api('/email/code', …) и дождаться ввода кода. Ключ сервиса рассылки — только на сервере. */
+
 /* ================= ЗАЯВКИ ================= */
 // Заявка — обычный JSON-объект. Все 15 ответов сохраняются готовым текстом на языке клиента (answers)
 // и в переводе на русский (answersRu), плюс «сырые» номера вариантов (raw) — на случай пересчёта.
@@ -276,7 +400,7 @@ function newOrderId(){
 }
 function buildOrder(src){
   const inLang = l => QM.map((_,k)=>({n:k+1, q:QZ[l].q[k].q, a:answerFor(src.ans, k, l)}));
-  const contact = {}; ['first','last','email','phone','zip','about'].forEach(k=>{ contact[k] = String(src.ct[k] || '').trim(); });
+  const contact = {}; ['first','last','email','phone','address','zip','about'].forEach(k=>{ contact[k] = String(src.ct[k] || '').trim(); });
   return {
     id: newOrderId(), createdAt: new Date().toISOString(), lang: src.lang, source: src.source || 'site', status: 'new', sync: 'local',
     tier: src.tier, price: PRICE[src.tier],
@@ -346,6 +470,6 @@ function goPay(res){
 }
 
 window.Chaptera = Object.freeze({ORDERS_KEY, MODE, API, PAYMENTS, DEMO: !!CONFIG.demo, COMPANY, hasBackend: MODE === 'sheet', QM, QZ, PRICE, AMOUNT, STATUSES, TIER_RU, ADDON_RU,
-  PAY_STATUS, PAY_METHOD, LAST_PAY_KEY, answerFor, orderAnswers, canTranslate, loadOrders, storeOrders, updateOrder, buildOrder, addOrder,
+  PAY_STATUS, PAY_METHOD, LAST_PAY_KEY, checkEmail, checkEmailDomain, answerFor, orderAnswers, canTranslate, loadOrders, storeOrders, updateOrder, buildOrder, addOrder,
   saveOrderToBackend, serverCall, api, createOrder, startPayment, goPay});
 })();

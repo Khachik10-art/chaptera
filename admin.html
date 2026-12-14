@@ -372,7 +372,7 @@ function admRenderDetail(o){
       ['Имя', or(c.first)], ['Фамилия', or(c.last)],
       ['Email', c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : or('')],
       ['Телефон', c.phone ? `<a href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">${esc(c.phone)}</a>` : or('')],
-      ['Почтовый индекс', or(c.zip)], ['О себе', or(c.about)]])}</section>
+      ['Адрес доставки', or(c.address)], ['Почтовый индекс', or(c.zip)], ['О себе', or(c.about)]])}</section>
     <section class="adm-sec"><h3>Ответы на опрос · ${ans.length}${tr ? `<span class="adm-seg"><button type="button" data-act="ans-orig" class="${ru ? '' : 'on'}">Как ответил · ${esc(String(o.lang).toUpperCase())}</button><button type="button" data-act="ans-ru" class="${ru ? 'on' : ''}">Перевод · RU</button></span>` : ''}</h3>
       <ol class="adm-ans">${ans.map(x=>`<li><span class="n">${x.n}</span><span class="q">${esc(x.q)}</span>${ansHtml(x)}</li>`).join('')}</ol>
     </section>
@@ -409,7 +409,7 @@ function orderText(o){
   const L = [`Chaptera — заявка ${o.id}`, `Дата: ${fmtDate(o.createdAt)}`, `Язык опроса: ${LANG_NAME[o.lang] || o.lang} (${String(o.lang).toUpperCase()})`, `Статус: ${ST[o.status] || o.status}`, '', `Тариф: ${tierLabel(o)}`];
   if(o.payment) L.push(`Оплата: ${PAY_STATUS[payOf(o)] || payOf(o)}${o.payment.paidAt ? ' · ' + fmtDate(o.payment.paidAt) : ''}`);
   if(o.premium) L.push(`Дополнение: ${o.premium.addonName}`, `Текст открытки: ${o.premium.card || '—'}`);
-  L.push('', 'Контакты:', `Имя: ${c.first}`, `Фамилия: ${c.last}`, `Email: ${c.email}`, `Телефон: ${c.phone}`, `Почтовый индекс: ${c.zip || '—'}`, `О себе: ${c.about || '—'}`, '', 'Ответы на опрос:');
+  L.push('', 'Контакты:', `Имя: ${c.first}`, `Фамилия: ${c.last}`, `Email: ${c.email}`, `Телефон: ${c.phone}`, `Адрес: ${c.address || '—'}`, `Почтовый индекс: ${c.zip || '—'}`, `О себе: ${c.about || '—'}`, '', 'Ответы на опрос:');
   ans.forEach(x=>L.push(`${x.n}. ${x.q}`, ...(x.items.length > 1 ? x.items.map(i=>`  • ${i}`) : [`— ${x.items[0] || 'нет ответа'}`])));
   return L.join('\n');
 }
@@ -428,11 +428,11 @@ function downloadJSON(data, name){
 }
 // тестовые заявки: случайные ответы на все 15 вопросов, иногда с полем «Другое»; клиенты идут по кругу на трёх языках
 const TEST_PEOPLE = [
-  {first:'Անի', last:'Սարգսյան', email:'ani.sargsyan@example.com', phone:'+374 91 234 567', zip:'0010', lang:'hy'},
-  {first:'Давид', last:'Петросян', email:'david.petrosyan@example.com', phone:'+374 77 445 120', zip:'0025', lang:'ru'},
-  {first:'Мария', last:'Ковалёва', email:'maria.k@example.com', phone:'+374 93 018 552', zip:'0009', lang:'ru'},
-  {first:'Lilit', last:'Hakobyan', email:'lilit.h@example.com', phone:'+374 55 870 311', zip:'0014', lang:'en'},
-  {first:'Արամ', last:'Գրիգորյան', email:'aram.g@example.com', phone:'+374 98 552 004', zip:'0033', lang:'hy'}
+  {first:'Անի', last:'Սարգսյան', email:'ani.sargsyan.test@gmail.com', phone:'+374 91 234 567', address:'Երևան, Աբովյան 12, բն. 5', zip:'0010', lang:'hy'},
+  {first:'Давид', last:'Петросян', email:'david.petrosyan.test@gmail.com', phone:'+374 77 445 120', address:'Ереван, ул. Туманяна 8, кв. 14', zip:'0025', lang:'ru'},
+  {first:'Мария', last:'Ковалёва', email:'maria.kovaleva.test@mail.ru', phone:'+374 93 018 552', address:'Ереван, пр. Маштоца 31', zip:'0009', lang:'ru'},
+  {first:'Lilit', last:'Hakobyan', email:'lilit.hakobyan.test@gmail.com', phone:'+374 55 870 311', address:'Yerevan, Sayat-Nova Ave 5, apt 9', zip:'0014', lang:'en'},
+  {first:'Արամ', last:'Գրիգորյան', email:'aram.grigoryan.test@gmail.com', phone:'+374 98 552 004', address:'Գյումրի, Ռիժկովի 20', zip:'3101', lang:'hy'}
 ];
 const TEST_TXT = {
   ru:{0:'Когда герой меняется так же сильно, как и я сам, пока читаю.', 3:'Не люблю жестокость ради жестокости и сухие бизнес-книги.', 4:'«Маленький принц» — перечитываю каждый год и каждый раз нахожу новое.',

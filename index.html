@@ -344,6 +344,7 @@ html.qz-open{overflow:hidden}
 .qz-form{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
 .qz-f{display:grid;gap:5px}.qz-f.wide{grid-column:1/-1}
 .qz-f span{font-size:13.5px;color:var(--gold-b)}
+.qz-opt-l,.qz-f span.qz-opt-l{font-size:12.5px;font-style:italic;color:var(--mute);letter-spacing:0;text-transform:none}
 .qz-sum{margin:12px 0 0;display:grid;gap:4px}
 .qz-sum dt{margin-top:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .qz-sum dd{margin:0;white-space:pre-line;font-size:16px;color:var(--parch)}
@@ -1963,7 +1964,7 @@ else boxesEl.classList.add('in');
 boxesEl.addEventListener('click', e=>{ const b = e.target.closest('.bx-go'); if(b) openQuiz(b.dataset.tier); });
 
 /* ================= ОПРОС: 15 вопросов (HY / EN / RU) — данные в chaptera-core.js, общем с admin.html ================= */
-const {QM, QZ, PRICE, answerFor, buildOrder, addOrder, MODE, PAYMENTS, DEMO, COMPANY, createOrder, startPayment, goPay} = window.Chaptera;
+const {QM, QZ, PRICE, answerFor, buildOrder, addOrder, MODE, PAYMENTS, DEMO, COMPANY, createOrder, startPayment, goPay, checkEmail, checkEmailDomain} = window.Chaptera;
 
 /* ================= ПОДВАЛ: продавец, условия, способы оплаты (это банк проверяет на сайте) ================= */
 (function footer(){
@@ -1986,21 +1987,21 @@ const {QM, QZ, PRICE, answerFor, buildOrder, addOrder, MODE, PAYMENTS, DEMO, COM
 // Шаги: 15 вопросов → (Премиум: дополнение + открытка) → контакты → сводка. Ответы хранятся по номерам вариантов,
 // поэтому при смене языка всё перерисовывается без потери введённого.
 const qzEl = $('#qz'), qzBody = $('#qzBody'), qzErr = $('#qzErr'), qzBack = $('#qzBack'), qzNext = $('#qzNext');
-const CT = [['first',1,'text','given-name'],['last',1,'text','family-name'],['email',1,'email','email'],['phone',1,'tel','tel'],['zip',0,'text','postal-code']];
+const CT = [['first',1,'text','given-name'],['last',1,'text','family-name'],['email',1,'email','email'],['phone',1,'tel','tel'],['address',1,'text','street-address'],['zip',1,'text','postal-code']];
 let qz = null;
 const QU = () => QZ[LANG].ui;
 function newQuiz(tier){
-  return {tier, i:0, done:false, addon:'glass', card:'',
+  return {tier, i:0, done:false, addon:'', card:'',
     steps:[...QM.map((_,k)=>k), ...(tier === 'prem' ? ['addon'] : []), 'contacts', 'summary'],
-    ans:QM.map(()=>({sel:[], text:'', other:''})), ct:{first:'',last:'',email:'',phone:'',zip:'',about:''}};
+    ans:QM.map(()=>({sel:[], text:'', other:''})), ct:{first:'',last:'',email:'',phone:'',address:'',zip:'',about:''}};
 }
 const answerText = k => answerFor(qz.ans, k, LANG);
 function summaryRows(){
   const U = QU(), rows = [[U.tariff, `${tr(qz.tier === 'prem' ? 'prem.name' : 'std.name')} — ${PRICE[qz.tier]}`]];
   if(qz.orderId) rows.unshift([U.orderNo, qz.orderId]);
-  if(qz.tier === 'prem'){ rows.push([U.addon, tr('addon.' + qz.addon)], [U.card, qz.card.trim()]); }
+  if(qz.tier === 'prem'){ rows.push([U.addon, tr('addon.' + qz.addon)], [U.card, qz.card.trim() || '—']); }
   const ct = qz.ct;
-  rows.push([U.contacts, [`${ct.first} ${ct.last}`.trim(), ct.email, ct.phone, ct.zip, ct.about].filter(Boolean).join('\n')]);
+  rows.push([U.contacts, [`${ct.first} ${ct.last}`.trim(), ct.email, ct.phone, [ct.address, ct.zip].filter(Boolean).join(', '), ct.about].filter(Boolean).join('\n')]);
   return rows;
 }
 // блок оплаты в сводке: на своём сервере — согласие с офертой и кнопки оплаты, без сервера — прежняя подсказка
@@ -2047,12 +2048,12 @@ function renderStep(anim){
   } else if(s === 'addon'){
     h = `<h3 class="qz-q" id="qzQ">${esc(U.pmTitle)}</h3><p class="qz-hint">${esc(U.pmLead)}</p>
       <div class="qz-opts two" role="radiogroup" aria-labelledby="qzQ">${['glass','candle'].map(v=>`<button type="button" class="qz-opt${qz.addon === v ? ' on' : ''}" role="radio" aria-checked="${qz.addon === v}" data-addon="${v}">${esc(tr('addon.' + v))}</button>`).join('')}</div>
-      <label class="qz-l" for="qzCard">${esc(tr('card.label'))}<sup>*</sup></label>
+      <label class="qz-l" for="qzCard">${esc(tr('card.label'))} <span class="qz-opt-l">(${esc(U.optShort)})</span></label>
       <textarea class="qz-in" id="qzCard" rows="4" maxlength="220" data-k="card" placeholder="${esc(tr('card.ph'))}">${esc(qz.card)}</textarea>`;
   } else if(s === 'contacts'){
     h = `<h3 class="qz-q" id="qzQ">${esc(U.ctTitle)}</h3><p class="qz-hint">${esc(U.ctLead)}</p><div class="qz-form">` +
       CT.map(([k,req,type,ac])=>`<label class="qz-f"><span>${esc(U[k])}${req ? '<sup>*</sup>' : ''}</span><input class="qz-in" type="${type}" autocomplete="${ac}" data-k="ct.${k}" value="${esc(qz.ct[k])}"></label>`).join('') +
-      `<label class="qz-f wide"><span>${esc(U.about)}</span><textarea class="qz-in" rows="3" data-k="ct.about">${esc(qz.ct.about)}</textarea></label></div>`;
+      `<label class="qz-f wide"><span>${esc(U.about)} <span class="qz-opt-l">(${esc(U.optShort)})</span></span><textarea class="qz-in" rows="3" data-k="ct.about">${esc(qz.ct.about)}</textarea></label></div>`;
   } else {
     h = `<h3 class="qz-q" id="qzQ">${esc(U.smTitle)}</h3><dl class="qz-sum">` +
       summaryRows().map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('') + `</dl>${payBlock(U)}` +
@@ -2065,18 +2066,38 @@ function renderStep(anim){
   qzNext.textContent = s === 'contacts' ? U.submit : s === 'summary' ? U.close : U.next;
   if(anim){ qzBody.classList.remove('in'); void qzBody.offsetWidth; qzBody.classList.add('in'); qzBody.scrollTop = 0; }
 }
+const markBad = k => { const n = qzBody.querySelector(`[data-k="ct.${k}"]`); if(n) n.classList.add('bad'); };
+// сообщение проверки email на языке сайта ({s} — исправленный адрес, {d} — домен)
+const emailMsg = r => (QU()[r.code] || QU().emailBad).replace('{s}', r.suggest || '').replace('{d}', r.domain || '');
 function qzValidate(){
   const U = QU(), s = qz.steps[qz.i];
-  if(typeof s === 'number') return QM[s].req && !qz.ans[s].sel.length ? U.req : '';
-  if(s === 'addon') return qz.card.trim() ? '' : U.cardReq;
+  if(typeof s === 'number'){
+    const m = QM[s], a = qz.ans[s];
+    if(!m.req) return '';
+    if(m.t === 'text') return a.text.trim() ? '' : U.textReq;
+    if(!a.sel.length) return U.req;
+    if(m.other && a.sel.includes(QZ[LANG].q[s].o.length - 1) && !a.other.trim()) return U.otherReq;
+    return '';
+  }
+  if(s === 'addon') return qz.addon ? '' : U.addonReq;      // открытка — по желанию
   if(s === 'contacts'){
     qzBody.querySelectorAll('[data-k^="ct."]').forEach(n=>n.classList.remove('bad'));
-    const bad = k => { const n = qzBody.querySelector(`[data-k="ct.${k}"]`); if(n) n.classList.add('bad'); };
     const miss = CT.filter(([k,req])=>req && !qz.ct[k].trim()).map(([k])=>k);
-    if(miss.length){ miss.forEach(bad); return U.ctReq; }
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(qz.ct.email.trim())){ bad('email'); return U.emailBad; }
-    if(qz.ct.phone.replace(/\D/g,'').length < 6){ bad('phone'); return U.phoneBad; }
+    if(miss.length){ miss.forEach(markBad); return U.ctReq; }
+    const em = checkEmail(qz.ct.email);
+    if(!em.ok){ markBad('email'); return emailMsg(em); }
+    if(qz.ct.phone.replace(/\D/g,'').length < 6){ markBad('phone'); return U.phoneBad; }
+    if(qz.ct.address.trim().length < 5 || !/\p{L}/u.test(qz.ct.address)){ markBad('address'); return U.addrBad; }
+    if(!/^[\p{L}\d][\p{L}\d\s-]{2,9}$/u.test(qz.ct.zip.trim()) || !/\d/.test(qz.ct.zip)){ markBad('zip'); return U.zipBad; }
   }
+  return '';
+}
+// после мгновенной проверки контактов — есть ли у домена почты почтовые серверы (MX). Не удалось проверить — не блокируем.
+async function checkContacts(){
+  const em = checkEmail(qz.ct.email);
+  const r = await checkEmailDomain(em.domain, 4000);
+  if(r === 'no_mx'){ markBad('email'); return emailMsg({code:'emailNoMx', domain:em.domain}); }
+  /* ТОЧКА OTP: здесь можно запросить код подтверждения на почту (см. checkEmailDomain в chaptera-core.js). */
   return '';
 }
 function openQuiz(tier){
@@ -2090,9 +2111,18 @@ function closeQuiz(){
   qzEl.classList.remove('open'); qzEl.setAttribute('aria-hidden', 'true'); root.classList.remove('qz-open');
   if(qz && qz.done) qz = null;
 }
-qzNext.addEventListener('click', ()=>{
+qzNext.addEventListener('click', async ()=>{
   if(qz.steps[qz.i] === 'summary'){ closeQuiz(); return; }
+  if(qzNext.disabled) return;
   const err = qzValidate(); if(err){ qzErr.textContent = err; return; }
+  if(qz.steps[qz.i] === 'contacts'){
+    const q0 = qz;
+    qzNext.disabled = true; qzErr.textContent = QU().emailChecking;
+    const e2 = await checkContacts();
+    qzNext.disabled = false;
+    if(qz !== q0 || qz.steps[qz.i] !== 'contacts') return;      // окно закрыли или вернулись назад, пока шла проверка
+    qzErr.textContent = e2; if(e2) return;
+  }
   qz.i++;
   // контакты подтверждены — заявка сохраняется (один раз) и уходит в saveOrderToBackend
   if(qz.steps[qz.i] === 'summary'){ qz.done = true; if(!qz.orderId) submitOrder(); }
