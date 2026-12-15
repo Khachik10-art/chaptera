@@ -520,6 +520,9 @@ html.qz-open{overflow:hidden}
   .cta{height:50px;font-size:17px}
   .chips{gap:8px}
   .chip{height:38px;padding:0 14px}
+  /* армянские названия разделов длиннее: на узком экране чуть компактнее, чтобы помещались по два в ряд */
+  html:lang(hy) .chips{gap:6px}
+  html:lang(hy) .chip{padding:0 10px;font-size:13.5px;gap:5px}
   .seg{bottom:max(14px,env(safe-area-inset-bottom))}
   .seg button{height:32px;min-width:84px}
   #toast{white-space:normal;text-align:center}
@@ -1250,7 +1253,11 @@ root.style.setProperty('--marbleD', marble([.24,.15,.09], -2.4, .5, 11));
 /* ================= COVERS: оригинальные обложки (covers/*.jpg), одинаковые на всех языках ================= */
 // пропорции книги = пропорции обложек (≈169×259 px), чтобы картинка не растягивалась и почти не обрезалась
 const COVER_AR = 1.53;
-const coverHTML = i => `<img src="covers/${BOOKS[i].img}.jpg" alt="${esc(BOOKS[i].t)}" width="170" height="260" decoding="async" draggable="false">`;
+// у каждого языка может быть свой набор обложек: covers/en/…, covers/hy/… (те же имена файлов).
+// Язык попадает в список, только когда все 12 файлов на месте; иначе показываются русские covers/….
+const COVER_SETS = ['en', 'hy'];
+const coverSrc = i => `covers/${COVER_SETS.includes(LANG) ? LANG + '/' : ''}${BOOKS[i].img}.jpg`;
+const coverHTML = i => `<img src="${coverSrc(i)}" alt="${esc(BOOKS[i].t)}" width="170" height="260" decoding="async" draggable="false">`;
 let COVERS = BOOKS.map((_,i)=>coverHTML(i));
 
 /* ================= LAYOUT ================= */
@@ -1332,7 +1339,7 @@ function measure(){
   car = mobile && H >= 520;                 // телефон вертикально: карусель
   stack = mobile || (W < 1100 && H > W);    // телефон и планшет вертикально: книга над описанием
   body.classList.toggle('car', car); body.classList.toggle('stack', stack);
-  setBook(car ? Math.min(W*.35, H*.28/COVER_AR, 150) : clamp(Math.min(W*.128, H*.2)*.93, 64, 230));   // .93 — книги той же площади, что и раньше, но выше
+  setBook(car ? Math.min(W*.35, H*.27/COVER_AR, 150) : clamp(Math.min(W*.128, H*.2)*.93, 64, 230));   // .93 — книги той же площади, что и раньше, но выше
   layoutHero();
 }
 function focusS(){
@@ -1806,9 +1813,9 @@ addEventListener('keydown', e=>{
 
 /* ================= LANGUAGE (HY / EN / RU): всё перерисовывается на месте, без перезагрузки ================= */
 const langEl = $('#lang');
-function refreshCovers(){   // обложки не зависят от языка: меняется только подпись alt
+function refreshCovers(){   // при смене языка — обложка этого языка (если есть) и подпись alt
   COVERS = BOOKS.map((_,i)=>coverHTML(i));
-  books.forEach(o=>{ const im = o.el.querySelector('.cv img'); if(im) im.alt = BOOKS[o.i].t; });
+  books.forEach(o=>{ const im = o.el.querySelector('.cv img'); if(!im) return; im.alt = BOOKS[o.i].t; const src = coverSrc(o.i); if(im.getAttribute('src') !== src) im.setAttribute('src', src); });
 }
 function setLang(l, first){
   if(!LANGS.includes(l)) l = 'ru';
