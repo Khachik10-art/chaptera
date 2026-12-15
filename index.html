@@ -28,7 +28,7 @@
   --page:#F3EAD6; --page-ink:#1A1310;
   --rubric:#2F5A3A; --brass:#9E7B3E; --oak:#2B1B12; --line:rgba(26,21,18,0.16);
   --spring:cubic-bezier(.34,1.56,.64,1); --out:cubic-bezier(.16,1,.3,1);
-  --bw:180px; --bh:239px; --d:15px;
+  --bw:180px; --bh:275px; --d:15px;
   --frak:'UnifrakturMaguntia','Cormorant Unicase','Noto Serif Armenian','Cormorant Garamond',serif;
   --serif:'Cormorant Garamond','EB Garamond','Noto Serif Armenian',Georgia,serif;
   --text:'EB Garamond','Cormorant Garamond','Noto Serif Armenian',Georgia,serif;
@@ -85,10 +85,12 @@ body.dragging,body.dragging .book{cursor:grabbing}
 .front{width:var(--bw);height:var(--bh);margin:calc(var(--bh)/-2) 0 0 calc(var(--bw)/-2);transform-origin:left center;transform:translateZ(calc(var(--d)/2)) rotateY(calc(var(--open)*-158deg));transform-style:preserve-3d;backface-visibility:visible;-webkit-backface-visibility:visible;border-radius:2px 5px 5px 2px}
 .cv,.inside{position:absolute;inset:0;border-radius:inherit;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .cv svg,.th svg,.flyer svg{display:block;width:100%;height:100%}
+/* оригинальная обложка: заполняет книгу без искажения пропорций */
+.cv img,.th img,.flyer img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 .cv::before{content:"";position:absolute;top:0;bottom:0;left:3.2%;width:1.6%;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(236,208,138,.2) 55%,rgba(0,0,0,.3));z-index:2}
-.cv::after{content:"";position:absolute;inset:0;background-image:var(--morocco);background-size:180px 180px;mix-blend-mode:overlay;opacity:.16;box-shadow:inset 0 0 calc(var(--bw)*.14) rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(201,162,75,.5),inset 0 0 0 3px rgba(0,0,0,.3);z-index:1;pointer-events:none}
+.cv::after{content:"";position:absolute;inset:0;background-image:var(--morocco);background-size:180px 180px;mix-blend-mode:overlay;opacity:.07;box-shadow:inset 0 0 calc(var(--bw)*.14) rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(201,162,75,.5),inset 0 0 0 3px rgba(0,0,0,.3);z-index:1;pointer-events:none}
 /* открытая книга: меньше «зерна» кожи поверх обложки и чёткая отрисовка текста */
-body.focus .cv::after{opacity:.06}
+body.focus .cv::after{opacity:.03}
 body.focus .gloss{opacity:.55}
 .page1,#panel{text-rendering:geometricPrecision}
 .gloss{position:absolute;top:0;bottom:0;left:-100%;width:300%;z-index:3;pointer-events:none;mix-blend-mode:soft-light;background:linear-gradient(115deg,transparent 36%,rgba(255,236,180,.42) 47%,rgba(255,236,180,.08) 53%,transparent 62%);transform:translateX(calc((var(--gx) - .5) * -46%))}
@@ -138,7 +140,7 @@ body.focus .gloss{opacity:.55}
 .res{display:flex;align-items:center;gap:12px;padding:7px 9px;border-radius:3px;cursor:pointer;transition:background .15s}
 .res.sel,.res:hover{background:rgba(201,162,75,.11)}
 .res.sel{box-shadow:inset 2px 0 0 var(--gold-b)}
-.th{flex:none;width:30px;height:40px;border-radius:1px 3px 3px 1px;overflow:hidden;box-shadow:1px 3px 8px rgba(0,0,0,.6)}
+.th{flex:none;width:30px;height:46px;border-radius:1px 3px 3px 1px;overflow:hidden;box-shadow:1px 3px 8px rgba(0,0,0,.6)}
 .res b{display:block;font:600 17px/1.1 var(--serif);color:var(--parch)}
 .res small{display:block;font-size:13px;color:var(--mute);font-style:italic;margin-top:2px}
 .dd-empty{padding:14px 10px;font-style:italic;color:var(--mute);text-align:center}
@@ -234,7 +236,7 @@ body.focus .fbtn{opacity:1;pointer-events:auto;transform:none}
 #closeF{top:22px;left:24px}
 .fnav{position:fixed;left:50%;bottom:22px;z-index:45;display:flex;pointer-events:none;gap:12px;transform:translateX(-50%)}
 .fnav .fbtn{position:static}
-.flyer{position:fixed;left:0;top:0;width:60px;height:80px;z-index:80;pointer-events:none;border-radius:1px 3px 3px 1px;overflow:hidden;box-shadow:2px 6px 18px rgba(0,0,0,.6),0 0 20px rgba(236,208,138,.3)}
+.flyer{position:fixed;left:0;top:0;width:60px;height:92px;z-index:80;pointer-events:none;border-radius:1px 3px 3px 1px;overflow:hidden;box-shadow:2px 6px 18px rgba(0,0,0,.6),0 0 20px rgba(236,208,138,.3)}
 
 /* ---------- responsive ---------- */
 @media (max-width:759px){
@@ -590,7 +592,7 @@ body.car.focus .search-wrap{opacity:0;visibility:hidden;transition:opacity .3s,v
   :root{--blur:blur(10px) saturate(130%)}
   body::before{display:none}
   /* режимы наложения на 24 гранях книг заменены обычной прозрачностью — меньше слоёв смешивания для мобильной видеокарты */
-  .cv::after{mix-blend-mode:normal;opacity:.07}
+  .cv::after{mix-blend-mode:normal;opacity:.04}
   .gloss{mix-blend-mode:normal;opacity:.4}
   body.focus .gloss{opacity:.3}
   .lang{backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%)}
@@ -1056,34 +1058,34 @@ body:not(.ready) .hero-in{opacity:0;transform:translateY(18px) scale(.94)}
 'use strict';
 /* ================= DATA ================= */
 const BOOKS = [
-  {t:'Краткая история времени',a:'Стивен Хокинг',c:'Наука и история',p:256,y:1988,r:4.8,col:['#05060B','#05060B','#2B2F55'],ed:'Bantam Books, Лондон',ann:'Большой взрыв, чёрные дыры и природа времени, изложенные без формул: одна из самых продаваемых научно-популярных книг в истории.'},
-  {t:'Атомные привычки',a:'Джеймс Клир',c:'Саморазвитие',p:320,y:2018,r:4.8,col:['#F4F1EA','#E2DDD2','#E8A33D'],ed:'Avery, Нью-Йорк',ann:'Как крошечные ежедневные улучшения складываются в большие перемены: понятная система формирования полезных привычек и отказа от вредных.'},
-  {t:'Богатый папа, бедный папа',a:'Роберт Кийосаки',c:'Деньги и власть',p:336,y:1997,r:4.6,col:['#1B1230','#1B1230','#F26B1D'],ed:'Warner Books',ann:'Два отца и два взгляда на деньги: чему богатые учат своих детей о финансах, активах и пассивах и чего не рассказывают в школе.'},
-  {t:'Думай и богатей',a:'Наполеон Хилл',c:'Саморазвитие',p:238,y:1937,r:4.7,col:['#0E1A2E','#0B1422','#C9A24B'],ed:'The Ralston Society',ann:'Классика литературы об успехе: тринадцать принципов, выведенных из бесед с самыми состоятельными людьми своего времени.'},
-  {t:'Алхимик',a:'Пауло Коэльо',c:'Проза',p:208,y:1988,r:4.7,col:['#E9A24E','#9A4A1E','#F7C66B'],ed:'Rocco, Рио-де-Жанейро',ann:'Притча о юном андалузском пастухе, который отправляется через пустыню к египетским пирамидам на поиски своего сокровища.'},
-  {t:'1984',a:'Джордж Оруэлл',c:'Проза',p:328,y:1949,r:4.9,col:['#0A0A0A','#0A0A0A','#D7261E'],ed:'Secker & Warburg',ann:'Антиутопия о государстве тотального надзора, где Большой Брат следит за каждым, а Министерство правды переписывает прошлое.'},
-  {t:'Sapiens',a:'Юваль Ной Харари',c:'Наука и история',p:443,y:2011,r:4.8,col:['#F5F1E8','#E4DED3','#B8412C'],ed:'Kinneret Zmora-Bitan',ann:'Краткая история человечества: от когнитивной и аграрной революций до денег, империй и науки, изменивших облик планеты.'},
-  {t:'48 законов власти',a:'Роберт Грин',c:'Деньги и власть',p:452,y:1998,r:4.7,col:['#0B0B0B','#0B0B0B','#C8102E'],ed:'Viking Press',ann:'Сорок восемь правил о власти и влиянии, проиллюстрированных историями царей, полководцев, куртизанок и дипломатов прошлого.'},
-  {t:'Как завоёвывать друзей',a:'Дейл Карнеги',c:'Саморазвитие',p:291,y:1936,r:4.8,col:['#F6C915','#D2232A','#F6C915'],ed:'Simon & Schuster',ann:'Знаменитое руководство по общению: как располагать к себе людей, убеждать без споров и становиться лидером без давления.'},
-  {t:'Старик и море',a:'Эрнест Хемингуэй',c:'Проза',p:127,y:1952,r:4.7,col:['#2D6E8E','#1F4F6B','#F3E2B3'],ed:'Scribner, Нью-Йорк',ann:'Повесть о старом кубинском рыбаке и его многодневной схватке с огромной рыбой в открытом море — о мужестве и достоинстве.'},
-  {t:'Маленький принц',a:'Антуан де Сент-Экзюпери',c:'Проза',p:96,y:1943,r:4.9,col:['#D6E7F5','#9DBFE0','#F2D27A'],ed:'Reynal & Hitchcock',ann:'Философская сказка о мальчике с крошечной планеты, его Розе и Лисе — о дружбе, любви и о том, что главное глазами не увидишь.'},
-  {t:'Гордость и предубеждение',a:'Джейн Остин',c:'Проза',p:432,y:1813,r:4.8,col:['#F3EDE0','#2F4A3A','#B9C7B4'],ed:'T. Egerton, Лондон',ann:'Остроумный роман об Элизабет Беннет и мистере Дарси, о первых впечатлениях, сословной гордости и браке по любви.'}
+  {t:'48 законов власти',a:'Роберт Грин',c:'Деньги и власть',p:452,y:1998,r:4.7,col:['#F4F1EA','#1F3C88','#C9A24B'],ed:'Viking Press',ann:'Сорок восемь правил о власти и влиянии, проиллюстрированных историями царей, полководцев, куртизанок и дипломатов прошлого.',img:'01-48-laws-of-power'},
+  {t:'Мастер и Маргарита',a:'Михаил Булгаков',c:'Проза',p:480,y:1967,r:4.9,col:['#1A1714','#1A1714','#C9A24B'],ed:'Журнал «Москва»',ann:'Сатана со свитой появляется в Москве 1930-х, а рядом разворачиваются история Мастера и его возлюбленной и роман о Понтии Пилате: о любви, трусости и милосердии.',img:'02-master-and-margarita'},
+  {t:'Богатый папа, бедный папа',a:'Роберт Кийосаки',c:'Деньги и власть',p:336,y:1997,r:4.6,col:['#5B2A86','#5B2A86','#F5C400'],ed:'Warner Books',ann:'Два отца и два взгляда на деньги: чему богатые учат своих детей о финансах, активах и пассивах и чего не рассказывают в школе.',img:'03-rich-dad-poor-dad'},
+  {t:'Атлант расправил плечи',a:'Айн Рэнд',c:'Философия',p:1168,y:1957,r:4.6,col:['#2A2B2E','#2A2B2E','#B8873E'],ed:'Random House, Нью-Йорк',ann:'Роман-притча о Дагни Таггерт и Хэнке Риардене, чьё дело рушит всеобщая уравниловка, и о загадочном Джоне Голте, который уводит из мира тех, на ком он держится.',img:'04-atlas-shrugged'},
+  {t:'Думай и богатей',a:'Наполеон Хилл',c:'Саморазвитие',p:238,y:1937,r:4.7,col:['#4A1018','#4A1018','#C9A24B'],ed:'The Ralston Society',ann:'Классика литературы об успехе: тринадцать принципов, выведенных из бесед с самыми состоятельными людьми своего времени.',img:'05-think-and-grow-rich'},
+  {t:'1984',a:'Джордж Оруэлл',c:'Проза',p:328,y:1949,r:4.9,col:['#C8261E','#C8261E','#F3E2B3'],ed:'Secker & Warburg',ann:'Антиутопия о государстве тотального надзора, где Большой Брат следит за каждым, а Министерство правды переписывает прошлое.',img:'06-1984'},
+  {t:'Крестный отец',a:'Марио Пьюзо',c:'Проза',p:448,y:1969,r:4.8,col:['#0B0B0B','#0B0B0B','#B0101E'],ed:'G. P. Putnam’s Sons, Нью-Йорк',ann:'Сага о семье дона Вито Корлеоне: о верности и мести, о власти, которую передают по наследству, и о сыне, который клялся не идти по пути отца.',img:'07-the-godfather'},
+  {t:'Самый богатый человек в Вавилоне',a:'Джордж Клейсон',c:'Саморазвитие',p:144,y:1926,r:4.7,col:['#D9A441','#A8742A','#F3E2B3'],ed:'Брошюры для банков, Денвер',ann:'Притчи о жителях древнего Вавилона, в которых простыми словами изложены вечные правила денег: откладывать часть дохода, разумно вкладывать и избегать долгов.',img:'08-richest-man-in-babylon'},
+  {t:'Цветы для Элджернона',a:'Дэниел Киз',c:'Проза',p:311,y:1966,r:4.8,col:['#3E6FA8','#3E6FA8','#EAF2FF'],ed:'Harcourt, Brace & World, Нью-Йорк',ann:'Дневник Чарли Гордона, которому экспериментальная операция подарила гениальный ум: пронзительная история об интеллекте, одиночестве и человеческом достоинстве.',img:'09-flowers-for-algernon'},
+  {t:'Так говорил Заратустра',a:'Фридрих Ницше',c:'Философия',p:352,y:1883,r:4.6,col:['#2B1B10','#2B1B10','#C9A24B'],ed:'Ernst Schmeitzner, Хемниц',ann:'Философская поэма о мудреце Заратустре, который спускается с гор к людям, чтобы говорить о сверхчеловеке, воле к власти и вечном возвращении.',img:'10-thus-spoke-zarathustra'},
+  {t:'Преступление и наказание',a:'Фёдор Достоевский',c:'Проза',p:672,y:1866,r:4.9,col:['#1A1A18','#1A1A18','#C9A24B'],ed:'Журнал «Русский вестник»',ann:'Петербургский студент Родион Раскольников решается на убийство ради своей теории и оказывается перед судом собственной совести.',img:'11-crime-and-punishment'},
+  {t:'Маленький принц',a:'Антуан де Сент-Экзюпери',c:'Проза',p:96,y:1943,r:4.9,col:['#13265A','#13265A','#F2D27A'],ed:'Reynal & Hitchcock',ann:'Философская сказка о мальчике с крошечной планеты, его Розе и Лисе — о дружбе, любви и о том, что главное глазами не увидишь.',img:'12-the-little-prince'}
 ];
 const TILT0 = [-16,12,-8,15,-13,9,-18,11,-6,17,-12,7];
 // цвета ауры под каждой книгой (основной, второй) — в порядке BOOKS
 const AURA = [
-  ['#7B3CFF','#2B4DFF'], // Краткая история времени — космический фиолетовый неон и ультрамарин
-  ['#F2B54A','#FFF1CF'], // Атомные привычки — тёплый янтарь и сливочный свет
-  ['#FF7A1A','#FFC531'], // Богатый папа — оранжево-янтарное, золотистое
-  ['#D8B25A','#2F5FB0'], // Думай и богатей — золото и ночная синева
-  ['#FF9A3C','#FFD27A'], // Алхимик — закатное солнце пустыни
-  ['#E0201A','#6A0505'], // 1984 — тревожный красный
-  ['#C8642F','#E3B27A'], // Sapiens — терракота и песочная охра
-  ['#B0001E','#3A0010'], // 48 законов власти — кроваво-рубиновое, тёмное мистическое
-  ['#FFD21A','#E03A2A'], // Как завоёвывать друзей — жёлтое с красным
-  ['#2FA6C8','#F0B060'], // Старик и море — морская бирюза и солнце
-  ['#5CB8FF','#FFE27A'], // Маленький принц — лазурь и звёздный жёлтый
-  ['#F3E3B5','#6FCFA0']  // Гордость и предубеждение — кремовое золото и пастельный изумруд
+  ['#E8C25A','#2C4FA8'], // 48 законов власти
+  ['#C9A24B','#5A3A1A'], // Мастер и Маргарита
+  ['#8A2BE2','#FFD21A'], // Богатый папа, бедный папа
+  ['#C8913F','#5B6B7A'], // Атлант расправил плечи
+  ['#9E1B2B','#D8B25A'], // Думай и богатей
+  ['#E0201A','#F3E2B3'], // 1984
+  ['#C8102E','#3A0010'], // Крестный отец
+  ['#E6B54A','#A8742A'], // Самый богатый человек в Вавилоне
+  ['#5C9DFF','#EAF2FF'], // Цветы для Элджернона
+  ['#B8862F','#4A2E14'], // Так говорил Заратустра
+  ['#C9A24B','#2F5A6A'], // Преступление и наказание
+  ['#5CB8FF','#FFE27A']  // Маленький принц
 ];
 /* ================= I18N: HY / EN / RU — единый словарь, работает без сети и API ================= */
 const LANGS = ['hy','en','ru'];
@@ -1183,48 +1185,36 @@ const I18N = {
   }
 };
 const CATS_L = {
-  ru:['Саморазвитие','Деньги и власть','Наука и история','Проза'],
-  en:['Self-growth','Money & Power','Science & History','Fiction'],
-  hy:['Ինքնազարգացում','Փող և իշխանություն','Գիտություն և պատմություն','Գեղարվեստական']
+  ru:['Саморазвитие','Деньги и власть','Философия','Проза'],
+  en:['Self-growth','Money & Power','Philosophy','Fiction'],
+  hy:['Ինքնազարգացում','Փող և իշխանություն','Փիլիսոփայություն','Գեղարվեստական']
 };
-// книги: EN и HY (название, автор, издание, описание) + строки обложек для всех языков (tl — заголовок, tg — подписи)
+// книги: EN и HY (название, автор, издание, описание); обложки — оригинальные изображения, одинаковые на всех языках
 const BOOK_L = [
-  { ru:{cv:{tl:['КРАТКАЯ ИСТОРИЯ','ВРЕМЕНИ'],tg:['от Большого взрыва до чёрных дыр']}},
-    en:{t:'A Brief History of Time',a:'Stephen Hawking',ed:'Bantam Books, London',ann:'The Big Bang, black holes and the nature of time explained without equations — one of the best-selling science books ever written.',cv:{tl:['A BRIEF HISTORY','OF TIME'],tg:['From the Big Bang to Black Holes']}},
-    hy:{t:'Ժամանակի համառոտ պատմություն',a:'Ստիվեն Հոքինգ',ed:'Bantam Books, Լոնդոն',ann:'Մեծ պայթյունը, սև խոռոչները և ժամանակի բնույթը՝ բացատրված առանց բանաձևերի։ Բոլոր ժամանակների ամենավաճառվող գիտահանրամատչելի գրքերից մեկը։',cv:{tl:['ԺԱՄԱՆԱԿԻ ՀԱՄԱՌՈՏ','ՊԱՏՄՈՒԹՅՈՒՆ'],tg:['Մեծ պայթյունից մինչև սև խոռոչներ']}} },
-  { ru:{cv:{tl:['АТОМНЫЕ','ПРИВЫЧКИ'],tg:['Как приобрести хорошие привычки','и избавиться от плохих','Крошечные изменения — огромный результат']}},
-    en:{t:'Atomic Habits',a:'James Clear',ed:'Avery, New York',ann:'How tiny daily improvements compound into remarkable change: a clear system for building good habits and breaking bad ones.',cv:{tl:['ATOMIC','HABITS'],tg:['An easy & proven way to build','good habits & break bad ones','Tiny changes, remarkable results']}},
-    hy:{t:'Ատոմային սովորություններ',a:'Ջեյմս Քլիր',ed:'Avery, Նյու Յորք',ann:'Ինչպես են ամենօրյա փոքր բարելավումները վերածվում մեծ փոփոխությունների․ լավ սովորություններ ձևավորելու և վատերից ազատվելու հստակ համակարգ։',cv:{tl:['ԱՏՈՄԱՅԻՆ','ՍՈՎՈՐՈՒԹՅՈՒՆՆԵՐ'],tg:['Ինչպես ձեռք բերել լավ սովորություններ','և ազատվել վատերից','Փոքր փոփոխություններ՝ մեծ արդյունք']}} },
-  { ru:{cv:{tl:['БОГАТЫЙ','ПАПА','БЕДНЫЙ','ПАПА'],tg:['ЧЕМУ БОГАТЫЕ УЧАТ СВОИХ ДЕТЕЙ О ДЕНЬГАХ —','ЧЕГО НЕ ЗНАЮТ БЕДНЫЕ И СРЕДНИЙ КЛАСС']}},
-    en:{t:'Rich Dad Poor Dad',a:'Robert Kiyosaki',ed:'Warner Books',ann:'Two fathers, two views on money: what the rich teach their children about assets, liabilities and finance that school never does.',cv:{tl:['RICH','DAD','POOR','DAD'],tg:['WHAT THE RICH TEACH THEIR KIDS ABOUT MONEY —','THAT THE POOR AND MIDDLE CLASS DO NOT']}},
-    hy:{t:'Հարուստ հայրիկ, աղքատ հայրիկ',a:'Ռոբերտ Կիոսակի',ed:'Warner Books',ann:'Երկու հայր և փողի երկու հայացք․ ինչ են հարուստները սովորեցնում իրենց երեխաներին ակտիվների, պասիվների և ֆինանսների մասին, ինչը դպրոցում չեն ասում։',cv:{tl:['ՀԱՐՈՒՍՏ','ՀԱՅՐԻԿ','ԱՂՔԱՏ','ՀԱՅՐԻԿ'],tg:['ԻՆՉ ԵՆ ՀԱՐՈՒՍՏՆԵՐԸ ՍՈՎՈՐԵՑՆՈՒՄ ԵՐԵԽԱՆԵՐԻՆ —','ԻՆՉԸ ՉԳԻՏԵՆ ԱՂՔԱՏՆԵՐՆ ՈՒ ՄԻՋԻՆ ԽԱՎԸ']}} },
-  { ru:{cv:{tl:['ДУМАЙ','и','БОГАТЕЙ'],tg:['ИЗДАНИЕ 1937 ГОДА']}},
-    en:{t:'Think and Grow Rich',a:'Napoleon Hill',ed:'The Ralston Society',ann:'A classic of success literature: thirteen principles distilled from conversations with the wealthiest people of their time.',cv:{tl:['THINK','and','GROW RICH'],tg:['FIRST PUBLISHED 1937']}},
-    hy:{t:'Մտածիր և հարստացիր',a:'Նապոլեոն Հիլլ',ed:'The Ralston Society',ann:'Հաջողության գրականության դասական․ տասներեք սկզբունք՝ քաղված իր ժամանակի ամենահարուստ մարդկանց հետ զրույցներից։',cv:{tl:['ՄՏԱԾԻՐ','և','ՀԱՐՍՏԱՑԻՐ'],tg:['1937 ԹՎԱԿԱՆԻ ՀՐԱՏԱՐԱԿՈՒԹՅՈՒՆ']}} },
-  { ru:{cv:{tl:['Алхимик'],tg:['Притча о том, как следовать за мечтой','МИРОВОЙ БЕСТСЕЛЛЕР']}},
-    en:{t:'The Alchemist',a:'Paulo Coelho',ed:'Rocco, Rio de Janeiro',ann:'A fable about a young Andalusian shepherd who crosses the desert to the Egyptian pyramids in search of his treasure.',cv:{tl:['The Alchemist'],tg:['A fable about following your dream','INTERNATIONAL BESTSELLER']}},
-    hy:{t:'Ալքիմիկոսը',a:'Պաուլո Կոելյո',ed:'Rocco, Ռիո դե Ժանեյրո',ann:'Առակ երիտասարդ անդալուզացի հովվի մասին, որն անապատով մեկնում է դեպի եգիպտական բուրգեր՝ իր գանձը որոնելու։',cv:{tl:['Ալքիմիկոսը'],tg:['Առակ՝ երազանքին հետևելու մասին','ՀԱՄԱՇԽԱՐՀԱՅԻՆ ԲԵՍՏՍԵԼԵՐ']}} },
-  { ru:{cv:{tl:['1984'],tg:['БОЛЬШОЙ БРАТ СЛЕДИТ ЗА ТОБОЙ']}},
-    en:{t:'1984',a:'George Orwell',ed:'Secker & Warburg',ann:'A dystopia of total surveillance, where Big Brother watches everyone and the Ministry of Truth rewrites the past.',cv:{tl:['1984'],tg:['BIG BROTHER IS WATCHING YOU']}},
-    hy:{t:'1984',a:'Ջորջ Օրուել',ed:'Secker & Warburg',ann:'Հակաուտոպիա համատարած հսկողության պետության մասին, որտեղ Մեծ Եղբայրը հետևում է բոլորին, իսկ Ճշմարտության նախարարությունը վերաշարադրում է անցյալը։',cv:{tl:['1984'],tg:['ՄԵԾ ԵՂԲԱՅՐԸ ՀԵՏԵՎՈՒՄ Է ՔԵԶ']}} },
-  { ru:{cv:{tl:['SAPIENS'],tg:['Краткая история человечества']}},
-    en:{t:'Sapiens',a:'Yuval Noah Harari',ed:'Kinneret Zmora-Bitan',ann:'A brief history of humankind: from the cognitive and agricultural revolutions to money, empires and science that reshaped the planet.',cv:{tl:['SAPIENS'],tg:['A Brief History of Humankind']}},
-    hy:{t:'Sapiens',a:'Յուվալ Նոյ Հարարի',ed:'Kinneret Zmora-Bitan',ann:'Մարդկության համառոտ պատմություն՝ ճանաչողական և գյուղատնտեսական հեղափոխություններից մինչև փող, կայսրություններ և գիտություն, որոնք փոխեցին մոլորակը։',cv:{tl:['SAPIENS'],tg:['Մարդկության համառոտ պատմություն']}} },
-  { ru:{cv:{tl:['ЗАКОНОВ','ВЛАСТИ'],tg:['THE 48 LAWS OF POWER']}},
-    en:{t:'The 48 Laws of Power',a:'Robert Greene',ed:'Viking Press',ann:'Forty-eight rules of power and influence, illustrated by the stories of kings, generals, courtesans and diplomats of the past.',cv:{tl:['LAWS','OF POWER'],tg:['MCMXCVIII']}},
-    hy:{t:'Իշխանության 48 օրենքները',a:'Ռոբերտ Գրին',ed:'Viking Press',ann:'Իշխանության և ազդեցության քառասունութ կանոն՝ պատկերազարդված անցյալի թագավորների, զորավարների, կուրտիզանուհիների և դիվանագետների պատմություններով։',cv:{tl:['ՕՐԵՆՔՆԵՐԸ','ԻՇԽԱՆՈՒԹՅԱՆ'],tg:['THE 48 LAWS OF POWER']}} },
-  { ru:{cv:{tl:['КАК','ЗАВОЁВЫВАТЬ','ДРУЗЕЙ'],tg:['и оказывать влияние','на людей','КЛАССИКА С 1936 ГОДА']}},
-    en:{t:'How to Win Friends',a:'Dale Carnegie',ed:'Simon & Schuster',ann:'The famous guide to human relations: how to make people like you, persuade without arguing and lead without pressure.',cv:{tl:['HOW TO','WIN','FRIENDS'],tg:['and influence','people','A CLASSIC SINCE 1936']}},
-    hy:{t:'Ինչպես շահել ընկերներ',a:'Դեյլ Քարնեգի',ed:'Simon & Schuster',ann:'Հաղորդակցության հայտնի ուղեցույց․ ինչպես գրավել մարդկանց, համոզել առանց վեճի և առաջնորդել առանց ճնշման։',cv:{tl:['ԻՆՉՊԵՍ','ՇԱՀԵԼ','ԸՆԿԵՐՆԵՐ'],tg:['և ազդել','մարդկանց վրա','ԴԱՍԱԿԱՆ 1936 ԹՎԱԿԱՆԻՑ']}} },
-  { ru:{cv:{tl:['Старик и море'],tg:['ПУЛИТЦЕРОВСКАЯ ПРЕМИЯ · 1953']}},
-    en:{t:'The Old Man and the Sea',a:'Ernest Hemingway',ed:'Scribner, New York',ann:'The story of an old Cuban fisherman and his days-long struggle with a giant fish on the open sea — about courage and dignity.',cv:{tl:['The Old Man and the Sea'],tg:['PULITZER PRIZE · 1953']}},
-    hy:{t:'Ծերունին և ծովը',a:'Էռնեստ Հեմինգուեյ',ed:'Scribner, Նյու Յորք',ann:'Պատմվածք ծեր կուբացի ձկնորսի և բաց ծովում հսկա ձկան հետ նրա բազմօրյա պայքարի մասին՝ արիության և արժանապատվության մասին։',cv:{tl:['Ծերունին և ծովը'],tg:['ՊՈՒԼԻՑԵՐՅԱՆ ՄՐՑԱՆԱԿ · 1953']}} },
-  { ru:{cv:{tl:['Маленький','принц'],tg:[]}},
-    en:{t:'The Little Prince',a:'Antoine de Saint-Exupéry',ed:'Reynal & Hitchcock',ann:'A philosophical tale of a boy from a tiny planet, his Rose and the Fox — about friendship, love and what is invisible to the eye.',cv:{tl:['The Little','Prince'],tg:[]}},
-    hy:{t:'Փոքրիկ իշխանը',a:'Անտուան դը Սենտ-Էքզյուպերի',ed:'Reynal & Hitchcock',ann:'Փիլիսոփայական հեքիաթ փոքրիկ մոլորակից եկած տղայի, նրա Վարդի և Աղվեսի մասին՝ ընկերության, սիրո և այն մասին, որ գլխավորն աչքով չես տեսնի։',cv:{tl:['Փոքրիկ','իշխանը'],tg:[]}} },
-  { ru:{cv:{tl:['Гордость','и','предубеждение'],tg:['РОМАН']}},
-    en:{t:'Pride and Prejudice',a:'Jane Austen',ed:'T. Egerton, London',ann:'A witty novel about Elizabeth Bennet and Mr Darcy, first impressions, pride of class and marrying for love.',cv:{tl:['Pride','and','Prejudice'],tg:['A NOVEL']}},
-    hy:{t:'Հպարտություն և նախապաշարմունք',a:'Ջեյն Օսթին',ed:'T. Egerton, Լոնդոն',ann:'Սրամիտ վեպ Էլիզաբեթ Բենեթի և միստր Դարսիի, առաջին տպավորությունների, դասային հպարտության և սիրով ամուսնության մասին։',cv:{tl:['Հպարտություն','և','նախապաշարմունք'],tg:['ՎԵՊ']}} }
+  { en:{t:'The 48 Laws of Power',a:'Robert Greene',ed:'Viking Press',ann:'Forty-eight rules of power and influence, illustrated by the stories of kings, generals, courtesans and diplomats of the past.'},
+    hy:{t:'Իշխանության 48 օրենքները',a:'Ռոբերտ Գրին',ed:'Viking Press',ann:'Իշխանության և ազդեցության քառասունութ կանոն՝ պատկերազարդված անցյալի թագավորների, զորավարների, կուրտիզանուհիների և դիվանագետների պատմություններով։'} },
+  { en:{t:'The Master and Margarita',a:'Mikhail Bulgakov',ed:'Moskva magazine',ann:'Satan and his retinue arrive in 1930s Moscow, while the story of the Master and his beloved unfolds beside a novel about Pontius Pilate — on love, cowardice and mercy.'},
+    hy:{t:'Վարպետը և Մարգարիտան',a:'Միխայիլ Բուլգակով',ed:'«Մոսկվա» ամսագիր',ann:'Սատանան իր շքախմբով հայտնվում է 1930-ականների Մոսկվայում, իսկ կողքին ծավալվում են Վարպետի և նրա սիրելիի պատմությունը և վեպը Պոնտացի Պիղատոսի մասին՝ սիրո, վախկոտության և ողորմության մասին։'} },
+  { en:{t:'Rich Dad Poor Dad',a:'Robert Kiyosaki',ed:'Warner Books',ann:'Two fathers, two views on money: what the rich teach their children about assets, liabilities and finance that school never does.'},
+    hy:{t:'Հարուստ հայրիկ, աղքատ հայրիկ',a:'Ռոբերտ Կիյոսակի',ed:'Warner Books',ann:'Երկու հայր և փողի երկու հայացք․ ինչ են հարուստները սովորեցնում իրենց երեխաներին ակտիվների, պասիվների և ֆինանսների մասին, ինչը դպրոցում չեն ասում։'} },
+  { en:{t:'Atlas Shrugged',a:'Ayn Rand',ed:'Random House, New York',ann:'A philosophical novel about Dagny Taggart and Hank Rearden, whose work is crushed by enforced equality, and the mysterious John Galt, who leads away the people the world rests on.'},
+    hy:{t:'Ատլանտը թևաթափ եղավ',a:'Այն Ռենդ',ed:'Random House, Նյու Յորք',ann:'Փիլիսոփայական վեպ Դագնի Տագերտի և Հենք Ռիրդենի մասին, որոնց գործը կործանում է պարտադրված հավասարությունը, և խորհրդավոր Ջոն Գոլթի մասին, որը հեռացնում է այն մարդկանց, որոնց վրա պահվում է աշխարհը։'} },
+  { en:{t:'Think and Grow Rich',a:'Napoleon Hill',ed:'The Ralston Society',ann:'A classic of success literature: thirteen principles distilled from conversations with the wealthiest people of their time.'},
+    hy:{t:'Մտածիր և հարստացիր',a:'Նապոլեոն Հիլ',ed:'The Ralston Society',ann:'Հաջողության գրականության դասական․ տասներեք սկզբունք՝ քաղված իր ժամանակի ամենահարուստ մարդկանց հետ զրույցներից։'} },
+  { en:{t:'1984',a:'George Orwell',ed:'Secker & Warburg',ann:'A dystopia of total surveillance, where Big Brother watches everyone and the Ministry of Truth rewrites the past.'},
+    hy:{t:'1984',a:'Ջորջ Օրուել',ed:'Secker & Warburg',ann:'Հակաուտոպիա համատարած հսկողության պետության մասին, որտեղ Մեծ Եղբայրը հետևում է բոլորին, իսկ Ճշմարտության նախարարությունը վերաշարադրում է անցյալը։'} },
+  { en:{t:'The Godfather',a:'Mario Puzo',ed:'G. P. Putnam’s Sons, New York',ann:'The saga of Don Vito Corleone’s family: loyalty and revenge, power handed down from father to son, and the son who swore never to follow his father’s path.'},
+    hy:{t:'Կնքահայրը',a:'Մարիո Պյուզո',ed:'G. P. Putnam’s Sons, Նյու Յորք',ann:'Դոն Վիտո Կորլեոնեի ընտանիքի սագան՝ հավատարմության և վրեժի, հորից որդուն փոխանցվող իշխանության և այն որդու մասին, որը երդվել էր երբեք չգնալ հոր ճանապարհով։'} },
+  { en:{t:'The Richest Man in Babylon',a:'George S. Clason',ed:'Bank pamphlets, Denver',ann:'Parables set in ancient Babylon that explain the timeless rules of money in plain words: save part of what you earn, invest wisely and avoid debt.'},
+    hy:{t:'Բաբելոնի ամենահարուստ մարդը',a:'Ջորջ Քլեյսոն',ed:'Բրոշյուրներ բանկերի համար, Դենվեր',ann:'Առակներ հին Բաբելոնի բնակիչների մասին, որոնցում պարզ բառերով շարադրված են փողի հավերժական կանոնները՝ խնայել եկամտի մի մասը, խելամտորեն ներդնել և խուսափել պարտքերից։'} },
+  { en:{t:'Flowers for Algernon',a:'Daniel Keyes',ed:'Harcourt, Brace & World, New York',ann:'The diary of Charlie Gordon, given a brilliant mind by an experimental operation: a piercing story of intelligence, loneliness and human dignity.'},
+    hy:{t:'Ծաղիկներ Էլջերնոնի համար',a:'Դենիել Քիզ',ed:'Harcourt, Brace & World, Նյու Յորք',ann:'Չարլի Գորդոնի օրագիրը, որին փորձարարական վիրահատությունը հանճարեղ միտք է պարգևել՝ հուզիչ պատմություն բանականության, մենության և մարդկային արժանապատվության մասին։'} },
+  { en:{t:'Thus Spoke Zarathustra',a:'Friedrich Nietzsche',ed:'Ernst Schmeitzner, Chemnitz',ann:'A philosophical poem about the sage Zarathustra, who comes down from the mountains to speak to people of the Übermensch, the will to power and eternal recurrence.'},
+    hy:{t:'Այսպես խոսեց Զրադաշտը',a:'Ֆրիդրիխ Նիցշե',ed:'Ernst Schmeitzner, Քեմնից',ann:'Փիլիսոփայական պոեմ իմաստուն Զրադաշտի մասին, որն իջնում է լեռներից մարդկանց մոտ՝ խոսելու գերմարդու, իշխանության կամքի և հավերժական վերադարձի մասին։'} },
+  { en:{t:'Crime and Punishment',a:'Fyodor Dostoevsky',ed:'The Russian Messenger magazine',ann:'Rodion Raskolnikov, a poor student in St Petersburg, commits murder to test his theory and finds himself judged by his own conscience.'},
+    hy:{t:'Ոճիր և պատիժ',a:'Ֆյոդոր Դոստոևսկի',ed:'«Ռուսսկի վեստնիկ» ամսագիր',ann:'Պետերբուրգցի աղքատ ուսանող Ռոդիոն Ռասկոլնիկովը սպանություն է գործում՝ իր տեսությունը ստուգելու համար, և հայտնվում է սեփական խղճի դատաստանի առաջ։'} },
+  { en:{t:'The Little Prince',a:'Antoine de Saint-Exupéry',ed:'Reynal & Hitchcock',ann:'A philosophical tale of a boy from a tiny planet, his Rose and the Fox — about friendship, love and what is invisible to the eye.'},
+    hy:{t:'Փոքրիկ իշխանը',a:'Անտուան դը Սենտ-Էքզյուպերի',ed:'Reynal & Hitchcock',ann:'Փիլիսոփայական հեքիաթ փոքրիկ մոլորակից եկած տղայի, նրա Վարդի և Աղվեսի մասին՝ ընկերության, սիրո և այն մասին, որ գլխավորն աչքով չես տեսնի։'} }
 ];
 const BOOK_RU = BOOKS.map(b=>({t:b.t, a:b.a, ed:b.ed, ann:b.ann, ci:CATS_L.ru.indexOf(b.c)}));
 let LANG = 'ru';
@@ -1235,7 +1225,7 @@ const tr = k => (I18N[LANG][k] ?? I18N.ru[k] ?? '');
 function applyBookLang(){
   BOOKS.forEach((b,i)=>{
     const r = BOOK_RU[i], x = LANG === 'ru' ? r : BOOK_L[i][LANG];
-    b.t = x.t; b.a = x.a; b.ed = x.ed; b.ann = x.ann; b.c = CATS_L[LANG][r.ci]; b.cv = BOOK_L[i][LANG].cv;
+    b.t = x.t; b.a = x.a; b.ed = x.ed; b.ann = x.ann; b.c = CATS_L[LANG][r.ci];
   });
   CATS = CATS_L[LANG];
 }
@@ -1257,187 +1247,11 @@ const marble = (rgb, slope, off, seed) => svgURI(`<svg xmlns='http://www.w3.org/
 root.style.setProperty('--marbleL', marble([1,.96,.86], 2.6, -.78, 7));
 root.style.setProperty('--marbleD', marble([.24,.15,.09], -2.4, .5, 11));
 
-/* ================= COVERS (custom SVG, one per book; viewBox 200×265; text comes from the current language) ================= */
-const F_SANS = `'Arial Black','Helvetica Neue',Arial,'Noto Sans Armenian',sans-serif`;
-const F_PLAY = `'Playfair Display','Noto Serif Armenian',Georgia,serif`;
-const F_GAR  = `'Cormorant Garamond','EB Garamond','Noto Serif Armenian',Georgia,serif`;
-const up = s => s.toLocaleUpperCase(LANG);
-const mctx = document.createElement('canvas').getContext('2d');
-function textW(str, s, fam, o){ mctx.font = `${o.it?'italic ':''}${o.w||400} ${s}px ${fam}`; return mctx.measureText(str).width + (o.ls||0)*[...str].length; }
-// text helper. tl = target width (the RU design stretches lines to it); any line that would overflow
-// (long EN/HY words) gets a smaller font and is fitted exactly, so it never leaves the cover
-function tx(x, y, s, fill, fam, str, o={}){
-  if(!str) return '';
-  const max = o.tl || 184, r = max / Math.max(1, textW(str, s, fam, o));
-  let fit = 0;
-  if(r < .8){ s = +(s*r/.8).toFixed(2); fit = max; }
-  else if(r < 1 || (o.tl && r < 1.35)) fit = max;
-  const a = [`x="${x}"`,`y="${y}"`,`font-size="${s}"`,`fill="${fill}"`,`font-family="${fam}"`,`text-anchor="${o.anchor||'middle'}"`];
-  if(o.w) a.push(`font-weight="${o.w}"`);
-  if(o.it) a.push(`font-style="italic"`);
-  if(o.ls) a.push(`letter-spacing="${o.ls}"`);
-  if(fit) a.push(`textLength="${fit}" lengthAdjust="spacingAndGlyphs"`);
-  if(o.op) a.push(`opacity="${o.op}"`);
-  return `<text ${a.join(' ')}>${esc(str)}</text>`;
-}
-// deterministic star field
-function stars(n, seed, fill, maxR, y0=0, y1=265){
-  let s = '', r = seed;
-  const rnd = () => (r = (r*9301 + 49297) % 233280) / 233280;
-  for(let k=0;k<n;k++) s += `<circle cx="${(rnd()*200).toFixed(1)}" cy="${(y0 + rnd()*(y1-y0)).toFixed(1)}" r="${(.25 + rnd()*maxR).toFixed(2)}" fill="${fill}" opacity="${(.35 + rnd()*.65).toFixed(2)}"/>`;
-  return s;
-}
-const COVER_ART = [
-  // 0 · Краткая история времени — глубокий космос, спиральная галактика
-  (v,A) => `<defs><radialGradient id="cv0g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6DC"/><stop offset=".14" stop-color="#F2C27A"/><stop offset=".42" stop-color="#7B4FA6" stop-opacity=".75"/><stop offset="1" stop-color="#0A0A20" stop-opacity="0"/></radialGradient>
-    <radialGradient id="cv0n" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3B4FA0" stop-opacity=".55"/><stop offset="1" stop-color="#05060B" stop-opacity="0"/></radialGradient></defs>
-    <rect width="200" height="265" fill="#05060B"/><ellipse cx="60" cy="200" rx="110" ry="70" fill="url(#cv0n)"/>
-    ${stars(90, 7, '#FFFFFF', 1.1, 0, 265)}
-    <g transform="translate(108 168) rotate(-24)">
-      <ellipse rx="86" ry="30" fill="url(#cv0g)"/>
-      <path d="M-70 4 C-40 -30 30 -26 50 -6 M70 -4 C40 30 -30 26 -50 6" stroke="#E9D3A8" stroke-opacity=".45" stroke-width="2.2" fill="none"/>
-      <ellipse rx="22" ry="8" fill="#FFF3D2"/></g>
-    ${tx(100,34,10,'#C9D6F2',F_GAR,up(A),{w:700,ls:2.4})}
-    <path d="M70 43 H130" stroke="#C9D6F2" stroke-opacity=".5" stroke-width=".6"/>
-    ${tx(100,70,21,'#FFFFFF',F_PLAY,v.tl[0],{w:700,tl:168})}
-    ${tx(100,96,25,'#FFFFFF',F_PLAY,v.tl[1],{w:700,ls:3})}
-    ${tx(100,114,8.5,'#9FB4D8',F_GAR,v.tg[0],{it:1})}`,
-
-  // 1 · Атомные привычки — светлый минимализм, растущие точки «1% каждый день»
-  (v,A) => { let d=''; for(let k=0;k<11;k++){ const x=26+k*14.8, rr=1.2*Math.pow(1.3,k); d+=`<circle cx="${x.toFixed(1)}" cy="${(205-rr).toFixed(1)}" r="${rr.toFixed(2)}" fill="${k===10?'#E8A33D':'#1A1A1A'}"/>`; }
-    return `<rect width="200" height="265" fill="#F4F1EA"/><rect x="0" y="0" width="200" height="6" fill="#E8A33D"/>
-    ${tx(100,40,8,'#6B6B6B',F_GAR,v.tg[0],{it:1})}${tx(100,51,8,'#6B6B6B',F_GAR,v.tg[1],{it:1})}
-    ${tx(100,88,27,'#141414',F_SANS,v.tl[0],{w:900,tl:156})}
-    ${tx(100,120,27,'#141414',F_SANS,v.tl[1],{w:900,tl:156})}
-    <path d="M72 134 H128" stroke="#E8A33D" stroke-width="2"/>
-    ${tx(100,150,8.5,'#4A4A4A',F_GAR,v.tg[2],{it:1})}
-    <path d="M22 206 H182" stroke="#1A1A1A" stroke-width=".5" opacity=".35"/>${d}
-    ${tx(100,240,13,'#141414',F_SANS,up(A),{w:900,ls:1.5})}`; },
-
-  // 2 · Богатый папа, бедный папа — тёмный фон, оранжево-жёлтый контраст
-  (v,A) => `<rect width="200" height="265" fill="#1B1230"/><rect x="0" y="0" width="200" height="34" fill="#F26B1D"/>
-    ${tx(100,15,7.2,'#FFFFFF',F_SANS,v.tg[0],{w:900,tl:176})}
-    ${tx(100,26,7.2,'#FFFFFF',F_SANS,v.tg[1],{w:900,tl:164})}
-    ${tx(100,74,30,'#FFC531',F_SANS,v.tl[0],{w:900,tl:164})}
-    ${tx(100,104,30,'#FFC531',F_SANS,v.tl[1],{w:900,ls:4})}
-    <path d="M30 118 H170" stroke="#F26B1D" stroke-width="3"/>
-    ${tx(100,150,30,'#FFFFFF',F_SANS,v.tl[2],{w:900,tl:140})}
-    ${tx(100,180,30,'#FFFFFF',F_SANS,v.tl[3],{w:900,ls:4})}
-    <circle cx="164" cy="204" r="15" fill="#F26B1D"/><circle cx="164" cy="204" r="11" fill="none" stroke="#FFC531" stroke-width="1.4"/>${tx(164,209.5,14,'#1B1230',F_SANS,'$',{w:900})}
-    <rect x="0" y="222" width="200" height="43" fill="#120B22"/>
-    ${tx(100,248,14,'#F26B1D',F_SANS,up(A),{w:900,tl:168})}`,
-
-  // 3 · Думай и богатей — классика: тёмно-синий, золотое тиснение, ключ
-  (v,A) => { const G='#D8B25A'; const cr=`<path d="M0 14 C0 5 5 0 14 0 M4 14 C4 8 8 4 14 4"/><circle cx="8" cy="8" r="1.6" fill="${G}"/>`;
-    return `<rect width="200" height="265" fill="#0E1A2E"/>
-    <g fill="none" stroke="${G}"><rect x="10" y="10" width="180" height="245" stroke-width="1.4"/><rect x="15" y="15" width="170" height="235" stroke-width=".5"/>
-    <g stroke-width=".8"><g transform="translate(20 20)">${cr}</g><g transform="translate(180 20) scale(-1 1)">${cr}</g><g transform="translate(20 245) scale(1 -1)">${cr}</g><g transform="translate(180 245) scale(-1 -1)">${cr}</g></g></g>
-    ${tx(100,60,9,G,F_GAR,v.tg[0],{w:700,ls:2.6})}
-    ${tx(100,104,34,G,F_PLAY,v.tl[0],{w:700,ls:2})}
-    ${tx(100,128,18,G,F_PLAY,v.tl[1],{it:1})}
-    ${tx(100,160,31,G,F_PLAY,v.tl[2],{w:700,tl:150})}
-    <g fill="none" stroke="${G}" stroke-width="1.6" transform="translate(100 192)"><circle cx="-16" cy="0" r="7"/><circle cx="-16" cy="0" r="3"/><path d="M-9 0 H20 M12 0 V6 M17 0 V5"/></g>
-    ${tx(100,230,11,G,F_GAR,up(A),{w:700,ls:2.6})}`; },
-
-  // 4 · Алхимик — закат над пустыней, солнце, пирамида, странник
-  (v,A) => `<defs><linearGradient id="cv4s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE3A6"/><stop offset=".55" stop-color="#F2A24A"/><stop offset="1" stop-color="#D9662A"/></linearGradient></defs>
-    <rect width="200" height="265" fill="url(#cv4s)"/><circle cx="132" cy="150" r="26" fill="#FFF3CF" opacity=".95"/>
-    <path d="M118 186 L146 150 L174 186 Z" fill="#B65A24"/><path d="M146 150 L174 186 H160 Z" fill="#8E4219"/>
-    <path d="M0 192 C40 176 80 178 120 190 C150 198 176 194 200 186 V265 H0 Z" fill="#C9692B"/>
-    <path d="M0 214 C50 200 100 206 140 218 C170 226 188 222 200 218 V265 H0 Z" fill="#9C4B1F"/>
-    <g fill="#3A1A0A"><circle cx="58" cy="173" r="2.6"/><path d="M56 176 h4 l2 12 h-8 z"/><path d="M61 177 L66 192" stroke="#3A1A0A" stroke-width="1"/></g>
-    ${tx(100,40,10,'#5A2A10',F_GAR,up(A),{w:700,ls:2.8})}
-    ${tx(100,82,34,'#3A1A0A',F_PLAY,v.tl[0],{w:700,it:1})}
-    ${tx(100,102,9,'#6B3414',F_GAR,v.tg[0],{it:1})}
-    ${tx(100,246,8,'#F7DDB0',F_GAR,v.tg[1],{w:700,ls:2.4})}`,
-
-  // 5 · 1984 — чёрный фон, огромные красные цифры, всевидящее око
-  (v,A) => `<rect width="200" height="265" fill="#0A0A0A"/>
-    ${tx(100,36,11,'#FFFFFF',F_SANS,up(A),{w:900,ls:2})}
-    <g transform="translate(100 84)"><path d="M-46 0 C-24 -26 24 -26 46 0 C24 26 -24 26 -46 0 Z" fill="#F2F2F2"/><circle r="15" fill="#D7261E"/><circle r="6.5" fill="#0A0A0A"/><circle cx="-4" cy="-4" r="2.4" fill="#FFFFFF"/></g>
-    ${tx(100,186,74,'#D7261E',F_SANS,v.tl[0],{w:900,tl:176})}
-    <rect x="12" y="204" width="176" height="2" fill="#D7261E"/>
-    ${tx(100,228,9,'#BDBDBD',F_SANS,v.tg[0],{w:900,tl:170})}`,
-
-  // 6 · Sapiens — светлый фон, наскальный отпечаток ладони цвета охры
-  (v,A) => { let sp=''; let r=31; const rnd=()=> (r=(r*9301+49297)%233280)/233280; for(let k=0;k<40;k++) sp+=`<circle cx="${(62+rnd()*76).toFixed(1)}" cy="${(30+rnd()*112).toFixed(1)}" r="${(.4+rnd()*1.3).toFixed(2)}" fill="#B8412C" opacity="${(.25+rnd()*.5).toFixed(2)}"/>`;
-    return `<rect width="200" height="265" fill="#F5F1E8"/>
-    <g fill="#B8412C" opacity=".92">
-      <ellipse cx="100" cy="112" rx="25" ry="28"/>
-      <rect x="77" y="48" width="11" height="56" rx="5.5" transform="rotate(-9 82 100)"/>
-      <rect x="89" y="38" width="11" height="64" rx="5.5" transform="rotate(-3 94 100)"/>
-      <rect x="101" y="40" width="11" height="62" rx="5.5" transform="rotate(4 106 100)"/>
-      <rect x="112" y="52" width="10" height="52" rx="5" transform="rotate(11 117 102)"/>
-      <rect x="114" y="98" width="11" height="40" rx="5.5" transform="rotate(52 120 118)"/></g>${sp}
-    ${tx(100,176,34,'#141414',F_SANS,v.tl[0],{w:900,tl:156})}
-    ${tx(100,197,10,'#3A3A3A',F_GAR,v.tg[0],{w:700,it:1})}
-    <path d="M70 210 H130" stroke="#B8412C" stroke-width="1.4"/>
-    ${tx(100,236,11,'#141414',F_SANS,up(A),{w:900,tl:140})}`; },
-
-  // 7 · 48 законов власти — строгий чёрный, красные «48», светлое золото
-  (v,A) => { const G='#D9BC78', R='#C8102E';
-    return `<rect width="200" height="265" fill="#0B0B0B"/>
-    <rect x="12" y="12" width="176" height="241" fill="none" stroke="${G}" stroke-width=".7" opacity=".7"/>
-    ${tx(100,42,11,'#EFE6D2',F_GAR,up(A),{w:700,ls:3.4})}
-    <path d="M60 52 H140" stroke="${R}" stroke-width="1.2"/>
-    ${tx(100,140,96,R,F_PLAY,'48',{w:700})}
-    ${tx(100,172,22,'#EFE6D2',F_PLAY,v.tl[0],{w:700,tl:136})}
-    ${tx(100,198,22,'#EFE6D2',F_PLAY,v.tl[1],{w:700,tl:112})}
-    <g fill="${G}" transform="translate(100 220)"><path d="M-12 6 L-14 -6 L-7 0 L0 -9 L7 0 L14 -6 L12 6 Z"/><rect x="-12" y="7" width="24" height="2.4"/></g>
-    ${tx(100,244,6.2,G,F_GAR,v.tg[0],{w:700,ls:2.6})}`; },
-
-  // 8 · Как завоёвывать друзей — классический жёлтый, красная плашка
-  (v,A) => `<rect width="200" height="265" fill="#F6C915"/>
-    <rect x="0" y="22" width="200" height="34" fill="#D2232A"/>
-    ${tx(100,45,15,'#FFFFFF',F_SANS,up(A),{w:900,ls:1.6})}
-    ${tx(100,98,24,'#141414',F_PLAY,v.tl[0],{w:700,ls:2})}
-    ${tx(100,124,24,'#141414',F_PLAY,v.tl[1],{w:700,tl:168})}
-    ${tx(100,150,24,'#141414',F_PLAY,v.tl[2],{w:700,ls:1})}
-    ${tx(100,174,12,'#D2232A',F_PLAY,v.tg[0],{it:1,w:700})}
-    ${tx(100,189,12,'#D2232A',F_PLAY,v.tg[1],{it:1,w:700})}
-    <rect x="0" y="216" width="200" height="30" fill="#141414"/>
-    ${tx(100,235,8.5,'#F6C915',F_SANS,v.tg[2],{w:900,ls:1.8})}`,
-
-  // 9 · Старик и море — небо, волны, лодка, плавник марлина
-  (v,A) => `<defs><linearGradient id="cv9s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4E6BE"/><stop offset=".45" stop-color="#EBC98A"/><stop offset=".46" stop-color="#3F86A6"/><stop offset="1" stop-color="#173F5A"/></linearGradient></defs>
-    <rect width="200" height="265" fill="url(#cv9s)"/><circle cx="150" cy="112" r="16" fill="#E8833A" opacity=".9"/>
-    <g fill="none" stroke="#BFE0EC" stroke-width="1.1" opacity=".7"><path d="M0 140 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/><path d="M0 168 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/><path d="M0 198 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/><path d="M0 228 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/></g>
-    <path d="M46 150 Q72 160 98 150 L92 158 Q72 164 52 158 Z" fill="#3A2416"/><path d="M74 150 V122" stroke="#3A2416" stroke-width="1.4"/><path d="M74 124 L92 146 H74 Z" fill="#F2E7CF"/>
-    <g fill="#3A2416"><circle cx="62" cy="141" r="2.6"/><path d="M60 144 h4 l1 6 h-6 z"/></g>
-    <path d="M128 182 Q140 160 156 166 Q146 172 144 184 Z" fill="#0F2C40"/>
-    ${tx(100,36,10,'#1F3B52',F_GAR,up(A),{w:700,ls:2.4})}
-    ${tx(100,68,24,'#1F3B52',F_PLAY,v.tl[0],{w:700,it:1,tl:166})}
-    ${tx(100,246,8,'#DCEFF6',F_GAR,v.tg[0],{w:700,ls:1.6})}`,
-
-  // 10 · Маленький принц — нежно-голубое небо, звёзды, маленькая планета
-  (v,A) => { let st=''; [[30,96],[170,90],[48,132],[160,140],[24,200],[176,210],[120,100],[70,108]].forEach(([x,y],k)=>{ const s=k%3?2.2:3.4; st+=`<path transform="translate(${x} ${y})" d="M0 ${-s} L${s*.3} ${-s*.3} L${s} 0 L${s*.3} ${s*.3} L0 ${s} L${-s*.3} ${s*.3} L${-s} 0 L${-s*.3} ${-s*.3} Z" fill="#F2C94C"/>`; });
-    return `<defs><linearGradient id="cv10s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F8FC"/><stop offset="1" stop-color="#A9CBE8"/></linearGradient></defs>
-    <rect width="200" height="265" fill="url(#cv10s)"/>${st}
-    <circle cx="100" cy="206" r="36" fill="#E7C789"/><circle cx="100" cy="206" r="36" fill="none" stroke="#C9A060" stroke-width="1"/>
-    <path d="M78 186 l5 -8 l5 8 Z M114 190 l4 -6 l4 6 Z" fill="#9C6B3A"/>
-    <path d="M126 178 q-1 -8 2 -12" stroke="#3F7A4A" stroke-width="1" fill="none"/><circle cx="128" cy="164" r="3.2" fill="#D9473C"/>
-    <g transform="translate(100 166)"><rect x="-5" y="-6" width="10" height="16" rx="2" fill="#4E8A5C"/><circle cx="0" cy="-11" r="5" fill="#F6D9B5"/><path d="M-5 -14 q5 -6 10 0 q-2 -3 -5 -3 q-3 0 -5 3 z" fill="#F2C94C"/><path d="M3 -5 q14 -4 24 -12 q-8 8 -22 14 z" fill="#F2C94C"/><rect x="-4" y="10" width="3" height="5" fill="#2E5D3B"/><rect x="1" y="10" width="3" height="5" fill="#2E5D3B"/></g>
-    ${tx(100,36,9.5,'#2C4A7A',F_GAR,A,{it:1,w:700})}
-    ${tx(100,68,26,'#2C4A7A',F_GAR,v.tl[0],{it:1,w:700})}
-    ${tx(100,92,26,'#2C4A7A',F_GAR,v.tl[1],{it:1,w:700})}`; },
-
-  // 11 · Гордость и предубеждение — слоновая кость, эпоха Регентства, камея
-  (v,A) => { const G='#B08D4A', E='#2F4A3A'; const fl=`<path d="M0 0 C10 2 16 8 18 18 M0 0 C2 10 8 16 18 18" fill="none" stroke="${E}" stroke-width=".9"/><circle cx="18" cy="18" r="2.4" fill="${G}"/><circle cx="7" cy="5" r="1.4" fill="${G}"/><circle cx="5" cy="7" r="1.4" fill="${G}"/>`;
-    return `<rect width="200" height="265" fill="#F3EDE0"/>
-    <rect x="10" y="10" width="180" height="245" fill="none" stroke="${E}" stroke-width="1.2"/><rect x="14" y="14" width="172" height="237" fill="none" stroke="${G}" stroke-width=".5"/>
-    <g transform="translate(18 18)">${fl}</g><g transform="translate(182 18) scale(-1 1)">${fl}</g><g transform="translate(18 247) scale(1 -1)">${fl}</g><g transform="translate(182 247) scale(-1 -1)">${fl}</g>
-    ${tx(100,52,10,G,F_GAR,v.tg[0],{w:700,ls:3})}
-    ${tx(100,88,28,E,F_PLAY,v.tl[0],{it:1,w:700})}
-    ${tx(100,110,15,G,F_PLAY,v.tl[1],{it:1})}
-    ${tx(100,136,24,E,F_PLAY,v.tl[2],{it:1,w:700,tl:150})}
-    <g transform="translate(100 182)"><ellipse rx="20" ry="25" fill="#DCE4D6" stroke="${G}" stroke-width="1.4"/><ellipse rx="16.5" ry="21.5" fill="none" stroke="${E}" stroke-width=".5"/>
-      <path d="M-3 -16 C6 -17 10 -9 8 -3 C10 0 9 2 6 3 C7 7 5 9 2 9 C3 13 6 15 10 18 L-10 18 C-8 12 -9 6 -10 0 C-12 -9 -9 -15 -3 -16 Z" fill="${E}"/></g>
-    ${tx(100,236,11,E,F_GAR,up(A),{w:700,ls:3})}`; }
-];
-function coverSVG(i){
-  return `<svg viewBox="0 0 200 265" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${COVER_ART[i](BOOKS[i].cv, BOOKS[i].a)}</svg>`;
-}
-let COVERS = BOOKS.map((_,i)=>coverSVG(i));
+/* ================= COVERS: оригинальные обложки (covers/*.jpg), одинаковые на всех языках ================= */
+// пропорции книги = пропорции обложек (≈169×259 px), чтобы картинка не растягивалась и почти не обрезалась
+const COVER_AR = 1.53;
+const coverHTML = i => `<img src="covers/${BOOKS[i].img}.jpg" alt="${esc(BOOKS[i].t)}" width="170" height="260" decoding="async" draggable="false">`;
+let COVERS = BOOKS.map((_,i)=>coverHTML(i));
 
 /* ================= LAYOUT ================= */
 let W, H, BW, BH, D, mobile, car, stack;
@@ -1466,7 +1280,7 @@ const topbarEl = $('.topbar'), heroEl = $('#hero'), heroIn = $('.hero-in'), lang
 const px_ = v => Math.round(v) + 'px';
 // раскладка под экран: где проходит орбита, где стоит центральный блок, куда встаёт открытая книга
 function setBook(bw){
-  BW = bw; BH = BW*1.327; D = BW*.085;
+  BW = bw; BH = BW*COVER_AR; D = BW*.085;
   root.style.setProperty('--bw', BW+'px'); root.style.setProperty('--bh', BH+'px'); root.style.setProperty('--d', D+'px');
 }
 function layoutHero(again){
@@ -1494,7 +1308,7 @@ function layoutHero(again){
     HB = {cx: W/2, cy: top + h/2, w, h};
     // орбите не хватает высоты, чтобы книги прошли над и под центральным блоком: книги чуть уменьшаются
     if(!car && !again){
-      const fitBH = (H - TB - 62 - h - 20)/2.05, nbw = Math.max(64, BW*.7, fitBH/1.327);
+      const fitBH = (H - TB - 62 - h - 20)/2.05, nbw = Math.max(64, BW*.7, fitBH/COVER_AR);
       if(nbw < BW - 1){ setBook(nbw); return layoutHero(true); }
     }
     const gsc = mobile ? .8 : .62;
@@ -1518,7 +1332,7 @@ function measure(){
   car = mobile && H >= 520;                 // телефон вертикально: карусель
   stack = mobile || (W < 1100 && H > W);    // телефон и планшет вертикально: книга над описанием
   body.classList.toggle('car', car); body.classList.toggle('stack', stack);
-  setBook(car ? Math.min(W*.35, H*.28/1.327, 150) : clamp(Math.min(W*.128, H*.2), 64, 230));
+  setBook(car ? Math.min(W*.35, H*.28/COVER_AR, 150) : clamp(Math.min(W*.128, H*.2)*.93, 64, 230));   // .93 — книги той же площади, что и раньше, но выше
   layoutHero();
 }
 function focusS(){
@@ -1891,7 +1705,9 @@ shelfMenu.addEventListener('click', e=>{
 /* ================= SEARCH & FILTER ================= */
 const qIn = $('#q'), resEl = $('#results');
 let sel = 0, matches = [];
-function matchQ(b, q){ return !q || norm(`${b.t} ${b.a} ${b.c}`).includes(norm(q)); }
+// поиск по названию и автору на всех трёх языках сразу (и по разделу на текущем языке)
+const BOOK_ALL = BOOKS.map((_,i)=>[BOOK_RU[i], BOOK_L[i].en, BOOK_L[i].hy].map(x=>`${x.t} ${x.a}`).join(' '));
+function matchQ(b, q){ return !q || norm(`${b.t} ${b.a} ${b.c} ${BOOK_ALL[BOOKS.indexOf(b)] || ''}`).includes(norm(q)); }
 function hl(str, q){
   if(!q) return esc(str);
   const ns = norm(str), nq = norm(q); let out = '', i = 0, j;
@@ -1990,9 +1806,9 @@ addEventListener('keydown', e=>{
 
 /* ================= LANGUAGE (HY / EN / RU): всё перерисовывается на месте, без перезагрузки ================= */
 const langEl = $('#lang');
-function refreshCovers(){
-  COVERS = BOOKS.map((_,i)=>coverSVG(i));
-  books.forEach(o=>{ o.el.querySelector('.cv').innerHTML = COVERS[o.i] + '<div class="gloss"></div>'; });
+function refreshCovers(){   // обложки не зависят от языка: меняется только подпись alt
+  COVERS = BOOKS.map((_,i)=>coverHTML(i));
+  books.forEach(o=>{ const im = o.el.querySelector('.cv img'); if(im) im.alt = BOOKS[o.i].t; });
 }
 function setLang(l, first){
   if(!LANGS.includes(l)) l = 'ru';
@@ -2173,13 +1989,13 @@ const {QM, QZ, PRICE, answerFor, buildOrder, addOrder, MODE, PAYMENTS, DEMO, COM
 // Шаги: 15 вопросов → (Премиум: дополнение + открытка) → контакты → сводка. Ответы хранятся по номерам вариантов,
 // поэтому при смене языка всё перерисовывается без потери введённого.
 const qzEl = $('#qz'), qzBody = $('#qzBody'), qzErr = $('#qzErr'), qzBack = $('#qzBack'), qzNext = $('#qzNext');
-const CT = [['first',1,'text','given-name'],['last',1,'text','family-name'],['email',1,'email','email'],['phone',1,'tel','tel'],['address',1,'text','street-address'],['zip',1,'text','postal-code']];
+const CT = [['first',1,'text','given-name'],['last',1,'text','family-name'],['email',1,'email','email'],['phone',1,'tel','tel'],['zip',1,'text','postal-code']];   // доставка — только по почтовому индексу, адрес не спрашиваем
 let qz = null;
 const QU = () => QZ[LANG].ui;
 function newQuiz(tier){
   return {tier, i:0, done:false, addon:'', card:'',
     steps:[...QM.map((_,k)=>k), ...(tier === 'prem' ? ['addon'] : []), 'contacts', 'verify', 'summary'],
-    ans:QM.map(()=>({sel:[], text:'', other:''})), ct:{first:'',last:'',email:'',phone:'',address:'',zip:'',about:''}};
+    ans:QM.map(()=>({sel:[], text:'', other:''})), ct:{first:'',last:'',email:'',phone:'',zip:'',about:''}};
 }
 const answerText = k => answerFor(qz.ans, k, LANG);
 function summaryRows(){
@@ -2188,7 +2004,7 @@ function summaryRows(){
   if(qz.mail && qz.mail.verified) rows.splice(qz.orderId ? 1 : 0, 0, [U.confirmNo, qz.mail.code]);
   if(qz.tier === 'prem'){ rows.push([U.addon, tr('addon.' + qz.addon)], [U.card, qz.card.trim() || '—']); }
   const ct = qz.ct;
-  rows.push([U.contacts, [`${ct.first} ${ct.last}`.trim(), ct.email, ct.phone, [ct.address, ct.zip].filter(Boolean).join(', '), ct.about].filter(Boolean).join('\n')]);
+  rows.push([U.contacts, [`${ct.first} ${ct.last}`.trim(), ct.email, ct.phone, ct.zip ? `${U.zip}: ${ct.zip}` : '', ct.about].filter(Boolean).join('\n')]);
   return rows;
 }
 // блок оплаты в сводке: на своём сервере — согласие с офертой и кнопки оплаты, без сервера — прежняя подсказка
@@ -2282,7 +2098,6 @@ function qzValidate(){
     const em = checkEmail(qz.ct.email);
     if(!em.ok){ markBad('email'); return emailMsg(em); }
     if(qz.ct.phone.replace(/\D/g,'').length < 6){ markBad('phone'); return U.phoneBad; }
-    if(qz.ct.address.trim().length < 5 || !/\p{L}/u.test(qz.ct.address)){ markBad('address'); return U.addrBad; }
     if(!/^[\p{L}\d][\p{L}\d\s-]{2,9}$/u.test(qz.ct.zip.trim()) || !/\d/.test(qz.ct.zip)){ markBad('zip'); return U.zipBad; }
   }
   return '';
