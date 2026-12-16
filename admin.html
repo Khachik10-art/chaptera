@@ -211,7 +211,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
       <div class="adm-seg" id="admTier" role="group" aria-label="Тариф">
         <button type="button" data-tier="all" class="on">Все<i></i></button><button type="button" data-tier="std">Стандарт<i></i></button><button type="button" data-tier="prem">Премиум<i></i></button>
       </div>
-      <input class="qz-in adm-search" id="admQ" type="search" placeholder="Поиск: имя, email, телефон, № заявки или 6-значный код" aria-label="Поиск по заявкам">
+      <input class="qz-in adm-search" id="admQ" type="search" placeholder="Имя, email, телефон, № или 6-значный код" aria-label="Поиск по заявкам">
       <select class="adm-sel" id="admSt" aria-label="Статус"></select>
       <select class="adm-sel" id="admPay" aria-label="Оплата" hidden>
         <option value="all">Любая оплата</option><option value="paid">Оплачено</option><option value="unpaid">Не оплачено</option><option value="pending">Ожидает оплаты</option>
@@ -392,7 +392,20 @@ function admRender(){
     : `<div class="adm-empty">${all.length ? 'Ничего не найдено: измените фильтр или поиск.' : 'Заявок пока нет. Они появятся здесь, когда клиент пройдёт опрос, — или добавьте тестовую.'}</div>`;
   admRenderDetail(all.find(o=>o.id === adm.sel));
 }
+// автообновление списка (раз в минуту) не перерисовывает карточку, если в ней ничего не изменилось,
+// а несохранённый текст заметки, курсор и фокус сохраняются при любой перерисовке
+let lastDetail = '';
 function admRenderDetail(o){
+  const sig = o ? JSON.stringify([o, adm.ru, adm.sure === o.id, aiBusy.has(o.id), adm.mob]) : '';
+  if(o && sig === lastDetail && admDetail.querySelector('.adm-dh')){ admEl.classList.toggle('detail', adm.mob); return; }
+  const ta = admDetail.querySelector('#admNotes');
+  const keep = o && ta && ta.dataset.id === o.id && (ta.value !== (o.notes || '') || document.activeElement === ta)
+    ? {v: ta.value, focus: document.activeElement === ta, s: ta.selectionStart, e: ta.selectionEnd, top: ta.scrollTop} : null;
+  lastDetail = sig;
+  admRenderDetailNow(o);
+  if(keep){ const t = admDetail.querySelector('#admNotes'); if(t){ t.value = keep.v; t.scrollTop = keep.top; if(keep.focus){ t.focus({preventScroll: true}); t.setSelectionRange(keep.s, keep.e); } } }
+}
+function admRenderDetailNow(o){
   admEl.classList.toggle('detail', !!o && adm.mob);
   if(!o){ admDetail.innerHTML = '<div class="adm-empty">Выберите заявку в списке</div>'; return; }
   const c = o.contact, tr = canTranslate(o), ru = adm.ru && tr, ans = answersOf(o), sure = adm.sure === o.id;
@@ -426,7 +439,7 @@ function admRenderDetail(o){
     <section class="adm-sec"><h3>Ответы на опрос · ${ans.length}${tr ? `<span class="adm-seg"><button type="button" data-act="ans-orig" class="${ru ? '' : 'on'}">Как ответил · ${esc(String(o.lang).toUpperCase())}</button><button type="button" data-act="ans-ru" class="${ru ? 'on' : ''}">Перевод · RU</button></span>` : ''}</h3>
       <ol class="adm-ans">${ans.map(x=>`<li><span class="n">${x.n}</span><span class="q">${esc(x.q)}</span>${ansHtml(x)}</li>`).join('')}</ol>
     </section>
-    ${server ? `<section class="adm-sec"><h3>Заметки</h3><textarea class="qz-in adm-notes" id="admNotes" placeholder="Видны только в админ-панели: какую книгу выбрали, договорённости с клиентом…">${esc(o.notes || '')}</textarea>
+    ${server ? `<section class="adm-sec"><h3>Заметки</h3><textarea class="qz-in adm-notes" id="admNotes" data-id="${esc(o.id)}" placeholder="Видны только в админ-панели: какую книгу выбрали, договорённости с клиентом…">${esc(o.notes || '')}</textarea>
       <div class="adm-pay-acts"><button class="btn line sm" type="button" data-act="save-notes">Сохранить заметку</button></div></section>
       ${(o.history || []).length ? `<section class="adm-sec"><h3>История</h3><ol class="adm-hist">${o.history.slice().reverse().map(h=>`<li>${esc(fmtDate(h.at))} — ${esc(histText(h))}</li>`).join('')}</ol></section>` : ''}` : ''}`;
 }
@@ -599,7 +612,7 @@ admEl.addEventListener('click', e=>{
     case 'refresh': refresh().then(()=>{ if(!loadErr) toast('Заявки обновлены'); }); break;
     case 'export':
       if(!orders.length){ toast('Заявок пока нет'); break; }
-      downloadJSON(orders, `chaptera-orders-${new Date().toISOString().slice(0,10)}.json`); break;
+      downloadJSON(orders, `chaptera-orders-${new Date().toLocaleDateString('sv-SE')}.json`); break;
     case 'export-one': if(o) downloadJSON(o, `${o.id}.json`); break;
     case 'copy': if(o) copyText(orderText(o)); break;
     case 'del':
