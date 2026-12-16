@@ -276,6 +276,30 @@ function orderAnswers(order, l){
 }
 // показывать ли переключатель «Как ответил / Перевод · RU»
 const canTranslate = order => order.lang !== 'ru' && !!(order.answersRu || order.raw);
+// 15 ответов заявки как номера вариантов + свои тексты — для подбора книг (chaptera-picks.js).
+// Работает и для старых записей без raw: варианты восстанавливаются по сохранённому тексту на любом языке.
+function orderRaw(order){
+  const list = orderAnswers(order, QZ[order && order.lang] ? order.lang : 'ru');
+  return QM.map((m,k)=>{
+    const items = (list[k] && list[k].items) || [];
+    if(m.t === 'text') return {sel:[], text:items.join(' '), other:''};
+    const n = optCount(k), sel = [], others = [];
+    const one = t => {
+      let i = optIndex(t, k);
+      if(i < 0 && m.other){ const p = t.indexOf(':'); if(p > 0 && optIndex(t.slice(0, p), k) === n - 1){ i = n - 1; others.push(t.slice(p + 1).trim()); } }
+      if(i >= 0 && i < n && !sel.includes(i)) sel.push(i);
+      return i >= 0;
+    };
+    items.forEach(t=>{
+      if(one(t)) return;
+      // сохранённый текст «А, Б, В»: в самих вариантах бывают запятые, поэтому части склеиваются, пока не совпадут с вариантом
+      let buf = '';
+      t.split(/\s*,\s*/).forEach(part=>{ buf = buf ? buf + ', ' + part : part; if(optIndex(buf, k) >= 0 && one(buf)) buf = ''; });
+      if(buf && m.other) one(buf);
+    });
+    return {sel, text:'', other:others.join(', ')};
+  });
+}
 
 /* ================= ПРОВЕРКА EMAIL =================
    Что можно проверить без своего сервера, и что нельзя:
@@ -566,6 +590,6 @@ function goPay(res){
 }
 
 window.Chaptera = Object.freeze({EMAILJS, makeCode, sendEmail, sendVerifyCode, sendOrderConfirmation, orderSummaryText,ORDERS_KEY, MODE, API, PAYMENTS, DEMO: !!CONFIG.demo, COMPANY, hasBackend: MODE === 'sheet', QM, QZ, PRICE, AMOUNT, STATUSES, TIER_RU, ADDON_RU,
-  PAY_STATUS, PAY_METHOD, LAST_PAY_KEY, checkEmail, checkEmailDomain, answerFor, orderAnswers, canTranslate, loadOrders, storeOrders, updateOrder, buildOrder, addOrder,
+  PAY_STATUS, PAY_METHOD, LAST_PAY_KEY, checkEmail, checkEmailDomain, answerFor, orderAnswers, orderRaw, canTranslate, loadOrders, storeOrders, updateOrder, buildOrder, addOrder,
   saveOrderToBackend, serverCall, api, createOrder, startPayment, goPay});
 })();

@@ -119,6 +119,54 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .adm-hist{margin:0;padding:0 0 0 18px;display:grid;gap:3px;font-size:14px;color:var(--mute)}
 .adm-note{margin:0 0 10px;padding:9px 14px;border-radius:10px;font-size:13.5px;line-height:1.45;color:var(--mute);background:rgba(6,11,8,.35);border:1px solid var(--gold-faint)}
 .adm-note b{color:var(--gold-b);font-weight:500}
+/* ---------- Рекомендация ИИ: главный выбор в золотой рамке, две альтернативы, шпаргалка для разговора ---------- */
+.adm-ai h3 .ai-src{font:400 12.5px/1.2 var(--text);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.adm-ai h3 .btn{margin-left:auto;letter-spacing:.02em;text-transform:none;font-weight:400}
+.adm-ai h3 .btn[disabled]{opacity:.6;cursor:progress;transform:none}
+.ai-occ{margin:0 0 16px;font-size:14px;line-height:1.45;color:var(--mute)}
+.ai-occ b{color:var(--parch);font-weight:500}
+.ai-top{position:relative;padding:22px 20px 16px;border-radius:14px;background:linear-gradient(160deg,rgba(236,208,138,.1),rgba(16,30,23,.88) 55%);
+  border:1px solid rgba(236,208,138,.72);box-shadow:0 0 0 1px rgba(201,162,75,.16),0 14px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(236,208,138,.22)}
+.ai-top::before{content:"";position:absolute;inset:5px;border:1px solid rgba(201,162,75,.24);border-radius:10px;pointer-events:none}
+.ai-badge{position:absolute;top:-11px;left:18px;height:22px;padding:0 11px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;
+  font:600 11.5px/1 var(--text);letter-spacing:.08em;text-transform:uppercase;color:#1A1206;background:linear-gradient(135deg,#F3DC9A,#C9A24B 60%,#A57F33);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.ai-top-h{display:flex;gap:14px;align-items:flex-start}
+.ai-kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.ai-top h4{margin:5px 0 3px;font:600 clamp(22px,2.2vw,27px)/1.15 var(--serif);color:var(--parch)}
+.ai-au{font-size:14.5px;color:#D8CCB2}
+.ai-au i{font-style:normal;color:var(--mute)}
+.ai-pct{--p:0;position:relative;margin-left:auto;flex:none;width:78px;height:78px;border-radius:50%;display:grid;place-content:center;text-align:center;
+  background:conic-gradient(var(--gold-b) calc(var(--p) * 1%),rgba(201,162,75,.14) 0)}
+.ai-pct::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#0F1C15}
+.ai-pct b,.ai-pct span{position:relative}
+.ai-pct b{font:600 23px/1 var(--serif);color:var(--gold-b)}
+.ai-pct span{margin-top:2px;font-size:10.5px;letter-spacing:.04em;color:var(--mute)}
+.ai-why-h{margin:14px 0 7px;font-size:13px;letter-spacing:.04em;color:var(--gold)}
+.ai-why{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15.5px;line-height:1.45}
+.ai-why li{position:relative;padding-left:20px}
+.ai-why li::before{content:"✦";position:absolute;left:0;top:.25em;font-size:.72em;color:var(--gold)}
+.ai-lang{margin:10px 0 0;font-size:13.5px;font-style:italic;color:var(--mute)}
+.ai-alts{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ai-alt{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-content:start;padding:12px 14px;border-radius:12px;background:rgba(6,11,8,.38);border:1px solid var(--gold-faint)}
+.ai-alt .ai-n{grid-row:span 4;font:600 18px/1.25 var(--serif);color:var(--gold)}
+.ai-alt b{font:600 17.5px/1.25 var(--serif);color:var(--parch)}
+.ai-alt .ai-au{font-size:13.5px}
+.ai-alt .ai-m{margin-left:6px;font:500 13px/1 var(--text);color:var(--gold-b);white-space:nowrap}
+.ai-alt p{margin:2px 0 0;font-size:14px;line-height:1.42;color:#CFC3A9}
+.ai-alt p.ai-lang{font-size:12.5px;margin-top:3px}
+.ai-cheat{margin-top:12px;padding:12px 16px;border-radius:12px;background:rgba(31,74,58,.28);border:1px dashed var(--gold-line)}
+.ai-cheat-h{margin-bottom:7px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.ai-cheat ol{margin:0;padding:0 0 0 20px;display:grid;gap:5px;font-size:15.5px;line-height:1.45}
+.ai-cheat li::marker{color:var(--gold)}
+.ai-note{margin:10px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
+.adm-ai.busy .ai-top,.adm-ai.busy .ai-alts,.adm-ai.busy .ai-cheat{opacity:.5;transition:opacity .25s}
+@media (max-width:859px){
+  .ai-alts{grid-template-columns:1fr}
+  .ai-top{padding:22px 14px 14px}
+  .ai-pct{width:64px;height:64px}
+  .ai-pct b{font-size:19px}
+  .adm-ai h3 .btn{margin-left:0;width:100%;justify-content:center}
+}
 @media (max-width:859px){
   .adm-app{padding:12px 12px max(12px,env(safe-area-inset-bottom))}
   .adm-top h1{font-size:28px}
@@ -180,6 +228,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 <script src="config.js"></script>
 
 <script src="chaptera-core.js"></script>
+<script src="chaptera-picks.js"></script>
 <script>
 (() => {
 'use strict';
@@ -365,6 +414,7 @@ function admRenderDetail(o){
       </div>
     </div>
     <div class="adm-stat" role="radiogroup" aria-label="Статус заявки">${STATUSES.map(([v,l])=>`<button type="button" role="radio" aria-checked="${o.status === v}" class="st-${v}${o.status === v ? ' on' : ''}" data-st="${v}">${l}</button>`).join('')}</div>
+    ${aiSection(o)}
     ${server ? paySection(o) : ''}
     <section class="adm-sec"><h3>Выбранный тариф</h3>${kv([['Тариф', `<span class="tag${o.tier === 'prem' ? ' prem' : ''}">${esc(tierLabel(o))}</span>`], ['Язык опроса', esc(LANG_NAME[o.lang] || o.lang)]])}</section>
     ${o.premium ? `<section class="adm-sec"><h3>Премиум-бокс</h3>${kv([['Дополнение', esc(o.premium.addonName || o.premium.addon)], ['Текст открытки', `<p class="adm-card">${or(o.premium.card)}</p>`]])}</section>` : ''}
@@ -380,6 +430,73 @@ function admRenderDetail(o){
       <div class="adm-pay-acts"><button class="btn line sm" type="button" data-act="save-notes">Сохранить заметку</button></div></section>
       ${(o.history || []).length ? `<section class="adm-sec"><h3>История</h3><ol class="adm-hist">${o.history.slice().reverse().map(h=>`<li>${esc(fmtDate(h.at))} — ${esc(histText(h))}</li>`).join('')}</ol></section>` : ''}` : ''}`;
 }
+/* ================= РЕКОМЕНДАЦИЯ ИИ =================
+   Подбор хранится в заявке (o.picks): его готовит сервер Chaptera — ИИ, а без ключа или при сбое — локальный алгоритм.
+   Если подбора в заявке нет (Google Таблица, локальный режим, сервер ещё считает) — тот же локальный алгоритм работает здесь, в браузере. */
+const PK = window.ChapteraPicks, localPicks = new Map(), aiBusy = new Set();
+function picksOf(o){
+  if(o.picks && o.picks.top) return o.picks;
+  if(!PK) return null;
+  let p = localPicks.get(o.id);
+  if(!p){
+    try{ p = PK.pick(PK.fromOrder(o, window.Chaptera)); }catch(err){ console.error(err); return null; }
+    p.note = server ? 'Подбор с сервера ещё не пришёл — пока показан локальный алгоритм. Нажмите «Обновить подбор ИИ».'
+      : 'ИИ работает только на сервере Chaptera (ключ хранится там). Сейчас показан подбор локальным алгоритмом.';
+    localPicks.set(o.id, p);
+  }
+  return p;
+}
+function aiSection(o){
+  const p = picksOf(o), busy = aiBusy.has(o.id);
+  const btn = `<button class="btn line sm" type="button" data-act="ai-refresh"${busy ? ' disabled' : ''}>${busy ? 'Подбираю…' : '↻ Обновить подбор ИИ'}</button>`;
+  if(!p) return `<section class="adm-sec adm-ai" id="admAi"><h3>Рекомендация ИИ ${btn}</h3><p class="ai-note">Подбор недоступен.</p></section>`;
+  const t = p.top, au = b => `${esc(b.author)}${b.year ? ` · ${esc(b.year)}` : ''}${b.original ? ` <i>· ${esc(b.original)}</i>` : ''}`;
+  const src = (p.source === 'ai' ? `ИИ · ${esc(p.model || 'Claude')}` : 'локальный алгоритм') + (p.at ? ` · ${esc(fmtDate(p.at))}` : '');
+  const occ = p.occasion || {}, rd = p.reading || {};
+  return `<section class="adm-sec adm-ai${busy ? ' busy' : ''}" id="admAi" aria-busy="${busy}">
+    <h3>Рекомендация ИИ <span class="ai-src">${src}</span>${btn}</h3>
+    <p class="ai-occ">Повод: <b>${occ.gift ? 'подарок' : 'для себя'}</b>${occ.note ? ` — ${esc(occ.note)}` : ''}${rd.label ? ` · Язык чтения: <b>${esc(rd.label)}${rd.other ? ` (${esc(rd.other)})` : ''}</b>` : ''}</p>
+    <article class="ai-top">
+      <span class="ai-badge">✦ Точное попадание</span>
+      <div class="ai-top-h">
+        <div><div class="ai-kick">Главный выбор ИИ · №1</div><h4>${esc(t.title)}</h4><div class="ai-au">${au(t)}</div></div>
+        <div class="ai-pct" style="--p:${+t.match || 0}" role="img" aria-label="Совпадение ${+t.match || 0}%"><b>${+t.match || 0}%</b><span>совпадение</span></div>
+      </div>
+      <div class="ai-why-h">Почему именно её стоит предложить</div>
+      <ul class="ai-why">${(t.reasons || []).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+      ${t.lang_note ? `<p class="ai-lang">${esc(t.lang_note)}</p>` : ''}
+    </article>
+    <div class="ai-alts">${(p.alts || []).map((a,i)=>`<article class="ai-alt"><span class="ai-n">№${i + 2}</span>
+      <div><b>${esc(a.title)}</b><span class="ai-m">${+a.match || 0}%</span></div><div class="ai-au">${au(a)}</div>
+      ${a.note ? `<p>${esc(a.note)}</p>` : ''}${a.lang_note ? `<p class="ai-lang">${esc(a.lang_note)}</p>` : ''}</article>`).join('')}</div>
+    ${(p.questions || []).length ? `<div class="ai-cheat"><div class="ai-cheat-h">Шпаргалка для диалога с клиентом</div><ol>${p.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ol></div>` : ''}
+    ${p.note ? `<p class="ai-note">${esc(p.note)}</p>` : ''}
+  </section>`;
+}
+// перерисовать только этот блок: заметка, которую куратор сейчас пишет, не сбрасывается
+function aiRedraw(id){
+  const o = orders.find(x=>x.id === id), sec = $('#admAi');
+  if(o && sec && adm.sel === id) sec.outerHTML = aiSection(o);
+}
+const pickNames = p => p ? [p.top.title, ...(p.alts || []).map(a=>a.title)].join('|') : '';
+async function aiRefresh(o){
+  if(aiBusy.has(o.id)) return;
+  if(!server){
+    const before = pickNames(picksOf(o));
+    localPicks.delete(o.id); aiRedraw(o.id);
+    toast(pickNames(picksOf(o)) === before ? 'Подбор пересчитан — без изменений' : 'Подбор пересчитан');
+    return;
+  }
+  aiBusy.add(o.id); aiRedraw(o.id);
+  try{
+    const r = await api(`/admin/orders/${encodeURIComponent(o.id)}/picks`, {body:{}});
+    putOrder(r.order); localPicks.delete(o.id);
+    toast(r.picks.source === 'ai' ? 'Подбор ИИ обновлён' : `${String(r.picks.note || 'ИИ недоступен').split(' — ')[0]} — показан локальный подбор`);
+  }
+  catch(err){ serverFail(err, 'Не удалось обновить подбор'); }
+  finally{ aiBusy.delete(o.id); aiRedraw(o.id); }
+}
+
 const HIST = {created:'заявка создана', 'payment:paid':'оплата подтверждена банком', 'payment:failed':'оплата не прошла', 'payment:pending':'оплата начата',
   'payment:refunded':'возврат оплаты', 'payment:manual-paid':'отмечено оплаченным вручную', 'payment:manual-unpaid':'отметка оплаты снята'};
 const histText = h => (h.what.startsWith('status:') ? `статус: ${ST[h.what.slice(7)] || h.what.slice(7)}` : HIST[h.what] || h.what) + (h.no ? ` (платёж №${h.no})` : '') + (h.note ? ` — ${h.note === 'amount_mismatch' ? 'сумма в банке не совпала с заказом' : h.note}` : '');
@@ -411,6 +528,9 @@ function orderText(o){
   if(o.premium) L.push(`Дополнение: ${o.premium.addonName}`, `Текст открытки: ${o.premium.card || '—'}`);
   L.push('', 'Контакты:', `Имя: ${c.first}`, `Фамилия: ${c.last}`, `Email: ${c.email}`, `Телефон: ${c.phone}`, ...(c.address ? [`Адрес: ${c.address}`] : []), `Почтовый индекс: ${c.zip || '—'}`, `Код подтверждения email: ${o.confirmCode || '—'}`, `О себе: ${c.about || '—'}`, '', 'Ответы на опрос:');
   ans.forEach(x=>L.push(`${x.n}. ${x.q}`, ...(x.items.length > 1 ? x.items.map(i=>`  • ${i}`) : [`— ${x.items[0] || 'нет ответа'}`])));
+  const p = picksOf(o);
+  if(p) L.push('', `Рекомендация (${p.source === 'ai' ? 'ИИ' : 'локальный алгоритм'}):`, `№1 ${p.top.title} — ${p.top.author} (${p.top.match}%)`,
+    ...(p.alts || []).map((a,i)=>`№${i + 2} ${a.title} — ${a.author} (${a.match}%)`), ...(p.questions || []).map(q=>`? ${q}`));
   return L.join('\n');
 }
 function copyText(t){
@@ -505,6 +625,7 @@ admEl.addEventListener('click', e=>{
       break;
     }
     case 'save-notes': if(o) saveNotes(o.id, $('#admNotes').value); break;
+    case 'ai-refresh': if(o) aiRefresh(o); break;
     case 'logout': logout(); break;
   }
 });
