@@ -450,7 +450,7 @@ function orderSummaryText(o, l, names){
     [U.mailBox, `${names.tier || TIER_RU[o.tier] || o.tier} — ${o.price}`]
   ];
   if(o.premium){ rows.push([U.addon, names.addon || o.premium.addonName || o.premium.addon]); if(o.premium.card) rows.push([U.card, o.premium.card]); }
-  rows.push([U.mailPay, o.payLabel || (MODE === 'server' ? U.mailPayOnline : U.mailPayManual)]);
+  rows.push([U.mailPay, o.payLabel || (MODE === 'server' && PAYMENTS.length ? U.mailPayOnline : U.mailPayManual)]);
   rows.push([U.mailComment, c.about || '—']);
   return rows.map(([k, v])=>`${k}: ${v || '—'}`).join('\n');
 }
