@@ -407,8 +407,11 @@ async function checkEmailDomain(domain, timeoutMs){
    В кабинете EmailJS (Account → Security) стоит разрешить отправку только с домена сайта и включить лимит частоты.
    demoMode: true — письма не уходят, код пишется только в консоль браузера (для разработки; в интерфейсе он не показывается).
    Переменные шаблонов (имена должны совпадать с {{…}} в шаблонах EmailJS):
-   • template_fslnz6y — код: to_email, code;
-   • template_qf4lo2h — заказ принят: to_email, code, message, order_summary. */
+   • общие для обоих писем, на языке клиента: subject (поле Subject в EmailJS), lang, preheader, heading, greeting,
+     message_intro, code_label, footer_note;
+   • template_fslnz6y — код: to_email, code, code_note;
+   • template_qf4lo2h — заказ принят: to_email, code, summary_title, order_summary, message (greeting + message_intro одним текстом).
+   В самих шаблонах не должно быть постоянного текста ни на одном языке: готовая вёрстка лежит в папке email-templates. */
 const EMAILJS = Object.freeze(Object.assign({
   publicKey: '4qSqf6fyZTHFFdnkv',
   serviceId: 'service_titg4pq',
@@ -458,8 +461,21 @@ async function sendEmail(templateId, params, timeoutMs){
   catch(e){ throw classifyMailError(e); }
   finally{ clearTimeout(timer); }
 }
-// письмо с 6-значным кодом подтверждения email
-const sendVerifyCode = (email, code) => sendEmail(EMAILJS.verifyTemplate, {to_email:email, code});
+/* Тема, превью и подписи писем на трёх языках. preheader стоит в шаблоне первым: его Gmail показывает в списке после темы. */
+const MAIL = Object.freeze({
+  ru:{
+    verify:{subject:'Chaptera — Ваш код подтверждения',preheader:'Код для подтверждения почты. Действует 15 минут.',heading:'Ваш код подтверждения',greeting:'Здравствуйте!',message_intro:'Введите этот код на сайте Chaptera, чтобы подтвердить адрес почты и завершить заказ.',code_label:'Код подтверждения',code_note:'Код действует 15 минут.',footer_note:'Если вы не оформляли заказ в Chaptera, просто не обращайте внимания на это письмо.'},
+    confirm:{subject:'Chaptera — Заказ подтверждён',preheader:'Благодарим за доверие! Ваш заказ уже в работе.',heading:'Заказ подтверждён',code_label:'Номер подтверждения',summary_title:'Ваш заказ',footer_note:'Вы получили это письмо, потому что оформили заказ в Chaptera.'}},
+  en:{
+    verify:{subject:'Chaptera — Your verification code',preheader:'Your code to confirm your email. Valid for 15 minutes.',heading:'Your verification code',greeting:'Hello!',message_intro:'Enter this code on the Chaptera website to confirm your email address and complete your order.',code_label:'Verification code',code_note:'The code is valid for 15 minutes.',footer_note:'If you did not place an order with Chaptera, you can safely ignore this email.'},
+    confirm:{subject:'Chaptera — Order confirmed',preheader:'Thank you for your trust! Your order is already in our hands.',heading:'Order confirmed',code_label:'Confirmation number',summary_title:'Your order',footer_note:'You received this email because you placed an order with Chaptera.'}},
+  hy:{
+    verify:{subject:'Chaptera — Ձեր հաստատման կոդը',preheader:'Էլ. փոստի հաստատման կոդ։ Գործում է 15 րոպե։',heading:'Ձեր հաստատման կոդը',greeting:'Բարև ձեզ։',message_intro:'Մուտքագրեք այս կոդը Chaptera-ի կայքում՝ էլ. փոստի հասցեն հաստատելու և պատվերն ավարտելու համար։',code_label:'Հաստատման կոդ',code_note:'Կոդը գործում է 15 րոպե։',footer_note:'Եթե դուք Chaptera-ում պատվեր չեք ձևակերպել, պարզապես անտեսեք այս նամակը։'},
+    confirm:{subject:'Chaptera — Պատվերը հաստատված է',preheader:'Շնորհակալ ենք վստահության համար։ Ձեր պատվերն արդեն աշխատանքի մեջ է։',heading:'Պատվերը հաստատված է',code_label:'Հաստատման համար',summary_title:'Ձեր պատվերը',footer_note:'Դուք ստացել եք այս նամակը, քանի որ պատվեր եք ձևակերպել Chaptera-ում։'}}
+});
+const mailLang = l => MAIL[l] ? l : 'ru';
+// письмо с 6-значным кодом подтверждения email; l — язык, выбранный на сайте
+const sendVerifyCode = (email, code, l) => sendEmail(EMAILJS.verifyTemplate, Object.assign({to_email:email, code, lang:mailLang(l)}, MAIL[mailLang(l)].verify));
 // сводка заказа для письма — обычный текст на языке клиента (в шаблоне стоит выводить с переносами строк)
 // names — названия на языке клиента из словаря страницы: {tier:'Стандарт', addon:'Свеча'}
 function orderSummaryText(o, l, names){
@@ -481,12 +497,17 @@ function orderSummaryText(o, l, names){
 // письмо «заказ принят»: тот же 6-значный код — номер подтверждения заказа
 function sendOrderConfirmation(o, l, names){
   const U = QZ[l] ? QZ[l].ui : QZ.ru.ui, c = o.contact || {};
-  return sendEmail(EMAILJS.confirmTemplate, {
+  const withName = s => s.replace('{name}', () => c.first || '');   // функция: знаки $ в имени вставляются как есть
+  const cut = U.mailMessage.indexOf('\n\n');                         // первая строка — приветствие, дальше сам текст
+  return sendEmail(EMAILJS.confirmTemplate, Object.assign({
     to_email: c.email,
     code: o.confirmCode,
-    message: U.mailMessage.replace('{name}', () => c.first || ''),   // функция: знаки $ в имени вставляются как есть
+    lang: mailLang(l),
+    greeting: withName(U.mailMessage.slice(0, cut)),
+    message_intro: U.mailMessage.slice(cut + 2),
+    message: withName(U.mailMessage),
     order_summary: orderSummaryText(o, l, names)
-  });
+  }, MAIL[mailLang(l)].confirm));
 }
 
 /* ТОЧКА OTP: полное подтверждение владения ящиком.

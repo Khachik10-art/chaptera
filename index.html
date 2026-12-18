@@ -226,7 +226,7 @@ html:lang(hy) #pAnn,html:lang(hy) .page1 .ann{text-align:left}
 #pAnn::first-letter{float:left;font:400 4.3em/.79 var(--frak);color:var(--gold-b);padding:.07em .1em 0 0;text-shadow:0 0 18px rgba(236,208,138,.3)}
 .pfl{text-align:center;color:var(--gold);letter-spacing:.3em;margin:6px 0 14px}
 .pacts{display:flex;gap:10px;flex-wrap:wrap}
-.btn{height:44px;padding:0 20px;border-radius:999px;font-size:16px;display:inline-flex;align-items:center;gap:8px;transition:transform .4s var(--spring),background .35s,color .35s,border-color .35s,box-shadow .3s}
+.btn{min-height:44px;padding:8px 20px;line-height:1.45;border-radius:999px;font-size:16px;display:inline-flex;align-items:center;gap:8px;transition:transform .4s var(--spring),background .35s,color .35s,border-color .35s,box-shadow .3s}
 .btn:hover{transform:translateY(-2px)}
 .btn.dark{background:linear-gradient(135deg,#E9CD82,#C9A24B 45%,#9C772C);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 3px #C9A24B,inset 0 0 0 4px rgba(12,8,7,.4),0 10px 24px rgba(0,0,0,.45)}
 .btn.dark:hover{box-shadow:inset 0 0 0 3px #D9B865,inset 0 0 0 4px rgba(12,8,7,.4),0 12px 28px rgba(0,0,0,.5),0 0 30px rgba(236,208,138,.38)}
@@ -257,7 +257,7 @@ body.focus .fbtn{opacity:1;pointer-events:auto;transform:none}
   #pAnn,.pfl{display:none}
   .meta{margin-bottom:12px;padding:7px 0}
   .meta b{font-size:18px}
-  .btn{height:40px;padding:0 16px;font-size:15px}
+  .btn{min-height:40px;padding:8px 16px;font-size:15px}
   #toast{bottom:76px;font-size:14px}
 }
 .pill .ic{display:none;font-size:16px;color:var(--gold)}
@@ -289,9 +289,9 @@ body.scrolled .topbar{background:linear-gradient(180deg,rgba(6,11,8,.92) 55%,rgb
 /* ---------- кнопки перехода: ↓ «к анкете и версиям» внизу главной и ↑ «на главную» в шапке раздела ----------
    Это обычные кнопки: срабатывают только по нажатию (клик, тап, Enter/пробел), без перетягивания и свайпов.
    touch-action:manipulation — тап без задержки и без двойного-тапа-зума, щипок по странице по-прежнему работает. */
-.flip,.home-up{display:flex;align-items:center;gap:12px;height:46px;padding:0 24px 0 16px;border-radius:999px;border:1px solid var(--gold-line);
+.flip,.home-up{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 22px 10px 16px;border-radius:999px;border:1px solid var(--gold-line);
   background:linear-gradient(180deg,rgba(22,43,32,.93),rgba(9,18,13,.95));
-  color:var(--parch);font:500 15px/1 var(--text);letter-spacing:.04em;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  color:var(--parch);font:500 15px/1.5 var(--text);letter-spacing:.04em;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   box-shadow:0 10px 30px rgba(0,0,0,.42),inset 0 1px 0 rgba(236,208,138,.14)}
 .flip{position:fixed;left:50%;bottom:22px;z-index:41;transform:translateX(-50%);max-width:calc(100vw - 32px);
   transition:opacity .5s ease,transform .5s var(--out),border-color .3s}
@@ -300,7 +300,8 @@ body.scrolled .topbar{background:linear-gradient(180deg,rgba(6,11,8,.92) 55%,rgb
 .flip:hover,.home-up:hover{border-color:rgba(236,208,138,.7)}
 .flip:active,.home-up:active{background:linear-gradient(180deg,rgba(30,56,42,.95),rgba(12,24,17,.97))}
 .flip:focus-visible,.home-up:focus-visible{outline:2px solid var(--gold-b);outline-offset:3px}
-.fl-t{overflow:hidden;text-overflow:ellipsis}
+/* подпись не обрезается: у армянских букв длинные верхние и нижние выносные элементы */
+.fl-t{overflow:visible;line-height:1.5}
 .fl-arr{flex:none;width:22px;height:22px;color:var(--gold-b);filter:drop-shadow(0 0 6px rgba(236,208,138,.35))}
 .flip .fl-arr{animation:fl-bob 3.2s ease-in-out infinite}
 .flip::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 22px 2px rgba(236,208,138,.16);opacity:0;animation:fl-breathe 3.2s ease-in-out infinite}
@@ -311,13 +312,13 @@ html.intro-on .flip{transform:translate(-50%,10px)}
 /* ↑ живёт в шапке на месте поиска и видна только в разделе анкеты / версий */
 .home-up{display:none}
 .tb-row{display:flex;align-items:center;justify-content:center;gap:10px}
-.ab-link{height:42px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.03em;color:var(--parch);white-space:nowrap;
+.ab-link{min-height:42px;padding:8px 18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;line-height:1.5;letter-spacing:.03em;color:var(--parch);white-space:nowrap;
   cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:border-color .3s,box-shadow .3s}
 .ab-link i{font-style:normal;font-size:13px;color:var(--gold)}
 .ab-link:hover{border-color:rgba(236,208,138,.7)}
 .ab-link:focus-visible{outline:2px solid var(--gold-b);outline-offset:3px}
 html.v-boxes .search-wrap{display:none}
-html.v-boxes .home-up{display:flex}
+html.v-boxes .home-up{display:inline-flex}
 /* переход вниз: главная «перелистывается» вокруг корешка слева… */
 body.leafing #stage,body.leafing #hero{transform-origin:0 50%;
   transform:perspective(1800px) rotateY(calc(-34deg*var(--fp,0))) translateX(calc(-5%*var(--fp,0)));opacity:calc(1 - .85*var(--fp,0))}
@@ -334,13 +335,13 @@ body.leaf-snap #stage,body.leaf-snap #hero{transition:none}
 .boxes.leaf-out,html.v-boxes .site-foot.leaf-out{opacity:0;transform:translateY(18px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.flip::after,.fl-arr{animation:none}.boxes.leaf-in,.boxes.leaf-in::after{animation:none}}
 @media (min-width:760px) and (max-width:1099px){.flip{bottom:22px}}
-@media (max-height:540px) and (min-width:760px){.flip{bottom:10px;height:40px}.home-up,.ab-link{height:40px}}
+@media (max-height:540px) and (min-width:760px){.flip{bottom:10px}.flip,.home-up,.ab-link{min-height:40px;padding-top:7px;padding-bottom:7px}}
 @media (max-width:759px){
-  .flip{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px);height:44px;padding:0 20px 0 14px;font-size:14px;gap:10px}
+  .flip{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px);min-height:44px;padding:10px 18px 10px 14px;font-size:14px}
   .fl-arr{width:20px;height:20px}
   /* шапка телефона: ↑ во второй строке, на месте поиска */
-  .home-up{height:44px;padding:0 18px 0 14px;font-size:14px;gap:10px;min-width:0}
-  .ab-link{height:44px;padding:0 14px;font-size:14px;gap:6px;flex:none}
+  .home-up{min-height:44px;padding:10px 16px 10px 12px;font-size:14px;min-width:0}
+  .ab-link{min-height:44px;padding:10px 14px;font-size:14px;gap:6px;flex:none}
 }
 /* телефон боком: компактная круглая ↓ слева внизу, чтобы не спорить с переключателем «Орбита / Сетка» */
 @media (max-width:759px) and (max-height:519px){
@@ -370,7 +371,7 @@ body.leaf-snap #stage,body.leaf-snap #hero{transition:none}
 .bx-list li::before{content:"✦";position:absolute;left:0;top:.08em;font-size:.8em;color:var(--gold)}
 .bx-foot{margin-top:auto;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .bx-price{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.bx-go{height:40px;padding:0 20px;font-size:15px}
+.bx-go{min-height:40px;padding:8px 20px;font-size:15px}
 @media (max-width:759px){ .bx-grid{grid-template-columns:1fr} }
 @media (prefers-reduced-motion:reduce){.bx-card{opacity:1;transform:none;transition:none}}
 /* ---------- опрос и оформление заказа ---------- */
@@ -456,7 +457,7 @@ html.qz-open{overflow:hidden}
 .qz-note{margin:18px 0 12px;font-size:14px;font-style:italic;color:var(--mute)}
 .qz-err{min-height:22px;margin-top:8px;font-size:14px;color:#E59A7F}
 .qz-nav{display:flex;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--gold-faint)}
-.qz-nav .btn{height:44px;padding:0 22px}
+.qz-nav .btn{min-height:44px;padding:8px 22px}
 #qzNext{margin-left:auto}
 .qz-nav [hidden]{display:none}
 /* ---------- подвал ---------- */
@@ -477,7 +478,7 @@ html.qz-open{overflow:hidden}
 .qz-agree input{flex:none;width:19px;height:19px;margin:1px 0 0;accent-color:#C9A24B}
 .qz-agree a{color:var(--gold-b);text-decoration:underline;text-decoration-color:var(--gold-line);text-underline-offset:3px}
 .qz-paybtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.qz-paybtns .btn{height:46px;padding:0 22px}
+.qz-paybtns .btn{min-height:46px;padding:8px 22px}
 .qz-paybtns .btn:disabled{opacity:.55;pointer-events:none}
 .qz-secure{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
 .qz-bad{color:#E59A7F;font-style:normal}
@@ -487,14 +488,14 @@ html.qz-open{overflow:hidden}
 .qz-code{max-width:260px;padding:14px 16px;text-align:center;font:600 28px/1 var(--text);letter-spacing:.42em;text-indent:.42em;font-variant-numeric:tabular-nums}
 .qz-code::placeholder{color:rgba(236,208,138,.22);letter-spacing:.42em}
 .qz-vf-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-.qz-vf-row .btn{height:40px;padding:0 18px;font-size:15px}
+.qz-vf-row .btn{min-height:40px;padding:8px 18px;font-size:15px}
 .qz-vf-row .btn:disabled{opacity:.45;cursor:default;transform:none}
 .qz-wait{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .qz-vf .qz-note{margin:0}
 .qz-ok{color:var(--gold-b);font-style:normal}
 .qz-cf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:4px 0 8px}
 .qz-cf .qz-note{margin:0}
-.qz-cf .btn{height:38px;padding:0 16px;font-size:14.5px}
+.qz-cf .btn{min-height:38px;padding:7px 16px;font-size:14.5px}
 @media (max-width:759px){.qz-code{max-width:100%;width:100%;font-size:26px}.qz-vf{justify-items:stretch}}
 #toast{z-index:140}
 @media (max-width:600px){
@@ -581,7 +582,7 @@ html.qz-open{overflow:hidden}
   .bx-card{padding:22px 18px 18px;border-radius:16px}
   .bx-foot{flex-direction:column;align-items:stretch;gap:12px;padding-top:16px}
   .bx-price{text-align:center}
-  .bx-go{width:100%;height:52px;justify-content:center;font-size:17px}
+  .bx-go{width:100%;min-height:52px;justify-content:center;font-size:17px}
 }
 @media (max-width:374px){
   .logo{font-size:21px}
@@ -601,7 +602,7 @@ body.stack .pfl{display:none}
 body.stack .pacts{position:sticky;bottom:-16px;z-index:2;margin:0 -20px -16px;padding:12px 20px 16px;
   background:linear-gradient(180deg,rgba(14,28,21,0),rgba(14,28,21,.96) 30%)}
 body.stack .pacts~.rule{display:none}
-body.stack .pacts .btn{flex:1 1 auto;justify-content:center;min-height:46px;height:auto;padding:10px 18px;text-align:center;line-height:1.2}
+body.stack .pacts .btn{flex:1 1 auto;justify-content:center;min-height:46px;padding:10px 18px;text-align:center;line-height:1.4}
 body.stack #closeF{top:auto;left:max(14px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:48px;height:48px}
 body.stack .fnav{bottom:max(16px,env(safe-area-inset-bottom))}
 body.stack .fnav .fbtn{width:48px;height:48px}
@@ -620,7 +621,7 @@ body.car.focus .search-wrap,body.car.focus .ab-link{opacity:0;visibility:hidden;
 .qz-x{width:44px;height:44px;top:10px;right:10px}
 .qz-q{overflow-wrap:break-word}
 .qz-opt{min-height:48px;overflow-wrap:anywhere}
-.qz-nav .btn{height:auto;min-height:48px;padding:10px 22px;line-height:1.2;text-align:center;justify-content:center}
+.qz-nav .btn{min-height:48px;padding:10px 22px;line-height:1.4;text-align:center;justify-content:center}
 @media (max-width:600px){
   /* телефон: окно ровно по высоте видимой области (--qz-h/--qz-t ставит visualViewport — с учётом открытой клавиатуры),
      длинные вопросы (11 тем, 11 жанров) прокручиваются внутри, кнопки «Назад / Далее» прижаты к низу и не уходят за край */
@@ -692,6 +693,11 @@ body.scrolled .rays{opacity:.45}
 @media (prefers-reduced-motion:reduce){.ray,.motes b{animation:none}}
 /* при увеличении (щипок на телефоне) и под открытой анкетой декоративные анимации замирают:
    браузеру не нужно каждый кадр перерисовывать увеличенные слои, и прокрутка/нажатия остаются мгновенными */
+/* армянский: заголовкам нужна строка выше, иначе градиент букв (background-clip:text) и соседние строки срезают выносные элементы */
+html:lang(hy) :is(.bx-title,.ab-title,.bx-name,#pTitle){line-height:1.4;overflow:visible}
+html:lang(hy) :is(.bx-title,.ab-title){padding:.06em 0}
+html:lang(hy) :is(.ab-sub,.ab-steps b,.qz-q,.qz-pay h4,.res b,#tip b){line-height:1.45}
+html:lang(hy) :is(.chip,.cta,.pill,.seg button,.btn){line-height:1.45;overflow:visible}
 html.zoomed .ray,html.zoomed .motes b,html.zoomed .flip::after,html.zoomed .fl-arr,html.zoomed .book .aura,
 html.qz-open .ray,html.qz-open .motes b,html.qz-open .flip::after,html.qz-open .fl-arr{animation-play-state:paused}
 </style>
@@ -2172,7 +2178,7 @@ async function checkContacts(){
   return '';
 }
 /* ================= ПОДТВЕРЖДЕНИЕ EMAIL КОДОМ (EmailJS) =================
-   После контактов на почту уходит 6-значный код (шаблон template_fslnz6y: to_email, code). Заказ сохраняется
+   После контактов на почту уходит 6-значный код (шаблон template_fslnz6y; тема и тексты — на языке сайта). Заказ сохраняется
    только после верного кода; тот же код — номер подтверждения в письме «заказ принят» (template_qf4lo2h).
    Код живёт 15 минут, на него 5 попыток; повторная отправка — не раньше чем через 30 секунд, всего 5 писем за визит.
    Код хранится только в памяти страницы (не в localStorage) и не выводится в интерфейс. */
@@ -2187,7 +2193,7 @@ async function sendCode(q){
   m.state = 'sending'; m.err = ''; m.at = Date.now(); m.resent = !!m.code;
   refreshVerify();
   try{
-    await sendVerifyCode(m.email, code);
+    await sendVerifyCode(m.email, code, LANG);
     codeSends++;
     Object.assign(m, {code, exp:Date.now() + CODE_TTL, tries:0, state:'sent'});
     q.vcode = '';
