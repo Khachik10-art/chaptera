@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chaptera — книги, подобранные лично для вас</title>
-<meta name="claude:search" content="Chaptera, a personal book-selection service (not a publisher or a bookshop): we choose books for each reader and source them from various publishers and shops. Interactive page: 3D books orbit the screen and can be thrown, opened and leafed through, with search, a shelf and category filters. Dark swamp-green baroque style with gold and frosted glass. Scrolling down shows Standard and Premium mystery book box offers. Interface in Armenian, English and Russian.">
+<title>Chaptera — books chosen just for you</title>
+<meta name="description" content="Personal book curation: answer 15 short questions and we choose one book just for you, wrap it in a Chaptera box and deliver it. Delivery is included in the price.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chaptera">
+<meta property="og:title" content="Chaptera — books chosen just for you">
+<meta property="og:description" content="Personal book curation: answer 15 short questions and we choose one book just for you, wrap it in a Chaptera box and deliver it. Delivery is included in the price.">
+<meta property="og:url" content="https://chaptera.onrender.com/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="hy_AM">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<meta name="claude:search" content="Chaptera, a personal book-selection service (not a publisher or a bookshop): we choose books for each reader and source them from various publishers and shops. Interactive page: 3D books orbit the screen and can be thrown, opened and leafed through, with category filters, an About Us block and contacts. Dark swamp-green baroque style with gold and frosted glass. Scrolling down shows Standard and Premium mystery book box offers. Interface in Armenian, English and Russian.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,7 +67,6 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:1
     linear-gradient(180deg,#14231C 0%,#0C1712 55%,#050A07 100%)}
 input,textarea{-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
-mark{background:rgba(201,162,75,.32);color:var(--gold-b);padding:0 1px;border-radius:1px}
 
 /* ---------- общая «стеклянная» поверхность с золотой рамкой ---------- */
 .dbl,.glass{background:var(--sheen),var(--glass);
@@ -86,10 +95,9 @@ body.dragging,body.dragging .book{cursor:grabbing}
 .face{position:absolute;left:50%;top:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .front{width:var(--bw);height:var(--bh);margin:calc(var(--bh)/-2) 0 0 calc(var(--bw)/-2);transform-origin:left center;transform:translateZ(calc(var(--d)/2)) rotateY(calc(var(--open)*-158deg));transform-style:preserve-3d;backface-visibility:visible;-webkit-backface-visibility:visible;border-radius:2px 5px 5px 2px}
 .cv,.inside{position:absolute;inset:0;border-radius:inherit;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.cv svg,.th svg,.flyer svg{display:block;width:100%;height:100%}
 /* оригинальная обложка: заполняет книгу без искажения пропорций */
-.cv picture,.th picture,.flyer picture{display:block;width:100%;height:100%}
-.cv img,.th img,.flyer img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.cv svg,.cv picture{display:block;width:100%;height:100%}
+.cv img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 .cv::before{content:"";position:absolute;top:0;bottom:0;left:3.2%;width:1.6%;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(236,208,138,.2) 55%,rgba(0,0,0,.3));z-index:2}
 .cv::after{content:"";position:absolute;inset:0;background-image:var(--morocco);background-size:180px 180px;opacity:.04;box-shadow:inset 0 0 calc(var(--bw)*.14) rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(201,162,75,.5),inset 0 0 0 3px rgba(0,0,0,.3);z-index:1;pointer-events:none}
 /* открытая книга: меньше «зерна» кожи поверх обложки и чёткая отрисовка текста */
@@ -130,31 +138,6 @@ body.focus .gloss{opacity:.3}
 .logo-rule::before,.logo-rule::after{content:"";position:absolute;top:-2px;width:5px;height:5px;background:var(--gold);transform:rotate(45deg)}
 .logo-rule::before{left:-8px}.logo-rule::after{right:-8px}
 .micro{font-size:9.5px;letter-spacing:.28em;color:var(--mute);margin-bottom:11px}
-.search-wrap{position:relative}
-.search{width:350px;height:42px;border-radius:999px;display:flex;align-items:center;gap:10px;padding:0 8px 0 17px;transition:box-shadow .3s,border-color .3s}
-.search:focus-within{border-color:rgba(236,208,138,.75);box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 0 3px rgba(201,162,75,.14),0 0 26px rgba(201,162,75,.22),inset 0 1px 0 rgba(236,208,138,.2)}
-.search svg{flex:none;color:var(--gold)}
-.search input{flex:1;min-width:0;border:0;background:none;outline:none;font:400 16px var(--text);color:var(--parch)}
-.search input::placeholder{color:var(--mute);font-style:italic}
-.kbd{flex:none;width:24px;height:24px;border:1px solid var(--gold-line);border-radius:6px;display:grid;place-items:center;font-size:13px;color:var(--gold);background:rgba(10,6,5,.45)}
-.dd{position:absolute;top:calc(100% + 10px);background:var(--sheen),var(--glass-hi);border:1px solid var(--gold-line);outline:1px solid var(--gold-faint);outline-offset:-5px;padding:8px;border-radius:6px;box-shadow:0 22px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(236,208,138,.16);opacity:0;transform:translateY(-8px) scale(.98);pointer-events:none;transition:opacity .25s var(--out),transform .45s var(--spring);z-index:60;max-height:min(60vh,420px);overflow:auto}
-.dd.open{opacity:1;transform:none;pointer-events:auto}
-#results{left:0;right:0}
-.res{display:flex;align-items:center;gap:12px;padding:7px 9px;border-radius:3px;cursor:pointer;transition:background .15s}
-.res.sel,.res:hover{background:rgba(201,162,75,.11)}
-.res.sel{box-shadow:inset 2px 0 0 var(--gold-b)}
-.th{flex:none;width:30px;height:46px;border-radius:1px 3px 3px 1px;overflow:hidden;box-shadow:1px 3px 8px rgba(0,0,0,.6)}
-.res b{display:block;font:600 17px/1.1 var(--serif);color:var(--parch)}
-.res small{display:block;font-size:13px;color:var(--mute);font-style:italic;margin-top:2px}
-.dd-empty{padding:14px 10px;font-style:italic;color:var(--mute);text-align:center}
-.dd-head{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);padding:6px 9px 8px;border-bottom:3px double var(--gold-line);margin-bottom:6px}
-.shelf-wrap{justify-self:end;position:relative}
-.pill{height:40px;border-radius:999px;padding:0 6px 0 18px;display:flex;align-items:center;gap:10px;font-size:16px;color:var(--parch);transition:transform .4s var(--spring),border-color .3s,box-shadow .3s}
-.pill:hover{transform:translateY(-1px);border-color:rgba(236,208,138,.7);box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 22px rgba(201,162,75,.25),inset 0 1px 0 rgba(236,208,138,.2)}
-.pill .cnt{min-width:28px;height:28px;padding:0 7px;border-radius:999px;background:linear-gradient(180deg,#F0D891,#B48A35);color:var(--ink);display:grid;place-items:center;font:400 16px var(--frak);box-shadow:inset 0 0 0 1px rgba(90,60,14,.5),0 0 14px rgba(236,208,138,.3)}
-.cnt.bump{animation:bump .8s var(--spring)}
-@keyframes bump{0%{transform:scale(1)}25%{transform:scale(1.6)}50%{transform:scale(.82)}72%{transform:scale(1.14)}100%{transform:scale(1)}}
-#shelfMenu{right:0;width:300px}
 
 /* ---------- hero: центральный акцент в барочной раме ---------- */
 #hero{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none;padding-top:6vh}
@@ -240,15 +223,10 @@ body.focus .fbtn{opacity:1;pointer-events:auto;transform:none}
 #closeF{top:22px;left:24px}
 .fnav{position:fixed;left:50%;bottom:22px;z-index:45;display:flex;pointer-events:none;gap:12px;transform:translateX(-50%)}
 .fnav .fbtn{position:static}
-.flyer{position:fixed;left:0;top:0;width:60px;height:92px;z-index:80;pointer-events:none;border-radius:1px 3px 3px 1px;overflow:hidden;box-shadow:2px 6px 18px rgba(0,0,0,.6),0 0 20px rgba(236,208,138,.3)}
 
 /* ---------- responsive ---------- */
 @media (max-width:759px){
   .hints{display:none}
-  .pill{font-size:14px}
-  .pill .lbl{display:none}
-  .pill .ic{display:inline}
-  #shelfMenu{width:min(300px,calc(100vw - 28px))}
   .seg{right:50%;transform:translateX(50%)}
   body.focus .seg{transform:translateX(50%)}
   #panel{left:12px;right:12px;top:auto;bottom:80px;transform:none;width:auto;padding:16px 18px 16px;max-height:44vh}
@@ -261,7 +239,6 @@ body.focus .fbtn{opacity:1;pointer-events:auto;transform:none}
   .btn{min-height:40px;padding:8px 16px;font-size:15px}
   #toast{bottom:76px;font-size:14px}
 }
-.pill .ic{display:none;font-size:16px;color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.hero-in{animation:none}}
 /* ---------- переключатель языков: компактный iOS-сегмент из матового стекла ---------- */
 .lang-wrap{justify-self:start;margin-top:4px}
@@ -310,7 +287,7 @@ body.scrolled .topbar{background:linear-gradient(180deg,rgba(6,11,8,.92) 55%,rgb
 @keyframes fl-bob{0%,55%,100%{transform:none}70%{transform:translateY(4px)}85%{transform:translateY(-1px)}}
 body.focus .flip,body.scrolled .flip,html.intro-on .flip{opacity:0;pointer-events:none}
 html.intro-on .flip{transform:translate(-50%,10px)}
-/* ↑ живёт в шапке на месте поиска и видна только в разделе анкеты / версий */
+/* ↑ живёт в шапке перед ссылками «О нас» / «Связаться с нами» и видна только в разделе анкеты / версий */
 .home-up{display:none}
 .tb-row{display:flex;align-items:center;justify-content:center;gap:10px}
 .ab-link{min-height:42px;padding:8px 18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;line-height:1.5;letter-spacing:.03em;color:var(--parch);white-space:nowrap;
@@ -318,7 +295,6 @@ html.intro-on .flip{transform:translate(-50%,10px)}
 .ab-link i{font-style:normal;font-size:13px;color:var(--gold)}
 .ab-link:hover{border-color:rgba(236,208,138,.7)}
 .ab-link:focus-visible{outline:2px solid var(--gold-b);outline-offset:3px}
-html.v-boxes .search-wrap{display:none}
 html.v-boxes .home-up{display:inline-flex}
 /* переход вниз: главная «перелистывается» вокруг корешка слева… */
 body.leafing #stage,body.leafing #hero{transform-origin:0 50%;
@@ -340,7 +316,7 @@ body.leaf-snap #stage,body.leaf-snap #hero{transition:none}
 @media (max-width:759px){
   .flip{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px);min-height:44px;padding:10px 18px 10px 14px;font-size:14px}
   .fl-arr{width:20px;height:20px}
-  /* шапка телефона: ↑ во второй строке, на месте поиска */
+  /* шапка телефона: ↑ во второй строке, рядом со ссылками */
   .home-up{min-height:44px;padding:10px 16px 10px 12px;font-size:14px;min-width:0}
   .ab-link{min-height:44px;padding:10px 14px;font-size:14px;gap:6px;flex:none}
 }
@@ -379,11 +355,18 @@ body.leaf-snap #stage,body.leaf-snap #hero{transition:none}
 html.qz-open{overflow:hidden}
 .bx-price b{font:600 clamp(24px,2.2vw,30px)/1 var(--serif);letter-spacing:.02em;text-transform:none;color:var(--gold-b);text-shadow:0 0 16px rgba(236,208,138,.25)}
 .bx-note{margin:-4px 0 0;font-size:14px;font-style:italic;line-height:1.45;color:var(--mute)}
-/* ---------- «О нас»: под карточками версий, та же болотно-золотая гамма и двойная золотая рамка; без размытия фона ---------- */
+/* ---------- «О нас» и «Связаться с нами»: под карточками версий, та же болотно-золотая гамма и двойная золотая рамка; без размытия фона ---------- */
 .about{width:100%;max-width:860px;margin:46px auto 0;scroll-margin-top:calc(var(--tb,110px) + 14px)}
 .ab-frame{position:relative;padding:34px clamp(20px,4vw,44px) 30px;border-radius:14px;text-align:center;
   background:var(--sheen),rgba(16,30,23,.86);border:1px solid var(--gold-line);box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(236,208,138,.14)}
 .ab-frame::before{content:"";position:absolute;inset:6px;border:1px solid rgba(201,162,75,.18);border-radius:10px;pointer-events:none}
+/* уголки рамки — гравюрный росчерк (одна картинка-вектор, без размытия и анимаций) */
+.ab-c{position:absolute;width:34px;height:34px;color:var(--gold);opacity:.8;pointer-events:none}
+.ab-c:nth-of-type(1){left:12px;top:12px}.ab-c:nth-of-type(2){right:12px;top:12px;transform:scaleX(-1)}
+.ab-c:nth-of-type(3){left:12px;bottom:12px;transform:scaleY(-1)}.ab-c:nth-of-type(4){right:12px;bottom:12px;transform:scale(-1)}
+.ab-rule{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 18px;font-size:15px;line-height:1;color:var(--gold)}
+.ab-rule::before,.ab-rule::after{content:"";width:clamp(46px,12vw,110px);height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.ab-rule::after{transform:scaleX(-1)}
 .ab-kick{margin:0 0 8px;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--mute)}
 .ab-title{margin:0 0 14px;font:400 clamp(30px,3.4vw,46px)/1.1 var(--frak);
   background:linear-gradient(180deg,#FBEBB8,#E6C775 45%,#A97E2E);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -408,6 +391,33 @@ html.qz-open{overflow:hidden}
   .ab-cols{grid-template-columns:1fr}
   .ab-steps{grid-template-columns:1fr;gap:10px}
 }
+.ct-cards,.ct-soc{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.ct-card{flex:1 1 260px;max-width:360px;min-height:74px;padding:13px 18px;display:flex;align-items:center;gap:14px;text-align:left;text-decoration:none;border-radius:12px;
+  background:rgba(6,11,8,.4);border:1px solid rgba(201,162,75,.26);color:var(--parch);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:border-color .3s,background-color .3s}
+.ct-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--gold-b);border:1px solid var(--gold-line);background:linear-gradient(180deg,#1F4A3A,#0E1A14)}
+.ct-ic svg,.ct-soc svg{width:21px;height:21px;display:block}
+.ct-card small{display:block;font-size:13px;line-height:1.5;color:var(--mute)}
+.ct-card b{display:block;font:600 18px/1.4 var(--serif);color:var(--gold-b);overflow-wrap:anywhere}
+/* номер телефона: ровные цифры одной высоты (у книжного шрифта они «пляшут» по строке) */
+.ct-card[href^="tel:"] b{font-size:19px;letter-spacing:.03em;font-variant-numeric:lining-nums tabular-nums}
+.ct-soc a{min-height:48px;padding:8px 20px 8px 16px;display:inline-flex;align-items:center;gap:10px;border-radius:999px;text-decoration:none;font-size:15.5px;line-height:1.5;color:var(--parch);
+  border:1px solid var(--gold-line);background:linear-gradient(180deg,#1B3A2D,#0F1F18);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:border-color .3s,color .3s}
+.ct-soc svg{color:var(--gold-b)}
+.ct-card:hover,.ct-soc a:hover{border-color:var(--gold-b)}.ct-soc a:hover{color:var(--gold-b)}
+.ct-card:focus-visible,.ct-soc a:focus-visible{outline:2px solid var(--gold-b);outline-offset:3px}
+.ab-link,.home-up{overflow:visible}
+@media (max-width:759px){
+  .ct-cards{flex-direction:column;align-items:stretch}.ct-card{flex:none;max-width:none}
+  .ct-soc{flex-wrap:nowrap;gap:10px}
+  .ct-soc a{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:5px;padding:12px 4px 10px;border-radius:14px;font-size:14.5px}
+  /* в разделе в шапке три кнопки: на узком экране они чуть компактнее, чтобы подписи помещались целиком на всех языках */
+  html.v-boxes .tb-row{gap:6px}
+  html.v-boxes .tb-row>button{flex:none;gap:5px;padding:10px 9px;font-size:clamp(12px,3.5vw,14px);letter-spacing:0}
+  html.v-boxes .ab-link i{display:none}
+  .ab-c{width:20px;height:20px;margin:-3px}
+  .ab-frame{padding-bottom:38px}
+}
+@media (max-width:349px){html.v-boxes .home-up .fl-t{display:none}html.v-boxes .home-up{min-width:44px}}
 #toast{z-index:120}
 .qz{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:clamp(10px,3vw,32px);
   background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(24,52,41,.92),rgba(4,8,6,.97));
@@ -516,15 +526,13 @@ html.qz-open{overflow:hidden}
 #toast{max-width:calc(100vw - 32px)}
 /* закрыть книгу на ПК — внизу слева, а не поверх переключателя языков */
 #closeF{top:auto;bottom:22px;left:28px}
-/* описание открытой книги на ПК не заходит под поиск в шапке */
+/* описание открытой книги на ПК не заходит под шапку */
 #panel{top:calc(50% + var(--tb,0px)/2 - 24px);max-height:calc(100vh - var(--tb,120px) - 70px)}
 
 /* ---------- планшет ---------- */
 @media (min-width:760px) and (max-width:1099px){
   .topbar{padding:16px 20px}
-  .search{width:clamp(220px,34vw,350px)}   /* место для «О нас» рядом с поиском */
   .logo{font-size:36px;margin-bottom:10px}
-  .pill{padding:0 6px 0 14px;font-size:15px}
   .hints{display:none}
   .seg{right:20px}
   .bx-grid{gap:16px}
@@ -548,22 +556,16 @@ html.qz-open{overflow:hidden}
 
 /* ---------- телефон ---------- */
 @media (max-width:759px){
-  /* шапка в две строки: [языки · Chaptera · полка], ниже — поиск во всю ширину; ничего не наезжает */
-  .topbar{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:10px;
+  /* шапка в две строки: [языки · Chaptera], ниже — ссылки «О нас» и «Связаться с нами» */
+  .topbar{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;row-gap:10px;
     padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left))}
   .brand{display:contents}
   .lang-wrap{position:static;grid-column:1;grid-row:1;margin:0}
   .lang{height:38px;padding:3px;border-radius:13px}
   .lang button{height:30px;min-width:36px;padding:0 8px;font-size:12px}
   .lang button+button::before{top:8px;bottom:8px}
-  .logo{grid-column:2;grid-row:1;justify-self:center;margin:0;font-size:26px;white-space:nowrap;overflow:hidden;max-width:100%}
-  .shelf-wrap{position:relative;top:auto;right:auto;grid-column:3;grid-row:1}
-  .pill{height:40px;padding:0 5px 0 12px}
+  .logo{grid-column:2;grid-row:1;justify-self:end;margin:0 4px 0 0;font-size:26px;white-space:nowrap;overflow:hidden;max-width:100%}
   .tb-row{grid-column:1/-1;grid-row:2;min-width:0}
-  .search-wrap{flex:1 1 auto;min-width:0}
-  .search{width:100%;height:44px}
-  .kbd{display:none}
-  #results{max-height:min(56vh,420px)}
   /* центр: на телефоне блок живёт в свободной зоне между шапкой и каруселью */
   .anno{font-size:clamp(50px,16vw,92px)}
   .actions{gap:16px}
@@ -608,8 +610,7 @@ body.stack #closeF{top:auto;left:max(14px,env(safe-area-inset-left));bottom:max(
 body.stack .fnav{bottom:max(16px,env(safe-area-inset-bottom))}
 body.stack .fnav .fbtn{width:48px;height:48px}
 body.stack.focus #toast{bottom:84px}
-body.car.focus .search-wrap,body.car.focus .ab-link{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
-.search-wrap{transition:opacity .3s}
+body.car.focus .ab-link{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 @media (max-width:759px){
   body.stack .meta b{font-size:18px} body.stack .by{font-size:16px}
   body.stack .meta>div{padding:0 8px;overflow-wrap:normal}
@@ -697,8 +698,8 @@ body.scrolled .rays{opacity:.45}
 /* армянский: заголовкам нужна строка выше, иначе градиент букв (background-clip:text) и соседние строки срезают выносные элементы */
 html:lang(hy) :is(.bx-title,.ab-title,.bx-name,#pTitle){line-height:1.4;overflow:visible}
 html:lang(hy) :is(.bx-title,.ab-title){padding:.06em 0}
-html:lang(hy) :is(.ab-sub,.ab-steps b,.qz-q,.qz-pay h4,.res b,#tip b){line-height:1.45}
-html:lang(hy) :is(.chip,.cta,.pill,.seg button,.btn){line-height:1.45;overflow:visible}
+html:lang(hy) :is(.ab-sub,.ab-steps b,.qz-q,.qz-pay h4,#tip b){line-height:1.45}
+html:lang(hy) :is(.chip,.cta,.ab-link,.home-up,.ct-card,.ct-soc a,.seg button,.btn){line-height:1.45;overflow:visible}
 html.zoomed .ray,html.zoomed .motes b,html.zoomed .flip::after,html.zoomed .fl-arr,html.zoomed .book .aura,
 html.qz-open .ray,html.qz-open .motes b,html.qz-open .flip::after,html.qz-open .fl-arr{animation-play-state:paused}
 </style>
@@ -833,7 +834,7 @@ body:not(.ready) .hero-in{opacity:0;transform:translateY(18px) scale(.94)}
     <div class="i-f i-top"></div>
     <div class="i-f i-bot"></div>
     <div class="i-f i-pages"><div class="i-light"></div><i class="i-cast" style="--cdl:1.30s;--cdu:.8s"></i>
-      <div class="i-title"><div class="i-logo">Chaptera</div><div class="i-rule">❦</div><div class="i-micro"><span data-i18n="intro.l1">КНИГИ, ИЗБРАННЫЕ</span><br><span data-i18n="intro.l2">ЛИЧНО ДЛЯ ВАС</span></div></div>
+      <div class="i-title"><div class="i-logo">Chaptera</div><div class="i-rule">❦</div><div class="i-micro"><span data-i18n="intro.l1">BOOKS CHOSEN</span><br><span data-i18n="intro.l2">FOR YOU ALONE</span></div></div>
     </div>
     <div class="i-f i-leaf" style="--z:0.2px;--to:-154deg;--dl:1.3s;--du:0.8s;--cdl:1.05s;--cdu:0.85s"><div class="i-s1"><div class="i-pf"><div class="i-pc" data-engr="1"></div><i class="i-cast"></i></div><div class="i-pb"></div><div class="i-s2"><div class="i-pf"><div class="i-pc" data-engr="1"></div><i class="i-curl"></i></div><div class="i-pb"></div></div></div></div>
     <div class="i-f i-leaf" style="--z:0.4px;--to:-155deg;--dl:1.05s;--du:0.85s;--cdl:0.75s;--cdu:0.92s"><div class="i-s1"><div class="i-pf"><div class="i-pc" data-engr="0"></div><i class="i-cast"></i></div><div class="i-pb"></div><div class="i-s2"><div class="i-pf"><div class="i-pc" data-engr="0"></div><i class="i-curl"></i></div><div class="i-pb"></div></div></div></div>
@@ -996,25 +997,14 @@ body:not(.ready) .hero-in{opacity:0;transform:translateY(18px) scale(.94)}
 <div id="stage"></div>
 
 <header class="topbar">
-  <div class="lang-wrap"><div class="lang" id="lang" role="group" data-i18n-aria="lang.aria"><button type="button" data-l="hy">HY</button><button type="button" data-l="en">EN</button><button type="button" data-l="ru">RU</button></div></div>
+  <div class="lang-wrap"><div class="lang" id="lang" role="group" aria-label="Language" data-i18n-aria="lang.aria"><button type="button" data-l="hy">HY</button><button type="button" data-l="en">EN</button><button type="button" data-l="ru">RU</button></div></div>
   <div class="brand">
     <div class="logo">Chaptera</div>
     <div class="tb-row">
-      <div class="search-wrap">
-        <label class="search dbl">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-          <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Искать в архиве Chaptera…" aria-label="Поиск по каталогу" data-i18n-ph="search.ph" data-i18n-aria="search.aria">
-          <span class="kbd">/</span>
-        </label>
-        <div class="dd" id="results"></div>
-      </div>
-      <button type="button" class="home-up" id="homeUp" aria-label="Вернуться на главную страницу" data-i18n-aria="nav.up.aria"><svg class="fl-arr" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18V5"/><path d="M5 10.5 11 4.5l6 6"/></svg><span class="fl-t" data-i18n="nav.up">На главную</span></button>
-      <button type="button" class="ab-link dbl" id="abLink" aria-label="Перейти к разделу «О нас»" data-i18n-aria="ab.link.aria"><i aria-hidden="true">❦</i><span data-i18n="ab.link">О нас</span></button>
+      <button type="button" class="home-up" id="homeUp" aria-label="Back to the home page" data-i18n-aria="nav.up.aria"><svg class="fl-arr" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18V5"/><path d="M5 10.5 11 4.5l6 6"/></svg><span class="fl-t" data-i18n="nav.up">Home</span></button>
+      <button type="button" class="ab-link dbl" id="abLink" aria-label="Go to the About Us section" data-i18n-aria="ab.link.aria"><i aria-hidden="true">❦</i><span data-i18n="ab.link">About Us</span></button>
+      <button type="button" class="ab-link dbl" id="ctLink" aria-label="Go to the Contact Us section" data-i18n-aria="ct.link.aria"><i aria-hidden="true">✉</i><span data-i18n="ct.link">Contact Us</span></button>
     </div>
-  </div>
-  <div class="shelf-wrap">
-    <button class="pill dbl" id="shelfBtn" aria-label="Моя полка" data-i18n-aria="shelf"><span class="lbl" data-i18n="shelf">Моя полка</span><span class="ic">❦</span><span class="cnt" id="shelfCnt">0</span></button>
-    <div class="dd" id="shelfMenu"></div>
   </div>
 </header>
 
@@ -1022,89 +1012,109 @@ body:not(.ready) .hero-in{opacity:0;transform:translateY(18px) scale(.94)}
   <div class="hero-in">
     <h1 class="anno">Chaptera</h1>
     <div class="actions">
-      <button class="cta" id="cta"><span id="ctaTxt">Смотреть собрание</span><span class="arr">→</span></button>
+      <button class="cta" id="cta"><span id="ctaTxt">View the collection</span><span class="arr">→</span></button>
       <div class="chips" id="chips"></div>
     </div>
   </div>
 </section>
 
-<div class="hints"><i>✦</i> <span data-i18n="hints">Тяните, чтобы бросить · Нажмите, чтобы открыть · ↓ — к анкете и версиям</span></div>
-<button type="button" class="flip" id="flip" aria-label="Перейти к анкете и версиям Standard и Premium" data-i18n-aria="nav.down.aria"><svg class="fl-arr" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4v13"/><path d="M5 11.5 11 17.5l6-6"/></svg><span class="fl-t" data-i18n="nav.down">К анкете и версиям</span></button>
-<div class="seg dbl" id="seg"><span class="thumb" id="segThumb"></span><button data-m="orbit" class="on" data-i18n="seg.orbit">Орбита</button><button data-m="grid" data-i18n="seg.grid">Сетка</button></div>
+<div class="hints"><i>✦</i> <span data-i18n="hints">Drag to throw · Click to open · ↓ for the questionnaire &amp; plans</span></div>
+<button type="button" class="flip" id="flip" aria-label="Go to the questionnaire and the Standard and Premium plans" data-i18n-aria="nav.down.aria"><svg class="fl-arr" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4v13"/><path d="M5 11.5 11 17.5l6-6"/></svg><span class="fl-t" data-i18n="nav.down">Questionnaire &amp; plans</span></button>
+<div class="seg dbl" id="seg"><span class="thumb" id="segThumb"></span><button data-m="orbit" class="on" data-i18n="seg.orbit">Orbit</button><button data-m="grid" data-i18n="seg.grid">Grid</button></div>
 
 <aside id="panel" class="dbl" aria-live="polite">
   <div class="rule" style="--k:0"></div>
   <div class="pk" id="pKick" style="--k:1"></div>
   <h2 id="pTitle" style="--k:2"></h2>
-  <div class="by" style="--k:3"><span data-i18n="p.by">соч.</span> <span id="pAuthor"></span></div>
+  <div class="by" style="--k:3"><span data-i18n="p.by">by</span> <span id="pAuthor"></span></div>
   <div class="meta" style="--k:4">
-    <div><b id="pPages"></b><span data-i18n="p.pages">страниц</span></div>
-    <div><b id="pEd"></b><span data-i18n="p.ed">издание</span></div>
-    <div><b id="pRate"></b><span data-i18n="p.rate">хранители</span></div>
+    <div><b id="pPages"></b><span data-i18n="p.pages">pages</span></div>
+    <div><b id="pEd"></b><span data-i18n="p.ed">edition</span></div>
+    <div><b id="pRate"></b><span data-i18n="p.rate">keepers</span></div>
   </div>
   <p id="pAnn" style="--k:5"></p>
   <div class="pfl" style="--k:6">— ❦ —</div>
   <div class="pacts" style="--k:7">
-    <button class="btn dark" id="leafBtn" data-i18n="p.leaf">Листать образец</button>
-    <button class="btn line" id="addBtn">На мою полку</button>
+    <button class="btn dark" id="leafBtn" data-i18n="p.leaf">Leaf through</button>
   </div>
   <div class="rule thin" style="--k:8;margin-top:18px"></div>
 </aside>
 
-<button class="fbtn" id="closeF" aria-label="Закрыть" data-i18n-aria="a.close">✕</button>
-<div class="fnav"><button class="fbtn" id="prevF" aria-label="Предыдущая" data-i18n-aria="a.prev">←</button><button class="fbtn" id="nextF" aria-label="Следующая" data-i18n-aria="a.next">→</button></div>
+<button class="fbtn" id="closeF" aria-label="Close" data-i18n-aria="a.close">✕</button>
+<div class="fnav"><button class="fbtn" id="prevF" aria-label="Previous" data-i18n-aria="a.prev">←</button><button class="fbtn" id="nextF" aria-label="Next" data-i18n-aria="a.next">→</button></div>
 
 <div id="tip"><b></b><small></small></div>
 <div id="toast"></div>
 <!-- ============ ВЕРСИИ CHAPTERA: секция ниже первого экрана ============ -->
 <section class="boxes" id="boxes">
   <header class="bx-head">
-    <h2 class="bx-title" data-i18n="bx.title">Книга, подобранная втайне</h2>
-    <p class="bx-lead" data-i18n="bx.lead">Вы проходите короткий опрос — мы втайне подбираем книгу именно для вас, отыскиваем её у разных издательств и в книжных магазинах и бережно собираем ваш бокс.</p>
+    <h2 class="bx-title" data-i18n="bx.title">A book chosen for you in secret</h2>
+    <p class="bx-lead" data-i18n="bx.lead">You take a short questionnaire — we secretly choose a book just for you, seek it out from a range of publishers and bookshops, and assemble your box with care.</p>
   </header>
   <div class="bx-grid">
     <article class="bx-card" data-box="standard">
-      <h3 class="bx-name" data-i18n="std.name">Стандарт-версия</h3>
+      <h3 class="bx-name" data-i18n="std.name">Standard</h3>
       <ul class="bx-list">
-        <li data-i18n="std.i1"></li><li data-i18n="std.i2"></li><li data-i18n="std.i3"></li><li data-i18n="std.i4"></li><li data-i18n="std.i5"></li>
+        <li data-i18n="std.i1">A questionnaire about your tastes and mood</li><li data-i18n="std.i2">Secret book selection — the mystery lasts until you unbox it</li><li data-i18n="std.i3">Signature Chaptera packaging</li><li data-i18n="std.i4">A letter explaining why this book was chosen for you</li><li data-i18n="std.i5">A sealed “after reading” letter: hidden meanings and 3 books to read next</li>
       </ul>
       <div class="bx-foot">
         <span class="bx-price"><b>18 500 ֏</b></span>
-        <button class="btn dark bx-go" type="button" data-tier="std" data-i18n="choose">Выбрать</button>
+        <button class="btn dark bx-go" type="button" data-tier="std" data-i18n="choose">Choose</button>
       </div>
     </article>
     <article class="bx-card premium" data-box="premium">
-      <h3 class="bx-name" data-i18n="prem.name">Премиум-версия</h3>
+      <h3 class="bx-name" data-i18n="prem.name">Premium</h3>
       <ul class="bx-list">
-        <li data-i18n="prem.i1"></li><li data-i18n="prem.i2"></li><li data-i18n="prem.i3"></li>
+        <li data-i18n="prem.i1">Everything in Standard</li><li data-i18n="prem.i2">An extra of your choice: a signature glass or a scented candle</li><li data-i18n="prem.i3">A personal card with your own message</li>
       </ul>
-      <p class="bx-note" data-i18n="prem.note"></p>
+      <p class="bx-note" data-i18n="prem.note">You choose the extra and write the card text at checkout.</p>
       <div class="bx-foot">
         <span class="bx-price"><b>35 000 ֏</b></span>
-        <button class="btn dark bx-go" type="button" data-tier="prem" data-i18n="choose">Выбрать</button>
+        <button class="btn dark bx-go" type="button" data-tier="prem" data-i18n="choose">Choose</button>
       </div>
     </article>
   </div>
   <section class="about" id="about" aria-labelledby="abTitle">
     <div class="ab-frame">
+      <svg class="ab-c" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1 33C1 12 12 1 33 1M7 33C7 18 18 7 33 7M6 6l9 9"/><circle cx="17" cy="17" r="2.2" fill="currentColor"/></svg>
+      <svg class="ab-c" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1 33C1 12 12 1 33 1M7 33C7 18 18 7 33 7M6 6l9 9"/><circle cx="17" cy="17" r="2.2" fill="currentColor"/></svg>
+      <svg class="ab-c" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1 33C1 12 12 1 33 1M7 33C7 18 18 7 33 7M6 6l9 9"/><circle cx="17" cy="17" r="2.2" fill="currentColor"/></svg>
+      <svg class="ab-c" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1 33C1 12 12 1 33 1M7 33C7 18 18 7 33 7M6 6l9 9"/><circle cx="17" cy="17" r="2.2" fill="currentColor"/></svg>
       <p class="ab-kick">✦ Chaptera ✦</p>
-      <h2 class="ab-title" id="abTitle" data-i18n="ab.title">О нас</h2>
-      <p class="ab-lead" data-i18n="ab.lead"></p>
-      <div class="ab-cols"><p data-i18n="ab.p1"></p><p data-i18n="ab.p2"></p></div>
-      <h3 class="ab-sub" data-i18n="ab.how">Как всё устроено</h3>
+      <h2 class="ab-title" id="abTitle" data-i18n="ab.title">About Us</h2>
+      <div class="ab-rule" aria-hidden="true">❦</div>
+      <p class="ab-lead" data-i18n="ab.lead">Chaptera is a personal book curation service. We find the one book that is meant for you — and deliver it with care.</p>
+      <div class="ab-cols"><p data-i18n="ab.p1">We are not an ordinary bookshop and not a publisher. We have no shelves to clear and no print runs to promote: at the centre is always you — your taste, your mood and what you want to feel.</p><p data-i18n="ab.p2">The 12 books on our home page are only examples of our aesthetic and approach. We are not limited to that list: we choose from the entire book market.</p></div>
+      <h3 class="ab-sub" data-i18n="ab.how">How it works</h3>
       <ol class="ab-steps">
-        <li><span class="ab-n" aria-hidden="true">I</span><b data-i18n="ab.s1t"></b><span data-i18n="ab.s1"></span></li>
-        <li><span class="ab-n" aria-hidden="true">II</span><b data-i18n="ab.s2t"></b><span data-i18n="ab.s2"></span></li>
-        <li><span class="ab-n" aria-hidden="true">III</span><b data-i18n="ab.s3t"></b><span data-i18n="ab.s3"></span></li>
-        <li><span class="ab-n" aria-hidden="true">IV</span><b data-i18n="ab.s4t"></b><span data-i18n="ab.s4"></span></li>
+        <li><span class="ab-n" aria-hidden="true">I</span><b data-i18n="ab.s1t">Questionnaire</b><span data-i18n="ab.s1">You fill in a short questionnaire about your tastes, your mood and what you expect from a book.</span></li>
+        <li><span class="ab-n" aria-hidden="true">II</span><b data-i18n="ab.s2t">Conversation</b><span data-i18n="ab.s2">We contact you personally to talk through your tastes and what the book should do for you.</span></li>
+        <li><span class="ab-n" aria-hidden="true">III</span><b data-i18n="ab.s3t">Selection</b><span data-i18n="ab.s3">We find the perfect book across the whole book market and buy the best copy from bookshops.</span></li>
+        <li><span class="ab-n" aria-hidden="true">IV</span><b data-i18n="ab.s4t">Box &amp; delivery</b><span data-i18n="ab.s4">We wrap it beautifully in the Chaptera style and deliver it to you.</span></li>
       </ol>
-      <p class="ab-note" data-i18n="ab.note"></p>
+      <p class="ab-note" data-i18n="ab.note">Delivery is already included in the price</p>
+    </div>
+  </section>
+  <!-- телефон, почта и соцсети берутся из CONTACTS и SOCIAL_LINKS в chaptera-core.js -->
+  <section class="about contact" id="contact" aria-labelledby="ctTitle">
+    <div class="ab-frame">
+      <svg class="ab-c" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1 33C1 12 12 1 33 1M7 33C7 18 18 7 33 7M6 6l9 9"/><circle cx="17" cy="17" r="2.2" fill="currentColor"/></svg>
+      <svg class="ab-c" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1 33C1 12 12 1 33 1M7 33C7 18 18 7 33 7M6 6l9 9"/><circle cx="17" cy="17" r="2.2" fill="currentColor"/></svg>
+      <svg class="ab-c" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1 33C1 12 12 1 33 1M7 33C7 18 18 7 33 7M6 6l9 9"/><circle cx="17" cy="17" r="2.2" fill="currentColor"/></svg>
+      <svg class="ab-c" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1 33C1 12 12 1 33 1M7 33C7 18 18 7 33 7M6 6l9 9"/><circle cx="17" cy="17" r="2.2" fill="currentColor"/></svg>
+      <p class="ab-kick">✦ Chaptera ✦</p>
+      <h2 class="ab-title" id="ctTitle" data-i18n="ct.title">Contact Us</h2>
+      <div class="ab-rule" aria-hidden="true">❦</div>
+      <p class="ab-lead" data-i18n="ct.lead">A question about your order, a gift or the right book? Call or write to us — we answer in person.</p>
+      <div class="ct-cards" id="ctCards"></div>
+      <h3 class="ab-sub" data-i18n="ct.soc">Follow us</h3>
+      <div class="ct-soc" id="ctSoc"></div>
     </div>
   </section>
 </section>
 <div class="qz" id="qz" aria-hidden="true">
   <div class="qz-card" role="dialog" aria-modal="true" aria-labelledby="qzQ">
-    <button class="qz-x" id="qzX" type="button" aria-label="Закрыть" data-i18n-aria="a.close">✕</button>
+    <button class="qz-x" id="qzX" type="button" aria-label="Close" data-i18n-aria="a.close">✕</button>
     <div class="qz-top"><span id="qzTier"></span><span id="qzCount"></span></div>
     <div class="qz-bar"><i id="qzBar"></i></div>
     <div class="qz-body" id="qzBody"></div>
@@ -1115,9 +1125,9 @@ body:not(.ready) .hero-in{opacity:0;transform:translateY(18px) scale(.94)}
 <footer class="site-foot">
   <div class="sf-co" id="sfCo" hidden></div>
   <nav class="sf-links" id="sfLinks" aria-label="Chaptera" hidden>
-    <a href="legal.html#terms" data-i18n="f.terms">Условия и оферта</a><a href="legal.html#delivery" data-i18n="f.delivery">Доставка и возврат</a><a href="legal.html#privacy" data-i18n="f.privacy">Конфиденциальность</a><a href="legal.html#contacts" data-i18n="f.contacts">Контакты</a>
+    <a href="legal.html#terms" data-i18n="f.terms">Terms &amp; public offer</a><a href="legal.html#delivery" data-i18n="f.delivery">Delivery &amp; returns</a><a href="legal.html#privacy" data-i18n="f.privacy">Privacy</a><a href="legal.html#contacts" data-i18n="f.contacts">Contacts</a>
   </nav>
-  <div class="sf-pay" id="sfPay" hidden><span data-i18n="f.pay">Принимаем к оплате</span><b>VISA</b><b>Mastercard</b><b>ArCa</b><b class="sf-idram">Idram</b></div>
+  <div class="sf-pay" id="sfPay" hidden><span data-i18n="f.pay">We accept</span><b>VISA</b><b>Mastercard</b><b>ArCa</b><b class="sf-idram">Idram</b></div>
   <span class="sf-copy">© Chaptera</span>
 </footer>
 
@@ -1164,8 +1174,7 @@ const LANGS = ['hy','en','ru'];
 const I18N = {
   ru:{
     'doc.title':'Chaptera — книги, подобранные лично для вас','lang.aria':'Язык',
-    'search.ph':'Искать в архиве Chaptera…','search.aria':'Поиск по каталогу',
-    'shelf':'Моя полка','seg.orbit':'Орбита','seg.grid':'Сетка','cta':'Смотреть собрание','cta.back':'Вернуться на орбиту',
+    'seg.orbit':'Орбита','seg.grid':'Сетка','cta':'Смотреть собрание','cta.back':'Вернуться на орбиту',
     'hints':'Тяните, чтобы бросить · Нажмите, чтобы открыть · ↓ — к анкете и версиям',
     'ab.link':'О нас','ab.link.aria':'Перейти к разделу «О нас»',
     'ab.title':'О нас',
@@ -1178,16 +1187,16 @@ const I18N = {
     'ab.s3t':'Подбор','ab.s3':'Подбираем идеальную книгу на всём книжном рынке и выкупаем лучший экземпляр в книжных магазинах.',
     'ab.s4t':'Бокс и доставка','ab.s4':'Красиво упаковываем в стиле Chaptera и доставляем вам.',
     'ab.note':'Доставка уже включена в стоимость услуги',
+    'ct.link':'Связаться с нами','ct.link.aria':'Перейти к контактам','ct.title':'Связаться с нами',
+    'ct.lead':'Вопрос о заказе, подарке или книге? Позвоните или напишите — мы отвечаем лично.',
+    'ct.phone':'Телефон','ct.email':'Почта','ct.soc':'Мы в соцсетях','ct.subject':'Вопрос в Chaptera',
     'nav.down':'К анкете и версиям','nav.down.aria':'Перейти к анкете и версиям Standard и Premium',
     'nav.up':'На главную','nav.up.aria':'Вернуться на главную страницу',
     'intro.l1':'КНИГИ, ИЗБРАННЫЕ','intro.l2':'ЛИЧНО ДЛЯ ВАС',
     'p.by':'соч.','p.pages':'страниц','p.ed':'издание','p.rate':'хранители',
-    'p.leaf':'Листать образец','p.add':'На мою полку','p.added':'На вашей полке ✓',
+    'p.leaf':'Листать образец',
     'a.close':'Закрыть','a.prev':'Предыдущая','a.next':'Следующая',
-    'sh.empty':'Полка пока пуста — откройте фолиант и добавьте его.',
-    'res.head':'Найдено в каталоге','res.empty':'В каталоге не найдено… Попробуйте иное имя или рубрику.',
     't.throw':['Бросок, достойный Ньютона.','Фолиант всегда возвращается на полку.','Гравитация — лишь гипотеза.'],
-    't.removed':'Фолиант снят с полки','t.added':'«{t}» — на вашей полке',
     'bx.title':'Книга, подобранная втайне',
     'bx.lead':'Вы проходите короткий опрос — мы втайне подбираем книгу именно для вас, отыскиваем её у разных издательств и в книжных магазинах и бережно собираем ваш бокс.',
     'std.name':'Стандарт-версия',
@@ -1207,8 +1216,7 @@ const I18N = {
   },
   en:{
     'doc.title':'Chaptera — books chosen just for you','lang.aria':'Language',
-    'search.ph':'Search the Chaptera archive…','search.aria':'Search the catalogue',
-    'shelf':'My shelf','seg.orbit':'Orbit','seg.grid':'Grid','cta':'View the collection','cta.back':'Back to the orbit',
+    'seg.orbit':'Orbit','seg.grid':'Grid','cta':'View the collection','cta.back':'Back to the orbit',
     'hints':'Drag to throw · Click to open · ↓ for the questionnaire & plans',
     'ab.link':'About Us','ab.link.aria':'Go to the About Us section',
     'ab.title':'About Us',
@@ -1221,16 +1229,16 @@ const I18N = {
     'ab.s3t':'Selection','ab.s3':'We find the perfect book across the whole book market and buy the best copy from bookshops.',
     'ab.s4t':'Box & delivery','ab.s4':'We wrap it beautifully in the Chaptera style and deliver it to you.',
     'ab.note':'Delivery is already included in the price',
+    'ct.link':'Contact Us','ct.link.aria':'Go to the Contact Us section','ct.title':'Contact Us',
+    'ct.lead':'A question about your order, a gift or the right book? Call or write to us — we answer in person.',
+    'ct.phone':'Phone','ct.email':'Email','ct.soc':'Follow us','ct.subject':'Chaptera Inquiry',
     'nav.down':'Questionnaire & plans','nav.down.aria':'Go to the questionnaire and the Standard and Premium plans',
     'nav.up':'Home','nav.up.aria':'Back to the home page',
     'intro.l1':'BOOKS CHOSEN','intro.l2':'FOR YOU ALONE',
     'p.by':'by','p.pages':'pages','p.ed':'edition','p.rate':'keepers',
-    'p.leaf':'Leaf through','p.add':'Add to my shelf','p.added':'On your shelf ✓',
+    'p.leaf':'Leaf through',
     'a.close':'Close','a.prev':'Previous','a.next':'Next',
-    'sh.empty':'Your shelf is empty — open a folio and add it.',
-    'res.head':'Found in the catalogue','res.empty':'Nothing found… Try another name or category.',
     't.throw':['A throw worthy of Newton.','A folio always returns to its shelf.','Gravity is merely a hypothesis.'],
-    't.removed':'Removed from your shelf','t.added':'“{t}” is on your shelf',
     'bx.title':'A book chosen for you in secret',
     'bx.lead':'You take a short questionnaire — we secretly choose a book just for you, seek it out from a range of publishers and bookshops, and assemble your box with care.',
     'std.name':'Standard',
@@ -1250,8 +1258,7 @@ const I18N = {
   },
   hy:{
     'doc.title':'Chaptera — ձեզ համար ընտրված գրքեր','lang.aria':'Լեզու',
-    'search.ph':'Որոնել Chaptera-ի արխիվում…','search.aria':'Որոնում կատալոգում',
-    'shelf':'Իմ դարակը','seg.orbit':'Ուղեծիր','seg.grid':'Ցանց','cta':'Դիտել հավաքածուն','cta.back':'Վերադառնալ ուղեծիր',
+    'seg.orbit':'Ուղեծիր','seg.grid':'Ցանց','cta':'Դիտել հավաքածուն','cta.back':'Վերադառնալ ուղեծիր',
     'hints':'Քաշեք՝ նետելու համար · Սեղմեք՝ բացելու համար · ↓՝ հարցում և տարբերակներ',
     'ab.link':'Մեր մասին','ab.link.aria':'Անցնել «Մեր մասին» բաժնին',
     'ab.title':'Մեր մասին',
@@ -1264,16 +1271,16 @@ const I18N = {
     'ab.s3t':'Ընտրություն','ab.s3':'Ամբողջ գրքային շուկայում գտնում ենք կատարյալ գիրքը և գրախանութներից գնում դրա լավագույն օրինակը։',
     'ab.s4t':'Բոքս և առաքում','ab.s4':'Գեղեցիկ փաթեթավորում ենք Chaptera-ի ոճով և առաքում ձեզ։',
     'ab.note':'Առաքումն արդեն ներառված է ծառայության արժեքի մեջ',
+    'ct.link':'Կապ մեզ հետ','ct.link.aria':'Անցնել «Կապ մեզ հետ» բաժնին','ct.title':'Կապ մեզ հետ',
+    'ct.lead':'Հարց ունե՞ք պատվերի, նվերի կամ գրքի մասին։ Զանգահարեք կամ գրեք մեզ․ մենք անձամբ ենք պատասխանում։',
+    'ct.phone':'Հեռախոս','ct.email':'Էլ. փոստ','ct.soc':'Մենք սոցցանցերում','ct.subject':'Հարց Chaptera-ին',
     'nav.down':'Հարցում և տարբերակներ','nav.down.aria':'Անցնել հարցմանը և Ստանդարտ ու Պրեմիում տարբերակներին',
     'nav.up':'Գլխավոր էջ','nav.up.aria':'Վերադառնալ գլխավոր էջ',
     'intro.l1':'ԳՐՔԵՐ՝ ԸՆՏՐՎԱԾ','intro.l2':'ՀԵՆՑ ՁԵԶ ՀԱՄԱՐ',
     'p.by':'հեղ.','p.pages':'էջ','p.ed':'հրատ.','p.rate':'պահապաններ',
-    'p.leaf':'Թերթել նմուշը','p.add':'Ավելացնել դարակիս','p.added':'Ձեր դարակում է ✓',
+    'p.leaf':'Թերթել նմուշը',
     'a.close':'Փակել','a.prev':'Նախորդը','a.next':'Հաջորդը',
-    'sh.empty':'Դարակը դեռ դատարկ է․ բացեք գիրքը և ավելացրեք այն։',
-    'res.head':'Գտնվել է կատալոգում','res.empty':'Ոչինչ չի գտնվել… Փորձեք այլ անուն կամ բաժին։',
     't.throw':['Նետում՝ Նյուտոնին արժանի։','Գիրքը միշտ վերադառնում է դարակ։','Ձգողությունը ընդամենը վարկած է։'],
-    't.removed':'Գիրքը հանվեց դարակից','t.added':'«{t}»՝ ձեր դարակում է',
     'bx.title':'Գաղտնի ընտրված գիրք',
     'bx.lead':'Դուք անցնում եք կարճ հարցում, իսկ մենք գաղտնի ընտրում ենք հենց ձեզ համար նախատեսված գիրքը, գտնում և ձեռք ենք բերում այն տարբեր հրատարակչություններից ու խանութներից և խնամքով հավաքում ձեր բոքսը։',
     'std.name':'Ստանդարտ տարբերակ',
@@ -1325,10 +1332,12 @@ const BOOK_L = [
     hy:{t:'Փոքրիկ իշխանը',a:'Անտուան դը Սենտ-Էքզյուպերի',ed:'Reynal & Hitchcock',ann:'Փիլիսոփայական հեքիաթ փոքրիկ մոլորակից եկած տղայի, նրա Վարդի և Աղվեսի մասին՝ ընկերության, սիրո և այն մասին, որ գլխավորն աչքով չես տեսնի։'} }
 ];
 const BOOK_RU = BOOKS.map(b=>({t:b.t, a:b.a, ed:b.ed, ann:b.ann, ci:CATS_L.ru.indexOf(b.c)}));
-let LANG = 'ru';
+// язык по умолчанию — английский; другой — только если посетитель сам выбрал его переключателем (сохраняется в localStorage)
+const DEFAULT_LANG = 'en';
+let LANG = DEFAULT_LANG;
 try { const s = localStorage.getItem('chaptera:lang'); if(LANGS.includes(s)) LANG = s; } catch(_){}
 let CATS = CATS_L[LANG];
-const tr = k => (I18N[LANG][k] ?? I18N.ru[k] ?? '');
+const tr = k => (I18N[LANG][k] ?? I18N[DEFAULT_LANG][k] ?? '');
 // переносит выбранный язык в данные книг; остальной код читает BOOKS как раньше
 function applyBookLang(){
   BOOKS.forEach((b,i)=>{
@@ -1343,7 +1352,6 @@ const $ = s => document.querySelector(s);
 const root = document.documentElement, body = document.body;
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const norm = s => Array.from(s).map(ch => ch.normalize('NFD')[0].toLowerCase()).join('');
 function roman(n){const m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let s='';for(const [v,r] of m){while(n>=v){s+=r;n-=v;}}return s;}
 function lum(h){const n=parseInt(h.slice(1),16);return(((n>>16)&255)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;}
 
@@ -1485,8 +1493,7 @@ const books = BOOKS.map((b,i)=>{
 /* ================= STATE ================= */
 let mode = 'orbit', focus = -1, phase = 0, phaseV = 0;
 let px = W/2, py = H/2, mx = .5, my = .5, pIn = false;
-let hoverB = null, drag = null, spin = null, query = '', cat = null;
-const shelf = new Set();
+let hoverB = null, drag = null, spin = null, cat = null;
 let openTimer = 0, leafTimer = 0, scrolledAt = 0;
 let T0 = performance.now(); let last = T0;
 const tip = $('#tip'); let tipX = 0, tipY = 0;
@@ -1681,7 +1688,6 @@ addEventListener('blur', ()=>{ pIn = false; });
 
 stage.addEventListener('pointerdown', e=>{
   if(e.button !== 0) return;
-  closeMenus();
   const be = e.target.closest('.book');
   const b = be ? books[+be.dataset.i] : null;
   if(focus >= 0){
@@ -1719,12 +1725,12 @@ addEventListener('pointerup', endPointer);
 addEventListener('pointercancel', ()=>{ if(drag){ body.classList.remove('dragging'); drag = null; } spin = null; });
 
 addEventListener('wheel', e=>{
-  if(e.target.closest && e.target.closest('.dd, #panel, .qz')) return;
+  if(e.target.closest && e.target.closest('#panel, .qz')) return;
   if(mode==='orbit' && focus<0) phaseV = clamp(phaseV + e.deltaY*.00009, -.09, .09);
 }, {passive:true});
 
 /* ================= FOCUS ================= */
-const panel = $('#panel'), addBtn = $('#addBtn');
+const panel = $('#panel');
 function fillPanel(i, quiet){
   const b = BOOKS[i];
   $('#pKick').textContent = `${b.c} · ${roman(b.y)} · ${b.y}`;
@@ -1734,13 +1740,11 @@ function fillPanel(i, quiet){
   $('#pEd').textContent = b.ed;
   $('#pRate').textContent = b.r.toFixed(1).replace('.', ',') + ' ✦';
   $('#pAnn').textContent = b.ann;
-  updateAddBtn();
   if(quiet) return;
   panel.classList.remove('show'); void panel.offsetWidth; panel.classList.add('show');
 }
 function openFocus(i){
-  closeMenus();
-  goHome(true);                                   // книгу открыли из поиска или полки в разделе версий — сразу на главную
+  goHome(true);                                   // книги живут на главной
   if(focus === i) return;
   if(focus >= 0) books[focus].openT = 0;
   focus = i;
@@ -1779,67 +1783,10 @@ $('#prevF').addEventListener('click', ()=>navFocus(-1));
 $('#nextF').addEventListener('click', ()=>navFocus(1));
 $('#leafBtn').addEventListener('click', leaf);
 
-/* ================= SHELF ================= */
-const shelfCnt = $('#shelfCnt'), shelfMenu = $('#shelfMenu');
-function updateAddBtn(){
-  const on = focus >= 0 && shelf.has(focus);
-  addBtn.classList.toggle('on', on);
-  addBtn.textContent = tr(on ? 'p.added' : 'p.add');
-}
-function flyToShelf(i){
-  const b = books[i], r = shelfCnt.getBoundingClientRect();
-  const sx = b.p.x, sy = b.p.y, tx = r.left + r.width/2, ty = r.top + r.height/2;
-  const mxp = (sx + tx)/2 + 40, myp = Math.min(sy, ty) - H*.12;
-  const fl = document.createElement('div'); fl.className = 'flyer'; fl.innerHTML = COVERS[i];
-  document.body.appendChild(fl);
-  const s0 = (BW*b.p.s)/60*.6;
-  const anim = fl.animate([
-    {transform:`translate(${sx-30}px,${sy-40}px) rotate(0deg) scale(${s0})`, opacity:1},
-    {transform:`translate(${mxp-30}px,${myp-40}px) rotate(200deg) scale(${(s0+.08)/2})`, opacity:1, offset:.55},
-    {transform:`translate(${tx-30}px,${ty-40}px) rotate(400deg) scale(.08)`, opacity:.85}
-  ], {duration:900, easing:'cubic-bezier(.45,0,.35,1)'});
-  anim.onfinish = ()=>{ fl.remove(); shelfCnt.textContent = shelf.size; shelfCnt.classList.remove('bump'); void shelfCnt.offsetWidth; shelfCnt.classList.add('bump'); };
-}
-addBtn.addEventListener('click', ()=>{
-  if(focus < 0) return;
-  const i = focus;
-  if(shelf.has(i)){ shelf.delete(i); shelfCnt.textContent = shelf.size; toast(tr('t.removed')); }
-  else { shelf.add(i); flyToShelf(i); toast(tr('t.added').replace('{t}', BOOKS[i].t)); }
-  updateAddBtn(); renderShelf();
-});
-function renderShelf(){
-  if(!shelf.size){ shelfMenu.innerHTML = `<div class="dd-head">${tr('shelf')}</div><div class="dd-empty">${tr('sh.empty')}</div>`; return; }
-  shelfMenu.innerHTML = `<div class="dd-head">${tr('shelf')} · ${shelf.size}</div>` + [...shelf].map(i=>{
-    const b = BOOKS[i];
-    return `<div class="res" data-i="${i}"><span class="th">${COVERS[i]}</span><span><b>${esc(b.t)}</b><small>${esc(b.a)} · ${b.y}</small></span></div>`;
-  }).join('');
-}
-$('#shelfBtn').addEventListener('click', e=>{
-  e.stopPropagation(); renderShelf();
-  const o = !shelfMenu.classList.contains('open');
-  closeMenus(); shelfMenu.classList.toggle('open', o);
-});
-shelfMenu.addEventListener('click', e=>{
-  const r = e.target.closest('.res'); if(!r) return;
-  closeMenus(); openFocus(+r.dataset.i);
-});
-
-/* ================= SEARCH & FILTER ================= */
-const qIn = $('#q'), resEl = $('#results');
-let sel = 0, matches = [];
-// поиск по названию и автору на всех трёх языках сразу (и по разделу на текущем языке)
-const BOOK_ALL = BOOKS.map((_,i)=>[BOOK_RU[i], BOOK_L[i].en, BOOK_L[i].hy].map(x=>`${x.t} ${x.a}`).join(' '));
-function matchQ(b, q){ return !q || norm(`${b.t} ${b.a} ${b.c} ${BOOK_ALL[BOOKS.indexOf(b)] || ''}`).includes(norm(q)); }
-function hl(str, q){
-  if(!q) return esc(str);
-  const ns = norm(str), nq = norm(q); let out = '', i = 0, j;
-  while(nq && (j = ns.indexOf(nq, i)) >= 0){ out += esc(str.slice(i,j)) + '<mark>' + esc(str.slice(j, j+nq.length)) + '</mark>'; i = j + nq.length; }
-  return out + esc(str.slice(i));
-}
+/* ================= FILTER: рубрики под заголовком ================= */
 function applyFilter(){
-  const q = query.trim();
   books.forEach(b=>{
-    const on = matchQ(BOOKS[b.i], q) && (cat === null || BOOK_RU[b.i].ci === cat);
+    const on = cat === null || BOOK_RU[b.i].ci === cat;
     if(on !== b.active){
       b.active = on;
       if(!on){ b.fallX = b.p.x; b.v.rz += (Math.random()-.5)*200; b.v.y -= 200; }
@@ -1847,36 +1794,6 @@ function applyFilter(){
     }
   });
 }
-function renderResults(){
-  const q = query.trim();
-  if(!q){ resEl.classList.remove('open'); return; }
-  matches = BOOKS.map((b,i)=>i).filter(i=>matchQ(BOOKS[i], q));
-  sel = clamp(sel, 0, Math.max(0, matches.length-1));
-  resEl.innerHTML = matches.length
-    ? `<div class="dd-head">${tr('res.head')} · ${matches.length}</div>` + matches.map((i,k)=>{const b=BOOKS[i];return `<div class="res${k===sel?' sel':''}" data-i="${i}"><span class="th">${COVERS[i]}</span><span><b>${hl(b.t,q)}</b><small>${hl(b.a,q)} · ${hl(b.c,q)} · ${b.y}</small></span></div>`;}).join('')
-    : `<div class="dd-empty">${tr('res.empty')}</div>`;
-  resEl.classList.add('open');
-}
-qIn.addEventListener('input', ()=>{ query = qIn.value; sel = 0; applyFilter(); renderResults(); });
-qIn.addEventListener('focus', ()=>{ if(query.trim()) renderResults(); shelfMenu.classList.remove('open'); });
-qIn.addEventListener('keydown', e=>{
-  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
-    e.preventDefault(); if(!matches.length) return;
-    sel = (sel + (e.key==='ArrowDown'?1:-1) + matches.length) % matches.length; renderResults();
-    const s = resEl.querySelector('.res.sel'); s && s.scrollIntoView({block:'nearest'});
-  } else if(e.key === 'Enter'){
-    if(query.trim() && matches.length){ const i = matches[sel]; resEl.classList.remove('open'); qIn.blur(); openFocus(i); }
-  } else if(e.key === 'Escape'){
-    qIn.value = ''; query = ''; applyFilter(); renderResults(); qIn.blur();
-  }
-});
-resEl.addEventListener('pointerdown', e=>e.preventDefault());
-resEl.addEventListener('click', e=>{
-  const r = e.target.closest('.res'); if(!r) return;
-  resEl.classList.remove('open'); qIn.blur(); openFocus(+r.dataset.i);
-});
-function closeMenus(){ resEl.classList.remove('open'); shelfMenu.classList.remove('open'); }
-document.addEventListener('pointerdown', e=>{ if(!e.target.closest('.search-wrap, .shelf-wrap')) closeMenus(); });
 
 // элементы баннера (фильтры, кнопка, мини-книга) убраны из разметки — код ниже срабатывает, только если они есть
 const chipsEl = $('#chips');
@@ -1919,9 +1836,8 @@ const ctaBtn = $('#cta'); if(ctaBtn) ctaBtn.addEventListener('click', ()=>setMod
 addEventListener('keydown', e=>{
   if(qzEl.classList.contains('open')){ if(e.key === 'Escape') closeQuiz(); return; }
   const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName);
-  if(e.key === '/' && !typing){ e.preventDefault(); qIn.focus(); qIn.select(); return; }
   if(typing) return;
-  if(e.key === 'Escape'){ if(focus>=0) closeFocus(); closeMenus(); }
+  if(e.key === 'Escape'){ if(focus>=0) closeFocus(); }
   else if(focus >= 0 && e.key === 'ArrowRight') navFocus(1);
   else if(focus >= 0 && e.key === 'ArrowLeft') navFocus(-1);
 });
@@ -1939,26 +1855,43 @@ function refreshCovers(){   // при смене языка — обложка �
   });
 }
 function setLang(l, first){
-  if(!LANGS.includes(l)) l = 'ru';
+  if(!LANGS.includes(l)) l = DEFAULT_LANG;
   LANG = l; applyBookLang();
   root.lang = l; document.title = tr('doc.title');
+  renderContacts();
   document.querySelectorAll('[data-i18n]').forEach(n=>{ n.textContent = tr(n.dataset.i18n); });
   document.querySelectorAll('[data-i18n-ph]').forEach(n=>{ n.placeholder = tr(n.dataset.i18nPh); });
   document.querySelectorAll('[data-i18n-aria]').forEach(n=>{ n.setAttribute('aria-label', tr(n.dataset.i18nAria)); });
   langEl.querySelectorAll('button').forEach(b=>{ const on = b.dataset.l === l; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const ct = $('#ctaTxt'); if(ct) ct.textContent = tr(mode === 'grid' ? 'cta.back' : 'cta');
-  updateAddBtn();
   if(first) return; // при загрузке обложки и страницы уже собраны на нужном языке
   refreshCovers();
   books.forEach(o=>{ o.el.querySelector('.page1').innerHTML = page1HTML(BOOKS[o.i]); });
-  renderChips(); renderShelf(); layoutHero();
-  if(query.trim()){ applyFilter(); renderResults(); }
+  renderChips(); layoutHero();
   if(focus >= 0) fillPanel(focus, true);
   if(qz && qzEl.classList.contains('open')) renderStep(false);
   placeThumb();
   try{ localStorage.setItem('chaptera:lang', l); }catch(_){}
 }
 langEl.addEventListener('click', e=>{ const b = e.target.closest('button'); if(b && b.dataset.l !== LANG) setLang(b.dataset.l); });
+/* ================= СВЯЗАТЬСЯ С НАМИ: телефон, почта, соцсети — из CONTACTS и SOCIAL_LINKS (chaptera-core.js) =================
+   tel: открывает набор номера, mailto: — почту с темой на языке сайта, соцсети — приложение на телефоне или новую вкладку.
+   Пустое поле на сайте не показывается. */
+function renderContacts(){
+  const {CONTACTS:c, SOCIAL_LINKS:s} = window.Chaptera;
+  const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const card = (href, k, text, p) => `<a class="ct-card" href="${esc(href)}"><span class="ct-ic">${svg(p)}</span><span><small>${esc(tr(k))}</small><b>${esc(text)}</b></span></a>`;
+  $('#ctCards').innerHTML =
+    (c.phone ? card('tel:' + c.phone.replace(/[^\d+]/g, ''), 'ct.phone', c.phone, '<path d="M6.6 3.5 9.3 4l1 4-2 1.6a12.5 12.5 0 0 0 6.1 6.1l1.6-2 4 1 .5 2.7c.2 1.6-1 3.1-2.6 3.1C10.4 20.5 3.5 13.6 3.5 6.1c0-1.6 1.5-2.8 3.1-2.6Z"/>') : '') +
+    (c.email ? card(`mailto:${c.email}?subject=${encodeURIComponent(tr('ct.subject'))}`, 'ct.email', c.email, '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.8 7 8.2 6 8.2-6"/>') : '');
+  const ICON = {
+    instagram: ['Instagram', '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="16.8" cy="7.2" r=".6" fill="currentColor"/>'],
+    facebook: ['Facebook', '<path d="M14 21v-7.5h2.8l.5-3.2H14V8.2c0-1 .5-1.9 1.9-1.9h1.5V3.5S16.1 3.2 14.8 3.2c-2.6 0-4.3 1.6-4.3 4.5v2.6H7.6v3.2h2.9V21"/>'],
+    tiktok: ['TikTok', '<path d="M13.5 3.5v11.7a3.6 3.6 0 1 1-3.6-3.6M13.5 3.5c.3 2.9 2.3 4.9 5.2 5.1"/>']
+  };
+  $('#ctSoc').innerHTML = Object.keys(ICON).filter(k=>/^https:\/\//.test(s[k] || '')).map(k=>
+    `<a href="${esc(s[k])}" target="_blank" rel="noopener noreferrer">${svg(ICON[k][1])}<span>${ICON[k][0]}</span></a>`).join('');
+}
 setLang(LANG, true);
 // когда догружается шрифт (например, армянский), обложки перемеряются, чтобы надписи сидели точно
 let fontT = 0;
@@ -1986,14 +1919,13 @@ function setView(boxes){
   root.classList.toggle('v-boxes', boxes);
   body.classList.toggle('scrolled', boxes);           // «scrolled» по-прежнему гасит витрину и останавливает её кадры
   scrollTo({top: 0, behavior: 'instant'});
-  if(boxes){ scrolledAt = performance.now(); closeMenus(); closeFocus(); }
+  if(boxes){ scrolledAt = performance.now(); closeFocus(); }
   else if(needMeasure) onResize();
 }
 // target — элемент раздела, к которому сразу перейти (например, «О нас»); без него — начало раздела
 function goBoxes(target){
   if(flipping || inBoxes() || focus >= 0 || root.classList.contains('intro-on') || qzEl.classList.contains('open')) return;
   flipping = true;
-  closeMenus();
   const land = () => {
     setView(true);
     if(target) target.scrollIntoView({block: 'start', behavior: 'instant'});
@@ -2009,11 +1941,10 @@ function goBoxes(target){
     flipT = setTimeout(()=>{ boxesEl.classList.remove('leaf-in'); flipping = false; }, 850);
   }, 460);
 }
-// instant — без анимации (например, когда из поиска или полки открывают книгу на главной)
+// instant — без анимации (когда книгу открывают на главной)
 function goHome(instant){
   if(!inBoxes()) return;
   clearTimeout(flipT);
-  closeMenus();
   const done = () => {
     boxesEl.classList.remove('leaf-in', 'leaf-out'); footEl.classList.remove('leaf-out');
     setView(false); flipping = false;
@@ -2025,13 +1956,14 @@ function goHome(instant){
   flipT = setTimeout(done, 200);
 }
 flipEl.addEventListener('click', ()=>goBoxes());
-// «О нас» в шапке: с главной — в раздел сразу к блоку, внутри раздела — плавная прокрутка к нему
-const aboutEl = $('#about');
-$('#abLink').addEventListener('click', ()=>{
-  if(inBoxes()){ closeMenus(); aboutEl.scrollIntoView({block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth'}); return; }
+// «О нас» и «Связаться с нами» в шапке: с главной — в раздел сразу к блоку, внутри раздела — плавная прокрутка к нему
+const jumpTo = el => {
+  if(inBoxes()){ el.scrollIntoView({block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth'}); return; }
   if(focus >= 0) closeFocus();
-  goBoxes(aboutEl);
-});
+  goBoxes(el);
+};
+$('#abLink').addEventListener('click', ()=>jumpTo($('#about')));
+$('#ctLink').addEventListener('click', ()=>jumpTo($('#contact')));
 upEl.addEventListener('click', ()=>goHome());
 
 /* ================= ОПРОС: 15 вопросов (HY / EN / RU) — данные в chaptera-core.js, общем с admin.html ================= */
@@ -2251,7 +2183,6 @@ function cfBlock(U){
 }
 function openQuiz(tier){
   if(!qz || qz.tier !== tier || qz.done) qz = newQuiz(tier);
-  closeMenus();
   qzEl.classList.add('open'); qzEl.setAttribute('aria-hidden', 'false'); root.classList.add('qz-open');
   fitQuiz();
   renderStep(true);

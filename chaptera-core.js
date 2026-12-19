@@ -33,6 +33,18 @@ const COMPANY = {
   refundDays: ''     // срок возврата денег на карту, например: до 10 рабочих дней
 };
 
+/* ================= БЛОК «СВЯЗАТЬСЯ С НАМИ» НА САЙТЕ =================
+   Меняйте только текст в кавычках. Пустая строка '' — пункт на сайте не показывается. */
+const CONTACTS = {
+  phone: '+374 93 424 146',
+  email: 'chapterashop@gmail.com'   // Gmail сервиса, который видят клиенты
+};
+const SOCIAL_LINKS = {   // временные адреса — замените на настоящие профили
+  instagram: 'https://instagram.com/chaptera',
+  facebook:  'https://facebook.com/chaptera',
+  tiktok:    'https://tiktok.com/@chaptera'
+};
+
 /* ================= ОПРОС: 15 вопросов (HY / EN / RU) ================= */
 // t: text | one | multi; req — обязательный (сейчас обязательны все 15); other — последний вариант «Другое» с полем
 const QM = [
@@ -473,30 +485,35 @@ const MAIL = Object.freeze({
     verify:{subject:'Chaptera — Ձեր հաստատման կոդը',preheader:'Էլ. փոստի հաստատման կոդ։ Գործում է 15 րոպե։',heading:'Ձեր հաստատման կոդը',greeting:'Բարև ձեզ։',message_intro:'Մուտքագրեք այս կոդը Chaptera-ի կայքում՝ էլ. փոստի հասցեն հաստատելու և պատվերն ավարտելու համար։',code_label:'Հաստատման կոդ',code_note:'Կոդը գործում է 15 րոպե։',footer_note:'Եթե դուք Chaptera-ում պատվեր չեք ձևակերպել, պարզապես անտեսեք այս նամակը։'},
     confirm:{subject:'Chaptera — Պատվերը հաստատված է',preheader:'Շնորհակալ ենք վստահության համար։ Ձեր պատվերն արդեն աշխատանքի մեջ է։',heading:'Պատվերը հաստատված է',code_label:'Հաստատման համար',summary_title:'Ձեր պատվերը',footer_note:'Դուք ստացել եք այս նամակը, քանի որ պատվեր եք ձևակերպել Chaptera-ում։'}}
 });
-const mailLang = l => MAIL[l] ? l : 'ru';
+// язык клиента: если он не передан или неизвестен — английский
+const DEFAULT_LANG = 'en';
+const mailLang = l => ['ru','en','hy'].includes(l) ? l : DEFAULT_LANG;
+const MAIL_NAMES = {ru:{std:'Стандарт',prem:'Премиум',glass:'Стакан',candle:'Свеча'}, en:{std:'Standard',prem:'Premium',glass:'Glass',candle:'Candle'}, hy:{std:'Ստանդարտ',prem:'Պրեմիում',glass:'Բաժակ',candle:'Մոմ'}};
 // письмо с 6-значным кодом подтверждения email; l — язык, выбранный на сайте
 const sendVerifyCode = (email, code, l) => sendEmail(EMAILJS.verifyTemplate, Object.assign({to_email:email, code, lang:mailLang(l)}, MAIL[mailLang(l)].verify));
 // сводка заказа для письма — обычный текст на языке клиента (в шаблоне стоит выводить с переносами строк)
 // names — названия на языке клиента из словаря страницы: {tier:'Стандарт', addon:'Свеча'}
 function orderSummaryText(o, l, names){
   names = names || {};
-  const U = (QZ[l] || QZ.ru).ui, c = o.contact || {};
+  l = mailLang(l);
+  const U = QZ[l].ui, N = MAIL_NAMES[l], c = o.contact || {};
   const rows = [
     [U.orderNo, o.id],
     [U.mailName, `${c.first || ''} ${c.last || ''}`.trim()],
     ['Email', c.email],
     [U.phone, c.phone],
     [U.zip, c.zip],
-    [U.mailBox, `${names.tier || TIER_RU[o.tier] || o.tier} — ${o.price}`]
+    [U.mailBox, `${names.tier || N[o.tier] || o.tier} — ${o.price}`]
   ];
-  if(o.premium){ rows.push([U.addon, names.addon || o.premium.addonName || o.premium.addon]); if(o.premium.card) rows.push([U.card, o.premium.card]); }
+  if(o.premium){ rows.push([U.addon, names.addon || N[o.premium.addon] || o.premium.addon]); if(o.premium.card) rows.push([U.card, o.premium.card]); }
   rows.push([U.mailPay, o.payLabel || (MODE === 'server' && PAYMENTS.length ? U.mailPayOnline : U.mailPayManual)]);
   rows.push([U.mailComment, c.about || '—']);
   return rows.map(([k, v])=>`${k}: ${v || '—'}`).join('\n');
 }
 // письмо «заказ принят»: тот же 6-значный код — номер подтверждения заказа
 function sendOrderConfirmation(o, l, names){
-  const U = QZ[l] ? QZ[l].ui : QZ.ru.ui, c = o.contact || {};
+  l = mailLang(l);
+  const U = QZ[l].ui, c = o.contact || {};
   const withName = s => s.replace('{name}', () => c.first || '');   // функция: знаки $ в имени вставляются как есть
   const cut = U.mailMessage.indexOf('\n\n');                         // первая строка — приветствие, дальше сам текст
   return sendEmail(EMAILJS.confirmTemplate, Object.assign({
@@ -538,17 +555,18 @@ function newOrderId(){
   return id;
 }
 function buildOrder(src){
+  const lang = mailLang(src.lang);
   const inLang = l => QM.map((_,k)=>({n:k+1, q:QZ[l].q[k].q, a:answerFor(src.ans, k, l)}));
   const contact = {}; ['first','last','email','phone','zip','about'].forEach(k=>{ contact[k] = String(src.ct[k] || '').trim(); });   // адреса нет: доставка по индексу
   return {
-    id: newOrderId(), createdAt: new Date().toISOString(), lang: src.lang, source: src.source || 'site', status: 'new', sync: 'local',
+    id: newOrderId(), createdAt: new Date().toISOString(), lang, source: src.source || 'site', status: 'new', sync: 'local',
     tier: src.tier, price: PRICE[src.tier],
     premium: src.tier === 'prem' ? {addon: src.addon, addonName: ADDON_RU[src.addon] || src.addon, card: String(src.card || '').trim()} : null,
     contact,
     // 6-значный код, которым клиент подтвердил email; он же — номер подтверждения заказа в письме
     confirmCode: src.confirmCode ? String(src.confirmCode) : '',
-    answers: inLang(src.lang),
-    answersRu: src.lang === 'ru' ? null : inLang('ru'),
+    answers: inLang(lang),
+    answersRu: lang === 'ru' ? null : inLang('ru'),
     raw: src.ans.map(a=>({sel:[...a.sel], text:a.text, other:a.other}))
   };
 }
@@ -610,7 +628,7 @@ function goPay(res){
   document.body.appendChild(f); f.submit();
 }
 
-window.Chaptera = Object.freeze({EMAILJS, makeCode, sendEmail, sendVerifyCode, sendOrderConfirmation, orderSummaryText,ORDERS_KEY, MODE, API, PAYMENTS, DEMO: !!CONFIG.demo, COMPANY, hasBackend: MODE === 'sheet', QM, QZ, PRICE, AMOUNT, STATUSES, TIER_RU, ADDON_RU,
+window.Chaptera = Object.freeze({EMAILJS, makeCode, sendEmail, sendVerifyCode, sendOrderConfirmation, orderSummaryText,ORDERS_KEY, MODE, API, PAYMENTS, DEMO: !!CONFIG.demo, COMPANY, CONTACTS, SOCIAL_LINKS, hasBackend: MODE === 'sheet', QM, QZ, PRICE, AMOUNT, STATUSES, TIER_RU, ADDON_RU,
   PAY_STATUS, PAY_METHOD, LAST_PAY_KEY, checkEmail, checkEmailDomain, answerFor, orderAnswers, orderRaw, canTranslate, loadOrders, storeOrders, updateOrder, buildOrder, addOrder,
   saveOrderToBackend, serverCall, api, createOrder, startPayment, goPay});
 })();
