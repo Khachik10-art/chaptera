@@ -148,7 +148,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .ai-lang{margin:10px 0 0;font-size:13.5px;font-style:italic;color:var(--mute)}
 .ai-alts{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ai-alt{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-content:start;padding:12px 14px;border-radius:12px;background:rgba(6,11,8,.38);border:1px solid var(--gold-faint)}
-.ai-alt .ai-n{grid-row:span 4;font:600 18px/1.25 var(--serif);color:var(--gold)}
+.ai-alt .ai-n{grid-row:span 6;font:600 18px/1.25 var(--serif);color:var(--gold)}
 .ai-alt b{font:600 17.5px/1.25 var(--serif);color:var(--parch)}
 .ai-alt .ai-au{font-size:13.5px}
 .ai-alt .ai-m{margin-left:6px;font:500 13px/1 var(--text);color:var(--gold-b);white-space:nowrap}
@@ -158,6 +158,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .ai-cheat-h{margin-bottom:7px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .ai-cheat ol{margin:0;padding:0 0 0 20px;display:grid;gap:5px;font-size:15.5px;line-height:1.45}
 .ai-cheat li::marker{color:var(--gold)}
+.ai-rules{margin:-6px 0 18px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.ai-rules li{padding:4px 11px;border-radius:999px;font-size:12.5px;line-height:1.35;color:#D8CCB2;background:rgba(31,74,58,.4);border:1px solid var(--gold-faint)}
+.ai-rules li::before{content:"✓ ";color:var(--gold-b)}
+.ai-sum{margin:10px 0 0;font-size:14.5px;line-height:1.45;color:#CFC3A9}
+.ai-shade{justify-self:start;margin:2px 0 1px;padding:3px 10px;border-radius:999px;font-size:12px;line-height:1.3;color:var(--gold-b);border:1px solid var(--gold-line)}
+.ai-warn{margin:0 0 18px;padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.45;color:#F1D9A6;background:rgba(150,92,24,.2);border:1px solid rgba(226,165,82,.45)}
+.ai-warn p{margin:0}.ai-warn p+p{margin-top:6px}
+.ai-cheat p{margin:9px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
 .ai-note{margin:10px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
 .adm-ai.busy .ai-top,.adm-ai.busy .ai-alts,.adm-ai.busy .ai-cheat{opacity:.5;transition:opacity .25s}
 @media (max-width:859px){
@@ -453,7 +461,7 @@ function picksOf(o){
   let p = localPicks.get(o.id);
   if(!p){
     try{ p = PK.pick(PK.fromOrder(o, window.Chaptera)); }catch(err){ console.error(err); return null; }
-    p.note = server ? 'Подбор с сервера ещё не пришёл — пока показан локальный алгоритм. Нажмите «Обновить подбор ИИ».'
+    p.note = server ? 'Подбор с сервера ещё не пришёл — пока показан локальный алгоритм. Нажмите «Пересчитать подбор».'
       : 'ИИ работает только на сервере Chaptera (ключ хранится там). Сейчас показан подбор локальным алгоритмом.';
     localPicks.set(o.id, p);
   }
@@ -461,28 +469,34 @@ function picksOf(o){
 }
 function aiSection(o){
   const p = picksOf(o), busy = aiBusy.has(o.id);
-  const btn = `<button class="btn line sm" type="button" data-act="ai-refresh"${busy ? ' disabled' : ''}>${busy ? 'Подбираю…' : '↻ Обновить подбор ИИ'}</button>`;
+  const btn = `<button class="btn line sm" type="button" data-act="ai-refresh"${busy ? ' disabled' : ''}>${busy ? 'Подбираю…' : '↻ Пересчитать подбор'}</button>`;
   if(!p) return `<section class="adm-sec adm-ai" id="admAi"><h3>Рекомендация ИИ ${btn}</h3><p class="ai-note">Подбор недоступен.</p></section>`;
-  const t = p.top, au = b => `${esc(b.author)}${b.year ? ` · ${esc(b.year)}` : ''}${b.original ? ` <i>· ${esc(b.original)}</i>` : ''}`;
+  const t = p.top, au = b => `${esc(b.author)}${b.year ? ` · ${esc(b.year)}` : ''}${b.pages ? ` · ≈ ${esc(b.pages)} стр.` : ''}${b.original ? ` <i>· ${esc(b.original)}</i>` : ''}`;
   const src = (p.source === 'ai' ? `ИИ · ${esc(p.model || 'Claude')}` : 'локальный алгоритм') + (p.at ? ` · ${esc(fmtDate(p.at))}` : '');
   const occ = p.occasion || {}, rd = p.reading || {};
+  const langP = b => [b.lang_note, b.unverified ? 'Книги нет в каталоге Chaptera — проверьте наличие и объём издания' : ''].filter(Boolean).map(x=>`<p class="ai-lang">${esc(x)}</p>`).join('');
+  const rules = (p.filters || []).length ? `<ul class="ai-rules" aria-label="Жёсткие условия клиента">${p.filters.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  const warn = (p.warnings || []).length ? `<div class="ai-warn" role="note">${p.warnings.map(x=>`<p>${esc(x)}</p>`).join('')}</div>` : '';
+  if(!t) return `<section class="adm-sec adm-ai" id="admAi"><h3>Рекомендация ИИ <span class="ai-src">${src}</span>${btn}</h3>${rules}${warn}${p.note ? `<p class="ai-note">${esc(p.note)}</p>` : ''}</section>`;
   return `<section class="adm-sec adm-ai${busy ? ' busy' : ''}" id="admAi" aria-busy="${busy}">
     <h3>Рекомендация ИИ <span class="ai-src">${src}</span>${btn}</h3>
     <p class="ai-occ">Повод: <b>${occ.gift ? 'подарок' : 'для себя'}</b>${occ.note ? ` — ${esc(occ.note)}` : ''}${rd.label ? ` · Язык чтения: <b>${esc(rd.label)}${rd.other ? ` (${esc(rd.other)})` : ''}</b>` : ''}</p>
+    ${rules}${warn}
     <article class="ai-top">
-      <span class="ai-badge">✦ Точное попадание</span>
+      <span class="ai-badge">✦ ${t.match >= 85 ? 'Точное попадание' : 'Лучшее совпадение'}</span>
       <div class="ai-top-h">
         <div><div class="ai-kick">Главный выбор ИИ · №1</div><h4>${esc(t.title)}</h4><div class="ai-au">${au(t)}</div></div>
         <div class="ai-pct" style="--p:${+t.match || 0}" role="img" aria-label="Совпадение ${+t.match || 0}%"><b>${+t.match || 0}%</b><span>совпадение</span></div>
       </div>
-      <div class="ai-why-h">Почему именно её стоит предложить</div>
+      ${t.summary ? `<p class="ai-sum">${esc(t.summary)}</p>` : ''}
+      <div class="ai-why-h">Почему она станет близкой этому человеку${t.of ? ` · совпало ответов: ${+t.hit} из ${+t.of}` : ''}</div>
       <ul class="ai-why">${(t.reasons || []).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
-      ${t.lang_note ? `<p class="ai-lang">${esc(t.lang_note)}</p>` : ''}
+      ${langP(t)}
     </article>
     <div class="ai-alts">${(p.alts || []).map((a,i)=>`<article class="ai-alt"><span class="ai-n">№${i + 2}</span>
       <div><b>${esc(a.title)}</b><span class="ai-m">${+a.match || 0}%</span></div><div class="ai-au">${au(a)}</div>
-      ${a.note ? `<p>${esc(a.note)}</p>` : ''}${a.lang_note ? `<p class="ai-lang">${esc(a.lang_note)}</p>` : ''}</article>`).join('')}</div>
-    ${(p.questions || []).length ? `<div class="ai-cheat"><div class="ai-cheat-h">Шпаргалка для диалога с клиентом</div><ol>${p.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ol></div>` : ''}
+      ${a.shade ? `<span class="ai-shade">${esc(a.shade)}</span>` : ''}${a.note ? `<p>${esc(a.note)}</p>` : ''}${langP(a)}</article>`).join('')}</div>
+    ${(p.questions || []).length ? `<div class="ai-cheat"><div class="ai-cheat-h">Контрольные вопросы клиенту</div><ol>${p.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ol><p>Название книги клиенту не называйте: это сюрприз. Если он сам упомянет книгу №1, предложите №2 или №3.</p></div>` : ''}
     ${p.note ? `<p class="ai-note">${esc(p.note)}</p>` : ''}
   </section>`;
 }
@@ -491,7 +505,7 @@ function aiRedraw(id){
   const o = orders.find(x=>x.id === id), sec = $('#admAi');
   if(o && sec && adm.sel === id) sec.outerHTML = aiSection(o);
 }
-const pickNames = p => p ? [p.top.title, ...(p.alts || []).map(a=>a.title)].join('|') : '';
+const pickNames = p => p && p.top ? [p.top.title, ...(p.alts || []).map(a=>a.title)].join('|') : '';
 async function aiRefresh(o){
   if(aiBusy.has(o.id)) return;
   if(!server){
@@ -542,8 +556,9 @@ function orderText(o){
   L.push('', 'Контакты:', `Имя: ${c.first}`, `Фамилия: ${c.last}`, `Email: ${c.email}`, `Телефон: ${c.phone}`, ...(c.address ? [`Адрес: ${c.address}`] : []), `Почтовый индекс: ${c.zip || '—'}`, `Код подтверждения email: ${o.confirmCode || '—'}`, `О себе: ${c.about || '—'}`, '', 'Ответы на опрос:');
   ans.forEach(x=>L.push(`${x.n}. ${x.q}`, ...(x.items.length > 1 ? x.items.map(i=>`  • ${i}`) : [`— ${x.items[0] || 'нет ответа'}`])));
   const p = picksOf(o);
-  if(p) L.push('', `Рекомендация (${p.source === 'ai' ? 'ИИ' : 'локальный алгоритм'}):`, `№1 ${p.top.title} — ${p.top.author} (${p.top.match}%)`,
-    ...(p.alts || []).map((a,i)=>`№${i + 2} ${a.title} — ${a.author} (${a.match}%)`), ...(p.questions || []).map(q=>`? ${q}`));
+  if(p) L.push('', `Рекомендация (${p.source === 'ai' ? 'ИИ' : 'локальный алгоритм'}):`, ...(p.filters || []).map(x=>`Условие — ${x}`), ...(p.warnings || []).map(x=>`! ${x}`),
+    ...(p.top ? [`№1 ${p.top.title} — ${p.top.author}${p.top.pages ? `, ≈ ${p.top.pages} стр.` : ''} (${p.top.match}%)`, ...(p.top.reasons || []).map(r=>`  • ${r}`)] : []),
+    ...(p.alts || []).map((a,i)=>`№${i + 2} ${a.title} — ${a.author}${a.pages ? `, ≈ ${a.pages} стр.` : ''} (${a.match}%)${a.shade ? ` · ${a.shade}` : ''}`), ...(p.questions || []).map(q=>`? ${q}`));
   return L.join('\n');
 }
 function copyText(t){

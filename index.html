@@ -188,6 +188,7 @@ body.ready .actions{opacity:1;transform:none}
 /* ---------- corners ---------- */
 .hints{position:fixed;left:28px;bottom:24px;z-index:40;font-size:13px;color:var(--mute);letter-spacing:.06em;display:flex;align-items:center;gap:10px;transition:opacity .5s}
 .hints i{color:var(--gold);font-style:normal}
+.hints{max-width:calc(50vw - 190px);line-height:1.35}   /* длинная подсказка переносится и не заходит под кнопку ↓ */
 .seg{position:fixed;right:28px;bottom:20px;z-index:40;height:40px;padding:4px;border-radius:999px;display:flex;transition:opacity .5s,transform .5s var(--out)}
 .seg button{position:relative;z-index:1;height:30px;padding:0 16px;border-radius:999px;font-size:14.5px;letter-spacing:.04em;color:var(--parch);transition:color .3s}
 .seg button.on{color:var(--ink)}
