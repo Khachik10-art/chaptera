@@ -166,6 +166,17 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .ai-warn{margin:0 0 18px;padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.45;color:#F1D9A6;background:rgba(150,92,24,.2);border:1px solid rgba(226,165,82,.45)}
 .ai-warn p{margin:0}.ai-warn p+p{margin-top:6px}
 .ai-cheat p{margin:9px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
+.ai-miss{margin-top:12px;padding:12px 16px;border-radius:12px;background:rgba(6,11,8,.38);border:1px solid var(--gold-faint)}
+.ai-miss>p{margin:0 0 8px;font-size:13.5px;line-height:1.45;color:var(--mute)}
+.ai-miss ul{margin:0;padding:0;list-style:none;display:grid}
+.ai-miss li{display:flex;align-items:center;gap:8px 14px;padding:9px 0;border-top:1px solid var(--gold-faint);font-size:14.5px;line-height:1.42}
+.ai-miss li>div:first-child{flex:1;min-width:0}
+.ai-miss li b{font:600 16px/1.3 var(--serif);color:var(--parch)}.ai-miss li i{font-style:normal;color:var(--mute)}
+.ai-acts{display:flex;gap:6px;flex:none}
+.ai-done{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.ai-done button{min-height:32px;padding:5px 12px;border-radius:999px;border:1px solid var(--gold-line);background:rgba(31,74,58,.4);color:#D8CCB2;font:500 13px/1.3 var(--text);cursor:pointer}
+.ai-done button:hover{color:var(--gold-b)}
+@media (max-width:859px){.ai-miss li{flex-direction:column;align-items:stretch}.ai-acts .btn{flex:1;justify-content:center;text-align:center}}
 .ai-note{margin:10px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
 .adm-ai.busy .ai-top,.adm-ai.busy .ai-alts,.adm-ai.busy .ai-cheat{opacity:.5;transition:opacity .25s}
 @media (max-width:859px){
@@ -455,12 +466,38 @@ function admRenderDetailNow(o){
    Подбор хранится в заявке (o.picks): его готовит сервер Chaptera — ИИ, а без ключа или при сбое — локальный алгоритм.
    Если подбора в заявке нет (Google Таблица, локальный режим, сервер ещё считает) — тот же локальный алгоритм работает здесь, в браузере. */
 const PK = window.ChapteraPicks, localPicks = new Map(), aiBusy = new Set();
+// уточнения куратора после разговора с клиентом: {ключ: 'main' — главное, 'skip' — неважно}.
+// На своём сервере хранятся в заявке, без него — в этом браузере.
+const FOCUS_KEY = 'chaptera_pick_focus';
+function focusAll(){ try{ const a = JSON.parse(localStorage.getItem(FOCUS_KEY) || '{}'); return a && typeof a === 'object' && !Array.isArray(a) ? a : {}; }catch(_){ return {}; } }
+const focusOf = o => PK ? PK.cleanFocus(server ? o.pickFocus : focusAll()[o.id]) : {};
+function setFocus(o, key, mode){
+  if(aiBusy.has(o.id) || !PK) return;
+  const f = focusOf(o);
+  if(mode) f[key] = mode; else delete f[key];
+  if(server){ aiRefresh(o, f); return; }
+  const all = focusAll();
+  if(Object.keys(f).length) all[o.id] = f; else delete all[o.id];
+  try{ localStorage.setItem(FOCUS_KEY, JSON.stringify(all)); }catch(err){ console.error(err); toast('Браузер не дал сохранить уточнение'); return; }
+  const before = pickNames(picksOf(o));
+  localPicks.delete(o.id); aiRedraw(o.id);
+  toast(pickNames(picksOf(o)) === before ? 'Учтено — книги остались прежними' : 'Учтено — подбор обновлён');
+}
+function missSection(p, busy){
+  const ms = p.misses || [], fs = p.focus || [], dis = busy ? ' disabled' : '';
+  if(!ms.length && !fs.length) return '';
+  const done = fs.length ? `<div class="ai-done">${fs.map(f=>`<button type="button" data-act="ai-focus" data-k="${esc(f.key)}" data-m="" title="Отменить уточнение" aria-label="Отменить уточнение: ${esc(f.name)}"${dis}>${f.mode === 'main' ? 'Важно' : 'Неважно'}: ${esc(f.name)} ✕</button>`).join('')}</div>` : '';
+  const rows = ms.map(m=>`<li><div><b>${esc(m.name[0].toUpperCase() + m.name.slice(1))}</b> <i>(вопрос ${+m.n})</i><br>Клиент хотел: ${esc(m.want)}.${m.has ? ` В книге: ${esc(m.has)}.` : ''}</div>
+    <div class="ai-acts"><button class="btn line sm" type="button" data-act="ai-focus" data-k="${esc(m.key)}" data-m="main"${dis}>Важно</button><button class="btn line sm" type="button" data-act="ai-focus" data-k="${esc(m.key)}" data-m="skip"${dis}>Неважно${m.ifSkip ? ` → ${+m.ifSkip}%` : ''}</button></div></li>`).join('');
+  return `<div class="ai-miss"><div class="ai-cheat-h">${ms.length ? 'Что не совпало' : 'Уточнения клиента'}</div>${done}
+    ${ms.length ? `<p>Спросите клиента, насколько это для него важно, и отметьте ответ — подбор пересчитается. Без разговора не отмечайте: процент вырастет, а точность нет.</p><ul>${rows}</ul>` : ''}</div>`;
+}
 function picksOf(o){
   if(o.picks && o.picks.top) return o.picks;
   if(!PK) return null;
   let p = localPicks.get(o.id);
   if(!p){
-    try{ p = PK.pick(PK.fromOrder(o, window.Chaptera)); }catch(err){ console.error(err); return null; }
+    try{ p = PK.pick(PK.fromOrder({...o, pickFocus:focusOf(o)}, window.Chaptera)); }catch(err){ console.error(err); return null; }
     p.note = server ? 'Подбор с сервера ещё не пришёл — пока показан локальный алгоритм. Нажмите «Пересчитать подбор».'
       : 'ИИ работает только на сервере Chaptera (ключ хранится там). Сейчас показан подбор локальным алгоритмом.';
     localPicks.set(o.id, p);
@@ -486,16 +523,17 @@ function aiSection(o){
       <span class="ai-badge">✦ ${t.match >= 85 ? 'Точное попадание' : 'Лучшее совпадение'}</span>
       <div class="ai-top-h">
         <div><div class="ai-kick">Главный выбор ИИ · №1</div><h4>${esc(t.title)}</h4><div class="ai-au">${au(t)}</div></div>
-        <div class="ai-pct" style="--p:${+t.match || 0}" role="img" aria-label="Совпадение ${+t.match || 0}%"><b>${+t.match || 0}%</b><span>совпадение</span></div>
+        <div class="ai-pct" style="--p:${+t.match || 0}" role="img" aria-label="Совпадение ${+t.match || 0}%"><b>${+t.match || 0}%</b><span>${(p.focus || []).length ? 'с уточнением' : 'совпадение'}</span></div>
       </div>
       ${t.summary ? `<p class="ai-sum">${esc(t.summary)}</p>` : ''}
-      <div class="ai-why-h">Почему она станет близкой этому человеку${t.of ? ` · совпало ответов: ${+t.hit} из ${+t.of}` : ''}</div>
+      <div class="ai-why-h">Почему она станет близкой этому человеку${t.of ? ` · совпало ответов: ${+t.hit} из ${+t.of}` : ''}${(p.focus || []).length && p.before ? ` · по одной анкете было ${+p.before}%` : ''}</div>
       <ul class="ai-why">${(t.reasons || []).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
       ${langP(t)}
     </article>
     <div class="ai-alts">${(p.alts || []).map((a,i)=>`<article class="ai-alt"><span class="ai-n">№${i + 2}</span>
       <div><b>${esc(a.title)}</b><span class="ai-m">${+a.match || 0}%</span></div><div class="ai-au">${au(a)}</div>
       ${a.shade ? `<span class="ai-shade">${esc(a.shade)}</span>` : ''}${a.note ? `<p>${esc(a.note)}</p>` : ''}${langP(a)}</article>`).join('')}</div>
+    ${missSection(p, busy)}
     ${(p.questions || []).length ? `<div class="ai-cheat"><div class="ai-cheat-h">Контрольные вопросы клиенту</div><ol>${p.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ol><p>Название книги клиенту не называйте: это сюрприз. Если он сам упомянет книгу №1, предложите №2 или №3.</p></div>` : ''}
     ${p.note ? `<p class="ai-note">${esc(p.note)}</p>` : ''}
   </section>`;
@@ -506,7 +544,7 @@ function aiRedraw(id){
   if(o && sec && adm.sel === id) sec.outerHTML = aiSection(o);
 }
 const pickNames = p => p && p.top ? [p.top.title, ...(p.alts || []).map(a=>a.title)].join('|') : '';
-async function aiRefresh(o){
+async function aiRefresh(o, focus){
   if(aiBusy.has(o.id)) return;
   if(!server){
     const before = pickNames(picksOf(o));
@@ -516,7 +554,7 @@ async function aiRefresh(o){
   }
   aiBusy.add(o.id); aiRedraw(o.id);
   try{
-    const r = await api(`/admin/orders/${encodeURIComponent(o.id)}/picks`, {body:{}});
+    const r = await api(`/admin/orders/${encodeURIComponent(o.id)}/picks`, {body:focus ? {focus} : {}});
     putOrder(r.order); localPicks.delete(o.id);
     toast(r.picks.source === 'ai' ? 'Подбор ИИ обновлён' : `${String(r.picks.note || 'ИИ недоступен').split(' — ')[0]} — показан локальный подбор`);
   }
@@ -654,6 +692,7 @@ admEl.addEventListener('click', e=>{
     }
     case 'save-notes': if(o) saveNotes(o.id, $('#admNotes').value); break;
     case 'ai-refresh': if(o) aiRefresh(o); break;
+    case 'ai-focus': { const b = e.target.closest('[data-act="ai-focus"]'); if(o && b) setFocus(o, b.dataset.k, b.dataset.m); break; }
     case 'logout': logout(); break;
   }
 });

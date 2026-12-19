@@ -10,7 +10,7 @@
   else root.ChapteraPicks = api;
 })(typeof self !== 'undefined' ? self : this, function(){
 'use strict';
-const ENGINE = 'local-2';
+const ENGINE = 'local-3';
 
 /* ---------- подписи вариантов (для объяснений куратору, по-русски) ---------- */
 const GIVE = ['новые знания','возможность лучше узнать себя','ощущение нового мира','взгляд на жизнь под другим углом','эмоциональный опыт','приятное время','то, что трудно объяснить словами'];
@@ -189,6 +189,58 @@ B('seven-habits',['7 навыков высокоэффективных люде�
 B('monk-ferrari',['Монах, который продал свой «феррари»','The Monk Who Sold His Ferrari','Վանականը, որը վաճառեց իր Ֆերարին'],['Робин Шарма','Robin Sharma','Ռոբին Շարմա'],1997,256,'84','51','m','f',1,'2','24','3','42','13','selfhelp','111',0,'робин шарма|робина шармы|robin sharma|շարմա','Успешный адвокат оставляет прежнюю жизнь и возвращается с простыми правилами счастья.');
 B('ikigai',['Икигай: японские секреты долгой и счастливой жизни','Ikigai: The Japanese Secret to a Long and Happy Life','Իկիգայ. Երկար ու երջանիկ կյանքի ճապոնական գաղտնիքը'],['Эктор Гарсиа, Франсеск Миральес','Héctor García, Francesc Miralles','Էկտոր Գարսիա, Ֆրանսեսկ Միրալյես'],2016,208,'8','15','m','r',1,'','42','','4','150','selfhelp','111',1,'миральес|miralles|միրալյես','Как жители Окинавы находят то, ради чего хочется вставать по утрам, — спокойная и светлая книга.');
 B('homo-deus',['Homo Deus. Краткая история будущего','Homo Deus: A Brief History of Tomorrow','Homo Deus. Ապագայի համառոտ պատմություն'],['Юваль Ной Харари','Yuval Noah Harari','Յուվալ Նոյ Հարարի'],2015,512,'8','849','f','r',2,'','165','','24','03','tech','111',0,'харари|harari|հարարի','Что будет с человеком, когда технологии научатся понимать его лучше, чем он сам.');
+// книги, добавленные по пробелам каталога: большое фэнтези, фантастика, бизнес, детективы, романтика, тёплые и реальные истории (армянские издания — по спискам магазинов, 19.12.2026)
+B('name-wind',['Имя ветра','The Name of the Wind',''],['Патрик Ротфусс','Patrick Rothfuss',''],2007,736,'27','925','x','f',2,'4','025','210','650','245','fantasy death long','011',0,'ротфусс|rothfuss|ռոտֆուս','Легендарный волшебник сам рассказывает, как уличный мальчишка стал героем, — большое фэнтези с живым голосом.');
+B('eragon',['Эрагон','Eragon',''],['Кристофер Паолини','Christopher Paolini',''],2003,608,'27','29','x','f',1,'2','025','23','604','25','fantasy war','011',1,'паолини|paolini|պաոլինի','Деревенский мальчик находит яйцо дракона — и начинается путешествие, в котором он вырастает в героя.');
+B('howl-castle',['Ходячий замок','Howl’s Moving Castle',''],['Диана Уинн Джонс','Diana Wynne Jones',''],1986,384,'25','235','x','f',1,'2','452','31','065','524','fantasy romance children','011',1,'уинн джонс|wynne jones|դիանա ջոնս','Заколдованная Софи попадает в замок чародея Хоула — остроумная и уютная сказка для взрослых и детей.');
+B('neverending',['Бесконечная история','The Neverending Story',''],['Михаэль Энде','Michael Ende',''],1979,448,'27','259','x','f',1,'21','256','34','426','2453','fantasy children','011',1,'энде|michael ende|էնդե','Мальчик открывает книгу и сам становится частью её мира — история о силе воображения и дружбе.');
+B('stardust',['Звёздная пыль','Stardust',''],['Нил Гейман','Neil Gaiman',''],1999,256,'257','379','x','f',1,'2','452','3','56','254','fantasy romance','011',1,'гейман|gaiman|գեյման','Юноша отправляется за упавшей звездой, а звезда оказывается девушкой, — лёгкая волшебная история о любви.');
+B('night-circus',['Ночной цирк','The Night Circus',''],['Эрин Моргенштерн','Erin Morgenstern',''],2011,480,'25','36','xp','f',2,'24','253','1','563','24','fantasy romance mystic','011',1,'моргенштерн|morgenstern|մորգենշտեռն','Два волшебника соперничают на арене загадочного цирка и влюбляются друг в друга — очень атмосферная история.');
+B('witcher',['Последнее желание','The Last Wish',''],['Анджей Сапковский','Andrzej Sapkowski',''],1993,352,'27','794','x','f',2,'14','051','124','065','253','fantasy viol sex horror stories','011',0,'сапковск|sapkowski|սապկովսկի|ведьмак|witcher','Ведьмак Геральт охотится на чудовищ и всё чаще видит, что люди бывают страшнее, — ироничное тёмное фэнтези.');
+B('six-crows',['Шестёрка воронов','Six of Crows',''],['Ли Бардуго','Leigh Bardugo',''],2015,544,'270','297','x','f',1,'04','052','021','603','25','fantasy crime viol','011',0,'бардуго|bardugo|բարդուգո','Шестеро изгоев берутся за невозможное ограбление — динамичное фэнтези о команде, где у каждого есть тайна.');
+B('american-gods',['Американские боги','American Gods',''],['Нил Гейман','Neil Gaiman',''],2001,704,'274','169','mx','f',2,'01','516','134','526','235','fantasy mystic religion viol sex death','011',0,'гейман|gaiman|գեյման','Бывший заключённый едет через Америку вместе с забытыми богами — странная и умная дорожная фантазия.');
+B('ready-player',['Первому игроку приготовиться','Ready Player One',''],['Эрнест Клайн','Ernest Cline',''],2011,448,'37','826','f','f',1,'2','0542','032','63','25','sf tech','011',0,'клайн|ernest cline|քլայն','Подросток ищет главный приз внутри виртуального мира — азартная фантастика для тех, кто вырос на играх.');
+B('hitchhiker',['Автостопом по галактике','The Hitchhiker’s Guide to the Galaxy',''],['Дуглас Адамс','Douglas Adams',''],1979,224,'37','189','fx','f',1,'24','45','3','562','523','sf','011',1,'дуглас адамс|douglas adams|դուգլաս ադամս','Землю сносят ради космической трассы, а дальше — самое смешное путешествие по Вселенной.');
+B('enders-game',['Игра Эндера','Ender’s Game',''],['Орсон Скотт Кард','Orson Scott Card',''],1985,384,'31','8074','f','f',1,'01','0516','04','3610','34','sf war viol','011',0,'скотт кард|scott card|սքոթ քարդ','Гениального мальчика готовят к войне с пришельцами, но правда об этой игре меняет всё.');
+B('dark-matter',['Тёмная материя','Dark Matter',''],['Блейк Крауч','Blake Crouch',''],2016,352,'30','895','fm','f',1,'02','056','03','632','435','sf tech viol','011',0,'крауч|blake crouch|քրաուչ','Учёного похищают, и он просыпается в чужой версии своей жизни, — фантастический триллер, от которого не оторваться.');
+B('slaughterhouse',['Бойня номер пять','Slaughterhouse-Five','Սպանդանոց համար հինգ'],['Курт Воннегут','Kurt Vonnegut','Քըրթ Վոնեգուտ'],1969,224,'346','149','pf','b',2,'14','136','3','524','34','sf war death viol','111',0,'воннегут|vonnegut|վոնեգուտ|վոննեգուտ','Солдат, переживший бомбардировку Дрездена, путешествует по времени своей жизни — горько, странно и смешно.');
+B('cats-cradle',['Колыбель для кошки','Cat’s Cradle','Կատվի ճոճք'],['Курт Воннегут','Kurt Vonnegut','Քըրթ Վոնեգուտ'],1963,288,'34','148','fm','f',2,'01','156','3','523','34','sf religion death','111',0,'воннегут|vonnegut|վոնեգուտ|վոննեգուտ','Журналист находит изобретение, способное погубить мир, — злая и остроумная притча о науке и вере.');
+B('androids',['Мечтают ли андроиды об электроовцах?','Do Androids Dream of Electric Sheep?',''],['Филип К. Дик','Philip K. Dick',''],1968,256,'340','814','f','f',2,'14','016','40','231','3','sf tech viol','011',0,'филип дик|филип к|philip k|ֆիլիպ դիք','Охотник за андроидами перестаёт понимать, чем человек отличается от машины.');
+B('end-eternity',['Конец Вечности','The End of Eternity',''],['Айзек Азимов','Isaac Asimov',''],1955,288,'30','893','f','f',2,'02','051','04','632','32','sf romance tech','011',0,'азимов|asimov|ազիմով','Техник, который правит историю человечества, влюбляется и ставит под удар саму Вечность.');
+B('klara-sun',['Клара и Солнце','Klara and the Sun','Կլարան և արևը'],['Кадзуо Исигуро','Kazuo Ishiguro','Կաձուո Իշիգուրո'],2021,352,'361','832','f','f',2,'31','316','3','052','43','sf sad tech','111',1,'исигуро|ishiguro|իսիգուրո|իշիգուրո','Искусственная подруга наблюдает за людьми и учится любви и надежде — тихая и щемящая история.');
+B('martian-chronicles',['Марсианские хроники','The Martian Chronicles','Մարսյան քրոնիկոն'],['Рэй Брэдбери','Ray Bradbury','Ռեյ Բրեդբերի'],1950,288,'34','841','fx','f',2,'14','136','3','524','324','sf stories death','111',1,'брэдбери|бредбери|bradbury|բրեդբերի|բրադբերի','Люди осваивают Марс и приносят туда самих себя — поэтичная фантастика о человеке.');
+B('hard-god',['Трудно быть богом','Hard to Be a God',''],['Аркадий и Борис Стругацкие','Arkady and Boris Strugatsky',''],1964,240,'34','479','fx','f',2,'13','160','40','230','34','sf viol politics','011',0,'стругацк|strugats|ստրուգացկ','Землянин живёт на планете, застрявшей в средневековье, и не имеет права вмешаться, — о цене невмешательства.');
+B('zero-one',['От нуля к единице','Zero to One','Զրոյից մեկ'],['Питер Тиль','Peter Thiel','Փիթեր Թիլ'],2014,208,'8','895','mf','r',2,'','216','02','42','03','selfhelp business tech','111',0,'питер тиль|peter thiel|թիլ','Основатель PayPal о том, как создавать новое, а не копировать чужое.');
+B('shoe-dog',['Продавец обуви','Shoe Dog',''],['Фил Найт','Phil Knight',''],2016,448,'8','59','mp','r',1,'2','20','234','460','043','selfhelp business','011',1,'фил найт|phil knight|ֆիլ նայթ','Основатель Nike честно рассказывает, как рискованная мечта становилась большим делом, — читается как роман.');
+B('carnegie',['Как завоёвывать друзей и оказывать влияние на людей','How to Win Friends and Influence People','Ինչպես ձեռք բերել բարեկամներ և ազդել մարդկանց վրա'],['Дейл Карнеги','Dale Carnegie','Դեյլ Քարնեգի'],1936,320,'8','052','m','r',1,'','2','30','41','01','selfhelp business','111',1,'карнеги|carnegie|քարնեգի|կառնեգի','Простые правила общения, которые почти сто лет помогают людям лучше понимать друг друга.');
+B('psychology-money',['Психология денег','The Psychology of Money','Փողի հոգեբանությունը'],['Морган Хаузел','Morgan Housel','Մորգան Հաուզել'],2020,288,'8','05','m','r',1,'','261','30','41','03','selfhelp business','111',1,'хаузел|хаусел|housel|հաուզել','Короткие истории о том, что в деньгах решает не ум, а поведение.');
+B('start-why',['Начни с «Почему?»','Start with Why','Սկսեք ինչու հարցով'],['Саймон Синек','Simon Sinek','Սայմոն Սինեկ'],2009,272,'8','519','m','r',1,'','26','02','42','03','selfhelp business','111',0,'синек|sinek|սինեկ','Почему одни люди и компании вдохновляют, а другие нет, — книга о смысле дела.');
+B('mindset',['Гибкое сознание','Mindset','Մտածելակերպ'],['Кэрол Дуэк','Carol Dweck','Քերոլ Դվեկ'],2006,304,'8','50','m','r',1,'','261','34','41','01','selfhelp','111',0,'дуэк|двек|dweck|դվեկ','Психолог показывает, как вера в то, что способности развиваются, меняет учёбу, работу и отношения.');
+B('essentialism',['Эссенциализм','Essentialism',''],['Грег Маккеон','Greg McKeown',''],2014,256,'8','59','m','r',1,'','26','03','42','01','selfhelp business','011',0,'маккеон|mckeown|մաքքեոն','Как выбирать главное и спокойно отказываться от остального.');
+B('ackroyd',['Убийство Роджера Экройда','The Murder of Roger Ackroyd','Ռոջեր Էքրոյդի սպանությունը'],['Агата Кристи','Agatha Christie','Ագաթա Քրիստի'],1926,320,'0','670','pm','f',1,'0','05','01','36','54','crime death','111',1,'агат[аы] кристи|agatha christie|ագաթա քրիստի','Пуаро расследует убийство в тихой деревне — детектив с одной из самых знаменитых развязок.');
+B('silent-patient',['Безмолвный пациент','The Silent Patient','Լռակյաց հիվանդը'],['Алекс Михаэлидес','Alex Michaelides','Ալեքս Միքաելիդես'],2019,352,'01','076','m','f',1,'0','05','14','316','45','crime death viol','111',0,'михаэлидес|michaelides|միքաելիդես|միխայելիդես','Художница убила мужа и замолчала; психотерапевт решает узнать почему.');
+B('girl-train',['Девушка в поезде','The Girl on the Train','Աղջիկը գնացքում'],['Пола Хокинс','Paula Hawkins','Փոլա Հոքինս'],2015,384,'01','670','m','f',1,'0','05','43','361','45','crime death viol drugs','111',0,'пола хокинс|paula hawkins|հոքինս','Каждый день она видит из поезда чужую счастливую жизнь — пока не становится свидетелем преступления.');
+B('thursday-club',['Клуб убийств по четвергам','The Thursday Murder Club',''],['Ричард Осман','Richard Osman',''],2020,416,'0','26','m','f',1,'20','450','03','60','54','crime death','011',1,'осман|richard osman|օսման','Четверо пенсионеров расследуют настоящее убийство — добрый и остроумный английский детектив.');
+B('shutter-island',['Остров проклятых','Shutter Island',''],['Деннис Лихэйн','Dennis Lehane',''],2003,384,'01','760','p','f',1,'0','053','41','316','45','crime death viol horror','011',0,'лихэйн|лихейн|lehane|լիհեյն','Маршал ищет сбежавшую пациентку на острове-лечебнице, где ничему нельзя верить.');
+B('fault-stars',['Виноваты звёзды','The Fault in Our Stars','Աստղերն են մեղավոր'],['Джон Грин','John Green','Ջոն Գրին'],2012,304,'56','312','m','f',1,'31','31','34','045','43','romance death sad','111',1,'джон грин|john green|ջոն գրին','Двое подростков встречаются в группе поддержки и влюбляются — честная, остроумная и пронзительная история.');
+B('notebook',['Дневник памяти','The Notebook',''],['Николас Спаркс','Nicholas Sparks',''],1996,224,'56','32','pm','f',1,'3','32','3','04','45','romance sad','011',1,'спаркс|nicholas sparks|սփարքս','Любовь, которая выдержала разлуку и время, — светлая и грустная история на один вечер.');
+B('persuasion',['Доводы рассудка','Persuasion',''],['Джейн Остин','Jane Austen',''],1817,288,'56','35','p','f',2,'2','243','34','051','54','romance','011',1,'джейн остин|джейн остен|jane austen|ջեյն օսթին','Спустя восемь лет Энн встречает того, кому когда-то отказала, — самая нежная книга Остин о втором шансе.');
+B('white-nights',['Белые ночи','White Nights','Սպիտակ գիշերներ'],['Фёдор Достоевский','Fyodor Dostoevsky','Ֆյոդոր Դոստոևսկի'],1848,96,'561','30','p','f',2,'3','31','34','051','41','romance sad','111',1,'достоевск|dosto[ey]+vsk|դոստոևսկ','Мечтатель, четыре петербургские ночи и любовь, которой хватит на целую жизнь.');
+B('rosie',['Проект «Рози»','The Rosie Project',''],['Грэм Симсион','Graeme Simsion',''],2013,352,'56','352','m','f',1,'2','425','034','06','54','romance','011',1,'симсион|simsion|սիմսիոն','Учёный ищет идеальную жену по анкете, а встречает Рози — смешной и тёплый роман.');
+B('paris-bookshop',['Лавандовая комната','The Little Paris Bookshop',''],['Нина Георге','Nina George',''],2013,384,'567','315','m','f',1,'2','234','43','04','543','romance death','011',1,'нина георге|nina george|նինա գեորգե','Парижский «книжный аптекарь» лечит других романами и наконец решается вылечить себя.');
+B('three-men-boat',['Трое в лодке, не считая собаки','Three Men in a Boat',''],['Джером К. Джером','Jerome K. Jerome',''],1889,224,'7','2','p','f',1,'2','4','3','56','5','','011',1,'джером к|jerome k|ջերոմ ք','Трое друзей и пёс отправляются по Темзе — классический английский юмор без капли грусти.');
+B('hundred-year',['Столетний старик, который вылез в окно и исчез','The Hundred-Year-Old Man Who Climbed Out the Window and Disappeared','Հարյուրամյա ծերուկը, որ բարձրացավ պատուհանին և անհետացավ'],['Юнас Юнассон','Jonas Jonasson','Յունաս Յունասոն'],2009,416,'70','294','mp','f',1,'2','45','32','65','523','crime','111',1,'юнассон|jonasson|յունասոն|յոնասոն','В день своего столетия Аллан сбегает из дома престарелых — уморительные приключения сквозь весь XX век.');
+B('anne-gables',['Энн из Зелёных Крыш','Anne of Green Gables',''],['Люси Мод Монтгомери','Lucy Maud Montgomery',''],1908,352,'67','25','p','f',1,'2','42','32','045','542','children','011',1,'монтгомери|montgomery|մոնթգոմերի','Рыжая сирота-фантазёрка меняет жизнь тихой фермы — одна из самых светлых книг на свете.');
+B('guernsey',['Клуб любителей книг и пирогов из картофельных очистков','The Guernsey Literary and Potato Peel Pie Society',''],['Мэри Энн Шаффер, Энни Бэрроуз','Mary Ann Shaffer, Annie Barrows',''],2008,304,'569','234','p','f',1,'2','423','3','045','543','romance war','011',1,'шаффер|mary ann shaffer|շաֆֆեր','Письма с острова, пережившего войну, — о книгах, дружбе и любви, которые помогли выстоять.');
+B('tom-sawyer',['Приключения Тома Сойера','The Adventures of Tom Sawyer','Թոմ Սոյերի արկածները'],['Марк Твен','Mark Twain','Մարկ Տվեն'],1876,288,'7','29','p','f',1,'2','405','2','605','52','children','111',1,'марк твен|mark twain|մարկ տվեն','Самый знаменитый озорник, клад и первая любовь — приключения, которые возвращают в детство.');
+B('eighty-days',['Вокруг света за 80 дней','Around the World in Eighty Days','Աշխարհի շուրջը 80 օրում'],['Жюль Верн','Jules Verne','Ժյուլ Վեռն'],1872,288,'7','29','p','f',1,'20','045','02','63','52','children','111',1,'жюль верн|жюля верна|jules verne|ժյուլ վեռն','Невозмутимый джентльмен на пари объезжает весь мир — азартное и доброе приключение.');
+B('into-wild',['В диких условиях','Into the Wild',''],['Джон Кракауэр','Jon Krakauer',''],1996,272,'67','915','m','r',2,'31','136','24','240','341','death sad','011',0,'кракауэр|krakauer|կրակաուեր','Юноша раздал деньги и ушёл один на Аляску — подлинная история о свободе и её цене.');
+B('thin-air',['В разреженном воздухе','Into Thin Air',''],['Джон Кракауэр','Jon Krakauer',''],1997,352,'76','19','m','r',2,'3','031','34','604','403','death sad','011',0,'кракауэр|krakauer|կրակաուեր','Журналист рассказывает о трагическом восхождении на Эверест, в котором участвовал сам.');
+B('unbroken',['Несломленный','Unbroken',''],['Лора Хилленбранд','Laura Hillenbrand',''],2010,544,'967','194','p','r',2,'21','023','34','460','430','war viol death','011',0,'хилленбранд|hillenbrand|հիլլենբրանդ','Олимпийский бегун, катастрофа в океане и плен — реальная история о силе духа.');
+B('tattooist',['Татуировщик из Освенцима','The Tattooist of Auschwitz',''],['Хезер Моррис','Heather Morris',''],2018,320,'956','341','p','b',1,'21','320','3','04','43','war viol death romance sad','011',0,'хезер моррис|heather morris|հեզեր մորիս','Любовь, которая началась в лагере смерти и выжила, — роман по реальной истории.');
+B('diving-bell',['Скафандр и бабочка','The Diving Bell and the Butterfly',''],['Жан-Доминик Боби','Jean-Dominique Bauby',''],1997,160,'64','19','m','r',2,'31','136','43','524','341','death sad','011',0,'жан-доминик|доминик боби|bauby|բոբի','Парализованный редактор продиктовал эту книгу движением века — о свободе, которую нельзя отнять.');
+B('tuesdays-morrie',['Вторники с Морри','Tuesdays with Morrie',''],['Митч Элбом','Mitch Albom',''],1997,192,'486','125','m','r',1,'13','123','30','420','341','death sad','011',1,'элбом|mitch albom|էլբոմ','Старый профессор и его ученик говорят по вторникам о том, что в жизни действительно важно.');
+B('malala',['Я — Малала','I Am Malala',''],['Малала Юсуфзай','Malala Yousafzai',''],2013,352,'69','49','m','r',1,'21','261','23','40','034','politics war viol religion','011',1,'малал|malala|yousafzai|մալալա','Девочка, которая не побоялась отстаивать право учиться, рассказывает свою историю.');
 
 /* Армянские названия книг, чьи издания есть в списках books.am и zangakbookstore.am (сверено 19.12.2026).
    L.hy = 1 — книгу можно предлагать на армянском. Остальным книгам этот язык закрыт жёстким фильтром. */
@@ -202,6 +254,7 @@ const HY = {
   potter:['Հարրի Փոթերը և Փիլիսոփայական քարը','Ջ. Ք. Ռոուլինգ'], hobbit:['Հոբիթը','Ջ. Ռ. Ռ. Թոլքին'], fahrenheit:['Ֆարենհայթ 451','Ռեյ Բրեդբերի'], 'brave-new':['Չքնաղ նոր աշխարհ','Օլդոս Հաքսլի'],
   sapiens:['Sapiens. Մարդկության համառոտ պատմություն','Յուվալ Նոյ Հարարի'], atomic:['Ատոմային սովորություններ','Ջեյմս Քլիր'], 'subtle-art':['Թքած ունենալու նուրբ արվեստը','Մարկ Մենսոն'],
   hawking:['Ժամանակի համառոտ պատմություն','Սթիվեն Հոքինգ'], 'anne-frank':['Աննա Ֆրանկի օրագիրը','Աննա Ֆրանկ'], jobs:['Սթիվ Ջոբս','Ուոլթեր Այզեքսոն'],
+  dune:['Դյունը','Ֆրենկ Հերբերտ'],
   manyunya:['Մանյունյա','Նարինե Աբգարյան'], 'three-apples':['Երկնքից երեք խնձոր ընկավ','Նարինե Աբգարյան']
 };
 // армянское издание известно (обложка с витрины или книга написана по-армянски), но в списках магазинов полного издания не нашлось — просим уточнить наличие
@@ -333,13 +386,31 @@ const UNFORGETTABLE = [
 ];
 const GIFT_RE = /подар|день рожд|юбиле|gift|birthday|for my (?:mom|mother|dad|father|wife|husband|friend|sister|brother|girlfriend|boyfriend)|նվեր|ծննդյան|ծնունդ|для (?:мамы|папы|подруги|друга|жены|мужа|сестры|брата|девушки|парня|дочери|сына|бабушки|дедушки)/;
 
+/* ---------- уточнения после разговора с клиентом ----------
+   Куратор отмечает, что из пожеланий главное (main), а что неважно (skip). Жёсткие условия (язык, объём, стоп-темы, прочитанное) так не отменить. */
+const SOFT = {unf:[1,'что запомнится'], give:[2,'что даст книга'], end:[3,'финал'], fav:[5,'сходство с любимой книгой'], real:[7,'реальность или вымысел'], era:[8,'эпоха'], diff:[10,'сложность'],
+  themes:[11,'темы'], genres:[12,'жанр'], hero:[13,'главный герой'], attr:[14,'что привлекает в книгах'], feel:[15,'чувства при чтении']};
+const MAIN_WEIGHT = 2.5;
+function cleanFocus(f){
+  const out = {};
+  if(f && typeof f === 'object') Object.keys(SOFT).forEach(k => { if(f[k] === 'main' || f[k] === 'skip') out[k] = f[k]; });
+  return out;
+}
+function applySkips(q){
+  for(const k in q.focus) if(q.focus[k] === 'skip'){
+    if(k === 'unf') q.extra = {attr:new Set(), feel:new Set()};
+    else if(k === 'fav') q.noFav = true;   // прочитанную книгу всё равно не предлагаем
+    else q[k] = Array.isArray(q[k]) ? [] : undefined;
+  }
+}
+
 /* ---------- вход: заявка → ответы для подбора ---------- */
 // core — window.Chaptera (браузер) или ядро сервера: нужна функция orderRaw
 function fromOrder(order, core){
   const ans = core.orderRaw(order);
   const l = (ans[5] && ans[5].sel[0]);
   const lang = l === 0 ? 'hy' : l === 1 ? 'ru' : l === 2 ? 'en' : l === 3 ? 'other' : (['hy','ru','en'].includes(order.lang) ? order.lang : 'ru');
-  return {ans, lang, langOther: (ans[5] && ans[5].other) || '', tier: order.tier, card: (order.premium && order.premium.card) || '', about: (order.contact && order.contact.about) || ''};
+  return {ans, lang, langOther: (ans[5] && ans[5].other) || '', tier: order.tier, card: (order.premium && order.premium.card) || '', about: (order.contact && order.contact.about) || '', focus: cleanFocus(order.pickFocus)};
 }
 
 function occasionOf(inp){
@@ -374,6 +445,8 @@ function analyse(inp){
     read:new Set(favBooks.map(b => b.id)), favAuthors, favBooks, extra, lang:inp.lang,
     favText:String(A(4).text || '').trim(), others:[['темы', A(10).other], ['жанры', A(11).other]].filter(x => String(x[1] || '').trim())
   };
+  q.focus = cleanFocus(inp.focus);
+  applySkips(q);
   q.mood = moodOf(q);
   return q;
 }
@@ -419,7 +492,7 @@ function multi(want, own){
 function scoreBook(b, q, occ){
   let got = 0, sum = 0, hit = 0, of = 0;
   const part = {};
-  const rate = (key, w, v) => { v = Math.max(0, Math.min(1, v)); sum += w; got += w*v; of++; if(v >= .7) hit++; part[key] = {w:w*v, v}; return v; };
+  const rate = (key, w, v) => { if(q.focus[key] === 'main') w *= MAIN_WEIGHT; v = Math.max(0, Math.min(1, v)); sum += w; got += w*v; of++; if(v >= .7) hit++; part[key] = {w:w*v, v, w0:w}; return v; };
   const genres = q.genres.length ? multi(q.genres, b.g) : {v:0, hits:[]};
   if(q.genres.length) rate('genres', 1.8, genres.v);
   const themes = q.themes.length ? multi(q.themes, b.th) : {v:0, hits:[]};
@@ -439,7 +512,7 @@ function scoreBook(b, q, occ){
   if(q.diff !== undefined && q.diff < 3) rate('diff', 1.2, [1, .4, 0][Math.abs(b.d - 1 - q.diff)]);
   if(q.hero !== undefined && q.hero < 5) rate('hero', .9, b.hero[0] === q.hero ? 1 : b.hero.includes(q.hero) ? .9 : b.hero.length ? 0 : .3);
   // вопрос 5: любимая книга — ориентир вкуса и глубины, сама она уже исключена фильтром
-  const refs = q.favBooks.length ? q.favBooks : CATALOG.filter(x => q.favAuthors.has(x.a.en));
+  const refs = q.noFav ? [] : q.favBooks.length ? q.favBooks : CATALOG.filter(x => q.favAuthors.has(x.a.en));
   let near = null, nearV = 0;
   refs.forEach(r => {
     if(r.id === b.id) return;
@@ -451,7 +524,7 @@ function scoreBook(b, q, occ){
   // связка ответов о послевкусии
   const m = moodBook(b); let md = 0, mw = 0;
   ['light', 'deep', 'tense'].forEach(k => { const w = Math.abs(q.mood[k]); if(w >= .2){ md += w*Math.abs(q.mood[k] - m[k])/2; mw += w; } });
-  if(mw){ const v = 1 - md/mw, w = 1.6; sum += w; got += w*v; part.mood = {w:w*v, v}; }
+  if(mw){ const v = 1 - md/mw, w = 1.6; sum += w; got += w*v; part.mood = {w:w*v, v, w0:w}; }
   const base = sum ? (sum < 3 ? (got + .75*(3 - sum))/3 : got/sum) : .75;
   // без предпочтений выигрывают тёплые книги, которые нравятся почти всем
   const s = base + (b.gift ? (sum < 3 ? .05 : occ.gift ? .02 : 0) : 0);
@@ -551,13 +624,32 @@ function questionsFor(q, occ, b, r){
   return out;
 }
 
+// что из пожеланий книга не выполняет; ifSkip — каким станет процент лучшей книги, если клиент скажет, что это неважно
+function missesOf(b, q, r, inp, occ, ex){
+  const many = (a, names) => quoted(a.map(i => names[i]).filter(Boolean)), world = x => x === 'r' ? 'реальная история' : x === 'b' ? 'основана на реальных событиях' : 'вымышленная история';
+  const say = {
+    give:() => [`«${GIVE[q.give]}»`, many(b.give.slice(0, 2), GIVE)], end:() => [END[q.end], b.end.length ? END[b.end[0]] : ''],
+    real:() => [q.real === 0 ? 'реальная история' : 'вымышленная история', world(b.r)], era:() => [listRu(q.era.map(i => ERA[ERA_BY_ANSWER[i]]).filter(Boolean)), listRu(b.era.map(e => ERA[e]).filter(Boolean))],
+    diff:() => [DEPTH[q.diff + 1], DEPTH[b.d]], themes:() => [many(q.themes, THEME), many(b.th.slice(0, 2), THEME)], genres:() => [many(q.genres, GENRE), many(b.g.slice(0, 2), GENRE)],
+    hero:() => [HERO[q.hero], b.hero.length ? HERO[b.hero[0]] : ''], attr:() => [many(q.attr, ATTR), many(b.attr.slice(0, 2), ATTR)], feel:() => [many(q.feel, FEEL), many(b.feel.slice(0, 2), FEEL)],
+    fav:() => [`книгу, похожую на ${q.favBooks.length ? many(q.favBooks.map(x => x.t.ru), Object.fromEntries(q.favBooks.map(x => [x.t.ru, x.t.ru]))) : 'книги любимого автора'}`, 'она другая по духу'], unf:() => ['то, что описано в ответе 1', 'этого почти нет']
+  };
+  return Object.keys(r.part).filter(k => say[k] && r.part[k].v < .7).map(k => {
+    const [want, has] = say[k](), next = rank({...inp, focus:{...q.focus, [k]:'skip'}}, occ, ex)[0];
+    return {key:k, n:SOFT[k][0], name:SOFT[k][1], want, has, lost:r.part[k].w0*(1 - r.part[k].v), ifSkip:next ? next.pct : 0};
+  }).sort((x, y) => y.lost - x.lost).slice(0, 5).map(({lost, ...x}) => x);
+}
+function rank(inp, occ, ex, q){
+  q = q || analyse(inp);
+  return CATALOG.filter(b => !ex.has(b.id) && !blocked(b, q)).map(b => ({b, ...scoreBook(b, q, occ)})).sort((x, y) => y.s - x.s || x.b.id.localeCompare(y.b.id));
+}
+
 // inp — из fromOrder; opts.exclude — id книг, которые не предлагать
 function pick(inp, opts){
   opts = opts || {};
   const q = analyse(inp), occ = occasionOf(inp);
   const ex = new Set(opts.exclude || []);
-  const scored = CATALOG.filter(b => !ex.has(b.id) && !blocked(b, q)).map(b => ({b, ...scoreBook(b, q, occ)}))
-    .sort((x, y) => y.s - x.s || x.b.id.localeCompare(y.b.id));
+  const scored = rank(inp, occ, ex, q);
   const first = scored[0] || null;
   let second = null, third = null;
   if(first){
@@ -577,6 +669,9 @@ function pick(inp, opts){
     reading:{lang:inp.lang, label:LANG[inp.lang] || inp.lang, other:inp.langOther || ''},
     occasion:occ, top, alts, questions:first ? questionsFor(q, occ, first.b, first) : [],
     filters:filtersOf(q, inp), warnings:warningsOf(q, inp, scored.length, first),
+    misses:first ? missesOf(first.b, q, first, inp, occ, ex) : [],
+    focus:Object.keys(q.focus).map(k => ({key:k, n:SOFT[k][0], name:SOFT[k][1], mode:q.focus[k]})),
+    before:Object.keys(q.focus).length ? (rank({...inp, focus:{}}, occ, ex)[0] || {pct:0}).pct : 0,   // процент по одной анкете, без уточнений
     excluded:[...q.read], avoid:[...q.dis], note:''
   };
 }
@@ -627,5 +722,6 @@ function mentions(text, titles){
   return !!t.trim() && titles.filter(Boolean).flatMap(x => String(x).split('/')).map(titleRe).some(re => re && re.test(t));
 }
 
-return {ENGINE, CATALOG, LEN, fromOrder, pick, check, known, allowed, mentions, analyse, occasionOf, parseDislikes, isStopped, LANG};
+return {ENGINE, CATALOG, LEN, fromOrder, pick, check, known, allowed, mentions, analyse, occasionOf, parseDislikes, isStopped, cleanFocus, SOFT, LANG,
+  scoreParts:(inp, b) => scoreBook(b, analyse(inp), occasionOf(inp)).part};
 });
